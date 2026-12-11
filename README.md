@@ -7,8 +7,8 @@ The plan and progress are in [issue #1](https://github.com/indigoape/design/issu
 ## Layout
 
 - `research/`: teardowns and evidence. Start with [the brand teardown](research/teardown.md).
-- `palette/`: colour candidates and the scripts that measure them.
-- `decisions/`: MADR 4.0.0 decision records. Each is proposed in a pull request, and Jamie chooses in the review.
+- `palette/` (coming in the next PRs): colour candidates and the scripts that measure them.
+- `decisions/` (coming in the next PRs): MADR 4.0.0 decision records. Each is proposed in a pull request, and the owner chooses in the review.
 - Later: `tokens/`, `logo/` and `templates/`.
 
 See [CLAUDE.md](CLAUDE.md) for how we work here.

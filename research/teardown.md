@@ -1,12 +1,13 @@
 # Teardown: brand packs and design systems
 
-Part 1 of issue #1 (first raised as indigoape/indigoape#4) (the Indigo Ape brand pack). Sources read on 11 December 2026.
+Part 1 of issue #1, the Indigo Ape brand pack (first raised as indigoape/indigoape#4).
+Sources read on 11 December 2026.
 
 **Question:** what should the Indigo Ape brand pack contain, and how big should each part be?
 An answer is a contents list with a size for each part, each tied to what well-regarded packs do.
 
 **Not decided here:** the main colour and the palette values. That is a separate package and a
-decision for Jamie. This file only says how many colours, in what form.
+decision for the owner. This file only says how many colours, in what form.
 
 ## Headline findings
 
@@ -14,11 +15,12 @@ decision for Jamie. This file only says how many colours, in what form.
    `dashboard`, `revealjs` and `typst` only ([P6], grade B). The first consumer of this pack is
    an EPUB cover, so the cover and the EPUB styles need their own route from the tokens. Standard
    Ebooks shows one: an SVG cover template with fixed rules, built by a tool ([S1]).
-2. **Small packs are small.** The four packs from small teams hold 1 to 22 named colours and
-   at most 2 typefaces, monospace included. No reference names more than 2. The big palettes
-   (68 and up) belong to organisations with many products.
-3. **Only the large systems test contrast.** Two of eight state a WCAG level; one checks it in
-   CI. Both are cheap to copy.
+2. **Small packs are small.** The three packs published by small teams hold 1 to 8 named colours
+   (Django 1, Jupyter 5, Posit 8). Astral publishes no pack; its docs stylesheet names 22. No
+   reference names more than 2 typefaces, monospace included. The big palettes (68 and up) belong
+   to organisations with many products.
+3. **Only one reference tests contrast.** GOV.UK and GitHub state a WCAG level (2 of 8). Only
+   GitHub's Primer checks it in CI. Both steps are cheap to copy.
 4. **One reference uses the Design Tokens format** the issue asks for (GitHub Primer). The rest
    ship Sass, YAML or plain CSS variables. The format is a W3C Community Group report
    (Format Module 2025.10, final on 28 October 2025), not a W3C standard ([T1], grade B).
@@ -32,7 +34,7 @@ decision for Jamie. This file only says how many colours, in what form.
 | Mozilla | Open-source organisation with a recent rebrand and public tokens | `mozilla/protocol-tokens` at commit `edc087a` (version 7.0.0), Protocol docs, rebrand blog post |
 | Posit / Quarto | Quarto builds the first book and site, and reads a brand file | `posit-dev/brand-yml` docs and Posit example at commit `ffd9b0a`, Quarto brand docs |
 | Astral (uv, ruff) | **Does it differently:** well-liked identity with no published pack | `ruff` (commit `93cce73`) and `uv` (commit `02f0d85`) docs stylesheets and assets |
-| Standard Ebooks | Independent publisher; the only reference with EPUB cover rules | Manual of Style, section 10 |
+| Standard Ebooks | Independent publisher; the only reference with EPUB cover rules | Manual of Style, section 10; the single-page manual, searched for typeface rules |
 | Project Jupyter | Small open-source project with a complete 15-page guide | `jupyter/design` brand guide PDF at commit `969b623` |
 | Django | The smallest pack that still works: one page | Official logos page |
 
@@ -78,7 +80,7 @@ Source keys such as [G1] link to the list at the end of this file.
 | Core colours | 2: Primary blue `#1D70B8`, Accent teal `#00FFE0` | B | [G7] |
 | Supporting hues | 7: the palette has 9 colour families; blue and teal hold the core colours, leaving green, purple, magenta, red, orange, yellow, brown | A | [G1] |
 | Neutrals | 6: black, 4 grey tints, white | A | [G1] |
-| Steps per hue | 7 for most (primary, 4 tints, 2 shades); blue has 8, brown 4 | A | [G1] |
+| Steps per hue | 7 for most (primary, 4 tints, 2 shades). Blue has 8 (a third shade), teal has 8 (the accent, `#00FFE0`), brown has 4. Black has 5 and white 1, which makes the 68 below | A | [G1] |
 | Named values | 68 in the web palette | A | [G1] |
 | Colour roles | 21 functional colours: text 3, link 4, border 2, background 2, focus 2, surface 3, plus brand, error, success, hover, print text | A | [G2] |
 | How used | Blue for brand, links and pale surfaces; black for text; yellow for keyboard focus only; red for errors; green for success | A | [G2], [G4] |
@@ -185,7 +187,7 @@ logo rules, print values and voice are not recorded. Nothing below is guessed fr
 | Cover size | Exactly 1400 by 2100 pixels (2:3) | B | [S1] |
 | Palette | None. A black title box sits in the lower half of a full-colour painting | B | [S1] |
 | Light and dark | SVGs avoid fill colour "for night mode compatibility" | B | [S1] |
-| Typefaces | Text 2, both free, for the cover and title page: League Spartan (titles, capitals, 5px letter spacing) and Sorts Mill Goudy. Monospace: not covered by this chapter | B | [S1] |
+| Typefaces | Text 2, both free, for the cover and title page: League Spartan (titles, capitals, 5px letter spacing) and Sorts Mill Goudy. Monospace 0: the whole manual names only these two typefaces (searched for "monospace", "font-family" and "typeface") | B | [S1], [S2] |
 | Type sizes | Title lines 80, 60 or 50px by title length; author lines 40px | B | [S1] |
 | Build | Text stays editable in the source SVG and is turned into paths for the EPUB, so no fonts ship | B | [S1] |
 | Mandatory | Sizes are exact; cover art needs the editor-in-chief's approval and proof of public-domain status; no AI-generated art | B | [S1] |
@@ -197,6 +199,7 @@ logo rules, print values and voice are not recorded. Nothing below is guessed fr
 | Contents | 7 sections: origins, voice and tone, colour, typography, logos, design elements, "Powered by Jupyter" | B | [J1] |
 | Pack length | 15 document pages (one PDF) | A | [J1] |
 | Core colours | 1: Jupyter Orange `#F37626` | B | [J1] |
+| Supporting hues | 0. The colour page gives one orange and four greys, and no other hue | B | [J1] |
 | Neutrals | 4 greys | B | [J1] |
 | Steps per hue | 1. Orange "should never be used in tints or shades" | B | [J1] |
 | How used | Orange on everything that is not greyscale, and for headers; dark grey for body text, not black on white | B | [J1] |
@@ -241,7 +244,8 @@ logo rules, print values and voice are not recorded. Nothing below is guessed fr
 
 Eight references. "n" is how many values were found. Middle is the median. GitHub gives two
 values for neutrals and for steps per hue (its brand toolkit and Primer), and both are counted.
-The small teams are Posit, Astral, Jupyter and Django.
+The small teams are Posit, Astral, Jupyter and Django. Astral publishes no pack, so its one
+value (named colours) comes from its docs stylesheet and is marked as such.
 
 | Measure | Low | Middle | High | n | Values |
 | --- | --- | --- | --- | --- | --- |
@@ -249,16 +253,18 @@ The small teams are Posit, Astral, Jupyter and Django.
 | Supporting hues (core families removed) | 0 | 3 | 7 | 5 | Jupyter, Django 0; Posit 3; GitHub, GOV.UK 7. Mozilla (5 or 6) is left out; it would move the middle to 4 or 4.5 |
 | Neutrals | 0 | 6 | 16 | 7 | Django 0; Posit 3; Jupyter 4; GOV.UK, GitHub brand 6; Mozilla 8; Primer 16. Small teams: 0, 3, 4 |
 | Steps per hue | 1 | 4 | 10 | 7 | Jupyter, Django, Posit's brand file 1; Mozilla 4; GitHub brand 6; GOV.UK 7; Primer 10. Small teams: 1 |
-| Named colour values | 1 | 22 | 68 | 7 | Django 1; Jupyter 5; Posit 8; Astral 22; Mozilla 32; GitHub brand 35; GOV.UK 68. Small teams: 1 to 22 |
+| Named colour values | 1 | 22 | 68 | 7 | Django 1; Jupyter 5; Posit 8; Astral 22 (docs stylesheet, not a pack); Mozilla 32; GitHub brand 35; GOV.UK 68. Small-team packs: 1 to 8 |
 | Colour roles | 11 | n/a | 21 | 2 | `brand.yml` 11; GOV.UK 21; Primer has more |
 | Text typefaces | 1 | 1 | 2 | 7 | GOV.UK, GitHub, Posit, Django 1; Mozilla, Standard Ebooks, Jupyter 2 |
-| Monospace typefaces | 0 | 0 | 1 | 6 | GOV.UK, Mozilla, Jupyter, Django 0; GitHub, Posit 1 |
+| Monospace typefaces | 0 | 0 | 1 | 7 | GOV.UK, Mozilla, Standard Ebooks, Jupyter, Django 0; GitHub, Posit 1 |
 | All typefaces | 1 | 2 | 2 | 7 | GOV.UK, Django 1; the other five 2. No reference has 3 |
 | Type scale sizes | 7 | n/a | 13 | 2 | GOV.UK 7; Mozilla 13 |
 | Logo forms | 1 | 2 | 3 | 5 | Django 1; GitHub, Posit 2; GOV.UK, Jupyter 3 |
 | Logo colourways | 2 | 2 | 4 | 5 | Django, Posit, GitHub 2; Jupyter 3; GOV.UK 4 |
-| Smallest logo, screen | 16px | n/a | 50px | 2 | GOV.UK 16px mark, 50px wordmark; Jupyter 20px high |
-| Smallest logo, print | 10mm | 10mm | 10mm | 2 | GOV.UK and Jupyter agree |
+| Smallest full logo on screen, by width | 50px | n/a | 50px | 1 | GOV.UK wordmark, 50px wide |
+| Smallest full logo on screen, by height | 20px | n/a | 20px | 1 | Jupyter, 20px high (40px recommended) |
+| Smallest mark on screen, by width | 16px | n/a | 16px | 1 | GOV.UK crown, 16px wide |
+| Smallest logo, print | 10mm | 10mm | 10mm | 2 | GOV.UK (10mm high) and Jupyter (10mm) agree |
 | "Do not" rules per topic | 3 | 4 | 6 | 3 | Django 3; GOV.UK 4 and 5; GitHub 4 and 6 |
 | Templates shipped in public | 0 | 0 | 2 | 7 | GitHub, Posit, Astral, Jupyter, Django 0; GOV.UK 1; Standard Ebooks 2 |
 | Pack length, web pages | 1 | 24 | 44 | 3 | Django 1; GitHub 24; GOV.UK 44 |
@@ -282,9 +288,9 @@ The small teams are Posit, Astral, Jupyter and Django.
 
 ## What this means for Indigo Ape
 
-Indigo Ape is one person publishing books and sites, so it sits with the small packs (Jupyter,
-Django, Posit, Astral) for size, and borrows rules from the large ones (GOV.UK, GitHub) where
-they are cheap.
+Indigo Ape is one person publishing books and sites, so it sits with the small teams (Jupyter,
+Django, Posit, and Astral, which has no pack) for size, and borrows rules from the large ones
+(GOV.UK, GitHub) where they are cheap.
 
 ### Likely rules (the references agree)
 
@@ -318,16 +324,16 @@ they are cheap.
 | Supporting colours | 2 to 3 | Range 0 to 7, middle 3; small teams 0, 0 and 3. Not 0, because the issue asks for success and warning roles, which the primary and accent may not cover |
 | Neutrals | 4 to 5, from near-white to near-black | Range 0 to 16, middle 6; small teams 0, 3 and 4. One more than the small teams is allowed because dark mode needs a dark surface and a light text colour, and neither Posit's file nor Jupyter's guide defines a dark-mode palette |
 | Tints and shades | None: 1 step for each colour. One exception: a second, lighter value of the primary for dark backgrounds, only if the primary fails AA there (0 to 1) | Small teams 1 step; range 1 to 10. Astral does the same job with a different link colour in each scheme ([A1]) |
-| Total named values | 7 to 11: the sum of the four rows above | Small teams 1 to 22; Posit 8 |
+| Total named values | 7 to 11: the sum of the four rows above | Small-team packs 1 to 8; Astral's docs stylesheet 22; all references 1 to 68. The top of our range is 3 above Posit's 8: two more neutrals and the optional lighter primary, all for dark mode |
 | Colour roles | The 11 `brand.yml` roles, plus link and muted text | Range 11 to 21; Quarto reads these 11 |
-| Colour values | Hex and RGB for all; CMYK for all; a name for each | 7 of 7 hex; 5 of 7 CMYK |
+| Colour values | Hex and RGB for all; CMYK for all; a name for each | 7 of 7 hex; 4 of 7 RGB; 5 of 7 CMYK. RGB is kept on a bare majority because it is the hex value written another way, so it costs nothing to generate |
 | Light and dark | A light and a dark value for every role | 4 of 8, including Quarto's brand file, which the site will use |
 | Contrast | WCAG 2.2 level AA. Criterion 1.4.3: 4.5:1 for text, 3:1 for large text ([W1]). Criterion 1.4.11: 3:1 for focus marks, the borders of controls and graphics needed to understand the content ([W2]). A table of pairs for light and dark, checked by a script in CI | GOV.UK requires 1.4.3; Primer applies both and checks 91 pairs in CI. My estimate for ours is 12 to 20 pairs (grade D) |
 | Tokens | One Design Tokens file (Format Module 2025.10, [T1]), with generated `_brand.yml`, SCSS and CSS | 5 of 8 ship machine-readable colours; Primer uses this format |
 | Typefaces | 2: 1 text family, used for headings in another weight, plus 1 monospace. Both open licence; 2 weights of the text family | All typefaces: range 1 to 2, no reference has 3. This is the GitHub and Posit shape, the only two that name a monospace |
 | Type scale | 7 sizes | GOV.UK 7; Mozilla 13 (pattern so far) |
 | Logo | 2 forms (full lock-up, mark only) in 4 colourways (on light, on dark, all black, all white), as SVG and PNG | Forms 1 to 3, middle 2; colourways 2 to 4 |
-| Logo rules | Clear space as a fraction of logo height; minimum size in px and mm (start from 20px and 10mm); 4 to 6 "do nots" | GOV.UK and Jupyter; rules range 3 to 6 |
+| Logo rules | Clear space as a fraction of logo height; minimum size in px and mm (start from 20px high on screen and 10mm in print); 4 to 6 "do nots" | Jupyter's 20px height; GOV.UK and Jupyter's 10mm; rules range 3 to 6 |
 | Templates | 1 to 2 built by hand: the book cover, and a title page if the book needs one. The site theme and the slide theme come from the generated `_brand.yml`, with extra SCSS only where it falls short. The social card waits until it is needed | Range 0 to 2 shipped; Standard Ebooks ships 2, both for the book. Quarto themes `html` and `revealjs` from the brand file ([P6]). No reference ships a social card template |
 | Book cover | A fixed-size SVG template that reads the tokens, with text turned into paths at build time | Standard Ebooks; needed because `_brand.yml` does not reach EPUB |
 | Voice | 1 page, about 3 traits | Jupyter: 1 page, 3 themes |
@@ -338,7 +344,7 @@ and monospace. That is above every reference: none has more than 2 families, and
 name a monospace use 1 text family with it. My judgement is to start with 2 (1 text family plus
 1 monospace), because each extra font has to be licensed, loaded on the site and embedded in the
 EPUB. The case for a third is the book cover: Standard Ebooks and Mozilla both set titles in a
-separate face. If Jamie wants that, add a heading face as a stated, deliberate step above the
+separate face. If the owner wants that, add a heading face as a stated, deliberate step above the
 range, and decide it when the cover is laid out.
 
 **Templates: where this differs from the issue.** The issue lists four templates. Only the cover
@@ -356,7 +362,7 @@ Following GOV.UK, GitHub and Standard Ebooks, a short list is mandatory and the 
 
 ### What comes next
 
-1. Jamie agrees this teardown (the review point).
+1. The owner agrees this teardown (the review point).
 2. The colour package chooses the main colour and tunes the values, inside the sizes above.
 3. Lay the palette and cover out cheaply and get them approved before building the templates.
 
@@ -433,6 +439,7 @@ Astral
 Standard Ebooks, Jupyter, Django, Design Tokens
 
 - [S1] <https://standardebooks.org/manual/latest/10-art-and-images>
+- [S2] <https://standardebooks.org/manual/latest/single-page>
 - [J1] <https://github.com/jupyter/design/blob/969b623cd3b7428822a758952b8a7d6646fff658/brandguide/brand_guide.pdf>
 - [J2] <https://github.com/jupyter/design/tree/969b623cd3b7428822a758952b8a7d6646fff658>
 - [D1] <https://www.djangoproject.com/community/logos/>
@@ -497,6 +504,7 @@ they were read on the date at the top.
 [A5]: https://astral.sh/brand
 [A6]: https://github.com/astral-sh/ruff/blob/93cce734297dd055b0c5892e463065ae040aaac0/assets/badge/v2.json
 [S1]: https://standardebooks.org/manual/latest/10-art-and-images
+[S2]: https://standardebooks.org/manual/latest/single-page
 [J1]: https://github.com/jupyter/design/blob/969b623cd3b7428822a758952b8a7d6646fff658/brandguide/brand_guide.pdf
 [J2]: https://github.com/jupyter/design/tree/969b623cd3b7428822a758952b8a7d6646fff658
 [D1]: https://www.djangoproject.com/community/logos/
