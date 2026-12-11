@@ -1,6 +1,6 @@
 # Teardown: brand packs and design systems
 
-Part 1 of issue #4 (the Indigo Ape brand pack). Sources read on 11 December 2026.
+Part 1 of issue #1 (first raised as indigoape/indigoape#4) (the Indigo Ape brand pack). Sources read on 11 December 2026.
 
 **Question:** what should the Indigo Ape brand pack contain, and how big should each part be?
 An answer is a contents list with a size for each part, each tied to what well-regarded packs do.
