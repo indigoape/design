@@ -16,7 +16,14 @@ Decision records for Indigo Ape design, in [MADR 4.0.0](https://adr.github.io/ma
    never names a chosen option on the owner's behalf.
 3. **The status is set to accepted before the merge.** The same pull request is updated with
    the chosen option and the reason. The status line becomes "Status: **Accepted** by the owner
-   on <date>", and the front matter and the index are changed to match. Then it is merged.
-4. **A changed decision gets a new record** that supersedes the old one. The old record stays,
+   on <date>", and the index row is changed to match.
+4. **Before merging, links point at `main` (relative).** A record may link to files on another
+   branch while the pull requests it depends on are open. Those branch URLs break once the
+   branch is deleted. So every such link is changed to a relative link to the file on `main`
+   before the record merges, and the pull request lists them until then.
+5. **A changed decision gets a new record** that supersedes the old one. The old record stays,
    with its status line changed to "Status: **Superseded** by NNNN". Records are never deleted,
    and numbers are never reused.
+
+The status is written in two places, and they are kept in step: the status line under the
+record's title, and the record's row in the index above. It is not in the front matter.
