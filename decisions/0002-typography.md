@@ -5,7 +5,7 @@ decision-makers: the owner
 
 # Typography: which open-licence faces set headings, text and code
 
-Status: **Proposed**
+Status: **Accepted** by the owner on 12 December 2026
 
 ## Context and Problem Statement
 
@@ -98,7 +98,10 @@ What the measures show:
 
 ## Decision Outcome
 
-Not decided. The owner chooses in the review of this pull request.
+**Chosen: option C, Source** (Source Sans 3 for headings, Source Serif 4 for text, Source Code
+Pro for code), with Noto Sans Math as a fallback for symbols. Chosen by the owner on
+12 December 2026, in the review of [PR 5](https://github.com/indigoape/design/pull/5), which
+also chose cover draft 5b set in these faces. The reasons are the recommendation's, below.
 
 ### Recommendation
 
@@ -128,10 +131,9 @@ three families, the step furthest outside the teardown's range.
 
 ### Consequences
 
-* Good, because the tokens can name the type: `tokens/tokens.json` holds option C, marked
-  proposed, so the cover drafts could be drawn. If another option is chosen, change the
-  `font.family` tokens and rebuild; the cover template reads them.
-* Good, because the cover drafts use it already (`covers/same-place-new-key/drafts/`).
+* Good, because the tokens name the type: `tokens/tokens.json` holds option C, marked
+  accepted (tokens 0.1.1). The cover template reads them.
+* Good, because the cover uses it already (`covers/same-place-new-key/`).
 * Bad, because a fourth font (Noto Sans Math) is needed for ℤ in any option.
 * Bad, because three faces is one more than any reference uses. This is the deliberate step the
   teardown allowed for.

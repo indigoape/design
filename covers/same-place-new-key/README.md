@@ -50,8 +50,8 @@ Source Sans 3 (title and author) and Source Serif 4 (subtitle), by Adobe, under 
 [`../scripts/fonts.json`](../scripts/fonts.json). The OFL allows the glyph outlines in
 `cover-outlined.svg` and the pixels in `cover.jpg`. No font files are in this repo.
 
-The typeface is still a proposal ([decision 0002](../../decisions/0002-typography.md),
-**Proposed**). If the owner chooses another option, change the font tokens and rebuild.
+The faces are the accepted brand type ([decision 0002](../../decisions/0002-typography.md),
+**Accepted** by the owner on 12 December 2026).
 
 ## Rebuild
 
