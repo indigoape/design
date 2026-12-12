@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 886.897" width="1200" height="886.897" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Indigo Ape palette candidates: raw samples, tuned colours, dark-mode tints, neutral ramp and three palette options</title>
+<rect width="1200" height="886.897" fill="#FFFFFF"/>
+<text x="30" y="44" font-size="24" font-weight="700" text-anchor="start" fill="#120F0D">Indigo Ape: palette candidates</text>
+<text x="30" y="66" font-size="13" font-weight="400" text-anchor="start" fill="#4B4745">Sampled from Liverpool reference photos, then tuned. Candidates only: nothing here is final. See candidates.md.</text>
+<text x="30" y="100" font-size="14" font-weight="600" text-anchor="start" fill="#120F0D">Raw samples (median of a hand-picked photo region; Indigo is the CSS named colour)</text>
+<rect x="30" y="110" width="108" height="46" rx="0" fill="#9D9489"/>
+<text x="38" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">raw</text>
+<text x="38" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#9D9489</text>
+<rect x="144" y="110" width="108" height="46" rx="0" fill="#5E5C5B"/>
+<text x="152" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">raw</text>
+<text x="152" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#5E5C5B</text>
+<rect x="258" y="110" width="108" height="46" rx="0" fill="#D59B45"/>
+<text x="266" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">raw</text>
+<text x="266" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#D59B45</text>
+<rect x="372" y="110" width="108" height="46" rx="0" fill="#8A6457"/>
+<text x="380" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">raw</text>
+<text x="380" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#8A6457</text>
+<rect x="486" y="110" width="108" height="46" rx="0" fill="#799391"/>
+<text x="494" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">raw</text>
+<text x="494" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#799391</text>
+<rect x="600" y="110" width="108" height="46" rx="0" fill="#7A8280"/>
+<text x="608" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">raw</text>
+<text x="608" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#7A8280</text>
+<rect x="714" y="110" width="108" height="46" rx="0" fill="#607180"/>
+<text x="722" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">raw</text>
+<text x="722" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#607180</text>
+<rect x="828" y="110" width="108" height="46" rx="0" fill="#B94526"/>
+<text x="836" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">raw</text>
+<text x="836" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#B94526</text>
+<rect x="942" y="110" width="108" height="46" rx="0" fill="#4B0082"/>
+<text x="950" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">raw</text>
+<text x="950" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#4B0082</text>
+<rect x="1056" y="110" width="108" height="46" rx="0" fill="#9D6F5B"/>
+<text x="1064" y="128" font-size="11" font-weight="600" text-anchor="start" fill="#000000">raw</text>
+<text x="1064" y="143" font-size="11" font-weight="400" text-anchor="start" fill="#000000">#9D6F5B</text>
+<text x="30" y="190" font-size="14" font-weight="600" text-anchor="start" fill="#120F0D">Tuned for screen (light mode)</text>
+<rect x="30" y="200" width="108" height="110" rx="0" fill="#ABA498"/>
+<text x="38" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">York Stone</text>
+<text x="38" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#ABA498</text>
+<rect x="144" y="200" width="108" height="110" rx="0" fill="#4B4745"/>
+<text x="152" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Tarmac</text>
+<text x="152" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#4B4745</text>
+<rect x="258" y="200" width="108" height="110" rx="0" fill="#F8BD2C"/>
+<text x="266" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Double Yellow</text>
+<text x="266" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#F8BD2C</text>
+<rect x="372" y="200" width="108" height="110" rx="0" fill="#925742"/>
+<text x="380" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Sandstone</text>
+<text x="380" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#925742</text>
+<rect x="486" y="200" width="108" height="110" rx="0" fill="#185B58"/>
+<text x="494" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Liver Patina</text>
+<text x="494" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#185B58</text>
+<rect x="600" y="200" width="108" height="110" rx="0" fill="#34544E"/>
+<text x="608" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Mersey</text>
+<text x="608" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#34544E</text>
+<rect x="714" y="200" width="108" height="110" rx="0" fill="#38526D"/>
+<text x="722" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Mersey Slate</text>
+<text x="722" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#38526D</text>
+<rect x="828" y="200" width="108" height="110" rx="0" fill="#AF2E13"/>
+<text x="836" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Dock Red</text>
+<text x="836" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#AF2E13</text>
+<rect x="942" y="200" width="108" height="110" rx="0" fill="#3A2786"/>
+<text x="950" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Indigo</text>
+<text x="950" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#3A2786</text>
+<rect x="1056" y="200" width="108" height="110" rx="0" fill="#9E552F"/>
+<text x="1064" y="220" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Liver Copper</text>
+<text x="1064" y="237" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#9E552F</text>
+<text x="1064" y="254" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">replaced</text>
+<text x="30" y="344" font-size="14" font-weight="600" text-anchor="start" fill="#120F0D">Dark-mode tints (same hue family, lighter; derived, not sampled)</text>
+<rect x="372" y="354" width="108" height="46" rx="0" fill="#D6AA87"/>
+<text x="380" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="380" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#D6AA87</text>
+<rect x="486" y="354" width="108" height="46" rx="0" fill="#81C6C1"/>
+<text x="494" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="494" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#81C6C1</text>
+<rect x="600" y="354" width="108" height="46" rx="0" fill="#93BBB2"/>
+<text x="608" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="608" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#93BBB2</text>
+<rect x="714" y="354" width="108" height="46" rx="0" fill="#9AB8D7"/>
+<text x="722" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="722" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#9AB8D7</text>
+<rect x="828" y="354" width="108" height="46" rx="0" fill="#F18A74"/>
+<text x="836" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="836" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#F18A74</text>
+<rect x="942" y="354" width="108" height="46" rx="0" fill="#AAA8EE"/>
+<text x="950" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="950" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#AAA8EE</text>
+<rect x="1056" y="354" width="108" height="46" rx="0" fill="#E29F7A"/>
+<text x="1064" y="372" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">tint</text>
+<text x="1064" y="387" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#E29F7A</text>
+<text x="30" y="434" font-size="14" font-weight="600" text-anchor="start" fill="#120F0D">Neutral ramp (stone hue at the light end, tarmac hue at the dark end)</text>
+<rect x="30" y="444" width="120.667" height="80" rx="0" fill="#F9F6F2"/>
+<text x="38" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Flag</text>
+<text x="38" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#F9F6F2</text>
+<rect x="30.5" y="444.5" width="119.667" height="79" rx="0" fill="none" stroke="#D6D0C7"/>
+<rect x="156.667" y="444" width="120.667" height="80" rx="0" fill="#F0ECE5"/>
+<text x="164.667" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Chalk</text>
+<text x="164.667" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#F0ECE5</text>
+<rect x="283.333" y="444" width="120.667" height="80" rx="0" fill="#D6D0C7"/>
+<text x="291.333" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Kerb</text>
+<text x="291.333" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#D6D0C7</text>
+<rect x="410" y="444" width="120.667" height="80" rx="0" fill="#ABA498"/>
+<text x="418" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">York Stone</text>
+<text x="418" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#120F0D">#ABA498</text>
+<rect x="536.667" y="444" width="120.667" height="80" rx="0" fill="#736D69"/>
+<text x="544.667" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Grit</text>
+<text x="544.667" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#736D69</text>
+<rect x="663.333" y="444" width="120.667" height="80" rx="0" fill="#4B4745"/>
+<text x="671.333" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Tarmac</text>
+<text x="671.333" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#4B4745</text>
+<rect x="790" y="444" width="120.667" height="80" rx="0" fill="#403C3B"/>
+<text x="798" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Sett</text>
+<text x="798" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#403C3B</text>
+<rect x="916.667" y="444" width="120.667" height="80" rx="0" fill="#201C1B"/>
+<text x="924.667" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Wet Tarmac</text>
+<text x="924.667" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#201C1B</text>
+<rect x="1043.33" y="444" width="120.667" height="80" rx="0" fill="#120F0D"/>
+<text x="1051.33" y="464" font-size="13" font-weight="600" text-anchor="start" fill="#F9F6F2">Pitch</text>
+<text x="1051.33" y="481" font-size="13" font-weight="400" text-anchor="start" fill="#F9F6F2">#120F0D</text>
+<text x="30" y="568" font-size="14" font-weight="600" text-anchor="start" fill="#120F0D">Options (left: light mode, right: dark mode)</text>
+<text x="30" y="596" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Option 1 (recommended): Mersey with Double Yellow</text>
+<text x="30" y="614" font-size="12" font-weight="400" text-anchor="start" fill="#4B4745">Indigo: small accent (the mark only)</text>
+<rect x="30" y="626" width="181" height="230.897" rx="0" fill="#F9F6F2" stroke="#D6D0C7"/>
+<rect x="30" y="626" width="181" height="7.82703" rx="0" fill="#F8BD2C"/>
+<circle cx="53.4811" cy="661.222" r="9.78378" fill="#3A2786"/>
+<text x="71.0919" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#34544E">Indigo Ape</text>
+<text x="43.6973" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#120F0D">Body text reads like this.</text>
+<text x="43.6973" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#736D69">Secondary text.</text>
+<text x="43.6973" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#34544E" text-decoration="underline">A link in the primary</text>
+<rect x="43.6973" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#F8BD2C"/>
+<text x="120.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="43.6973" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#34544E"/>
+<text x="79.8973" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#F9F6F2">Button</text>
+<text x="43.6973" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#AF2E13">Error: in the error colour.</text>
+<rect x="217" y="626" width="181" height="230.897" rx="0" fill="#201C1B" stroke="#736D69"/>
+<rect x="217" y="626" width="181" height="7.82703" rx="0" fill="#F8BD2C"/>
+<circle cx="240.481" cy="661.222" r="9.78378" fill="#AAA8EE"/>
+<text x="258.092" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#93BBB2">Indigo Ape</text>
+<text x="230.697" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F9F6F2">Body text reads like this.</text>
+<text x="230.697" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#D6D0C7">Secondary text.</text>
+<text x="230.697" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#93BBB2" text-decoration="underline">A link in the primary</text>
+<rect x="230.697" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#F8BD2C"/>
+<text x="307.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="230.697" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#93BBB2"/>
+<text x="266.897" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Button</text>
+<text x="230.697" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F18A74">Error: in the error colour.</text>
+<text x="410" y="596" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Option 2: Indigo with Sandstone</text>
+<text x="410" y="614" font-size="12" font-weight="400" text-anchor="start" fill="#4B4745">Indigo: primary</text>
+<rect x="410" y="626" width="181" height="230.897" rx="0" fill="#F9F6F2" stroke="#D6D0C7"/>
+<rect x="410" y="626" width="181" height="7.82703" rx="0" fill="#925742"/>
+<circle cx="433.481" cy="661.222" r="9.78378" fill="#3A2786"/>
+<text x="451.092" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#3A2786">Indigo Ape</text>
+<text x="423.697" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#120F0D">Body text reads like this.</text>
+<text x="423.697" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#736D69">Secondary text.</text>
+<text x="423.697" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#3A2786" text-decoration="underline">A link in the primary</text>
+<rect x="423.697" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#925742"/>
+<text x="500.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#F9F6F2">Accent fill</text>
+<rect x="423.697" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#3A2786"/>
+<text x="459.897" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#F9F6F2">Button</text>
+<text x="423.697" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#AF2E13">Error: in the error colour.</text>
+<rect x="597" y="626" width="181" height="230.897" rx="0" fill="#201C1B" stroke="#736D69"/>
+<rect x="597" y="626" width="181" height="7.82703" rx="0" fill="#D6AA87"/>
+<circle cx="620.481" cy="661.222" r="9.78378" fill="#AAA8EE"/>
+<text x="638.092" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#AAA8EE">Indigo Ape</text>
+<text x="610.697" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F9F6F2">Body text reads like this.</text>
+<text x="610.697" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#D6D0C7">Secondary text.</text>
+<text x="610.697" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#AAA8EE" text-decoration="underline">A link in the primary</text>
+<rect x="610.697" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#D6AA87"/>
+<text x="687.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="610.697" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#AAA8EE"/>
+<text x="646.897" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Button</text>
+<text x="610.697" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F18A74">Error: in the error colour.</text>
+<text x="790" y="596" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Option 3: Dock Red with Double Yellow</text>
+<text x="790" y="614" font-size="12" font-weight="400" text-anchor="start" fill="#4B4745">Indigo: none</text>
+<rect x="790" y="626" width="181" height="230.897" rx="0" fill="#F9F6F2" stroke="#D6D0C7"/>
+<rect x="790" y="626" width="181" height="7.82703" rx="0" fill="#F8BD2C"/>
+<circle cx="813.481" cy="661.222" r="9.78378" fill="#AF2E13"/>
+<text x="831.092" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#AF2E13">Indigo Ape</text>
+<text x="803.697" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#120F0D">Body text reads like this.</text>
+<text x="803.697" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#736D69">Secondary text.</text>
+<text x="803.697" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#AF2E13" text-decoration="underline">A link in the primary</text>
+<rect x="803.697" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#F8BD2C"/>
+<text x="880.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="803.697" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#AF2E13"/>
+<text x="839.897" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#F9F6F2">Button</text>
+<rect x="883.924" y="780.584" width="73.3784" height="29.3514" rx="3.91351" fill="#38526D"/>
+<text x="920.614" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#F9F6F2">Second</text>
+<text x="803.697" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#736D69">No separate error colour.</text>
+<rect x="977" y="626" width="181" height="230.897" rx="0" fill="#201C1B" stroke="#736D69"/>
+<rect x="977" y="626" width="181" height="7.82703" rx="0" fill="#F8BD2C"/>
+<circle cx="1000.48" cy="661.222" r="9.78378" fill="#F18A74"/>
+<text x="1018.09" y="667.092" font-size="16.6324" font-weight="700" text-anchor="start" fill="#F18A74">Indigo Ape</text>
+<text x="990.697" y="694.486" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F9F6F2">Body text reads like this.</text>
+<text x="990.697" y="713.076" font-size="11.7405" font-weight="400" text-anchor="start" fill="#D6D0C7">Secondary text.</text>
+<text x="990.697" y="731.665" font-size="11.7405" font-weight="400" text-anchor="start" fill="#F18A74" text-decoration="underline">A link in the primary</text>
+<rect x="990.697" y="743.405" width="153.605" height="27.3946" rx="2.93514" fill="#F8BD2C"/>
+<text x="1067.5" y="761.995" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="990.697" y="780.584" width="72.4" height="29.3514" rx="3.91351" fill="#F18A74"/>
+<text x="1026.9" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Button</text>
+<rect x="1070.92" y="780.584" width="73.3784" height="29.3514" rx="3.91351" fill="#9AB8D7"/>
+<text x="1107.61" y="800.151" font-size="11.7405" font-weight="600" text-anchor="middle" fill="#120F0D">Second</text>
+<text x="990.697" y="835.373" font-size="11.7405" font-weight="400" text-anchor="start" fill="#D6D0C7">No separate error colour.</text>
+</svg>
