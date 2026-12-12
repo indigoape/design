@@ -131,8 +131,8 @@ class Palette:
         return colour["tint"] if dark and colour["tint"] else colour["hex"]
 
     def ink(self, fill: str) -> str:
-        """Text colour for a fill: Pitch or Chalk if either passes AA, else black or white."""
-        for pair in ((self.neutral("pitch"), self.neutral("chalk")), (BLACK, WHITE)):
+        """Text colour for a fill: Pitch or Flag if either passes AA, else black or white."""
+        for pair in ((self.neutral("pitch"), self.neutral("flag")), (BLACK, WHITE)):
             best = max(pair, key=lambda text: contrast(text, fill))
             if contrast(best, fill) >= AA:
                 return best
@@ -202,15 +202,19 @@ def swatch(sheet: Sheet, palette: Palette, box: Box, fill: str, lines: list[str]
 
 
 def card(sheet: Sheet, palette: Palette, option: Option, box: Box, *, dark: bool) -> None:
-    """Add a mock page card. The box height is ignored: it follows from the width."""
+    """Add a mock page card. The box height is ignored: it follows from the width.
+
+    The card uses only the five-neutral core (CORE_NEUTRALS), so it shows what an option's
+    named values can do on their own.
+    """
     x, y, w, _ = box
     u = w / 185
     ground = palette.neutral("wet" if dark else "flag")
-    body = palette.neutral("chalk" if dark else "pitch")
-    muted = palette.neutral("york" if dark else "tarmac")
+    body = palette.neutral("flag" if dark else "pitch")
+    muted = palette.neutral("kerb" if dark else "grit")
     primary = palette.tone(option.primary, dark=dark)
     accent = palette.tone(option.accent, dark=dark)
-    sheet.rect((x, y, w, 236 * u), ground, palette.neutral("sett" if dark else "kerb"))
+    sheet.rect((x, y, w, 236 * u), ground, palette.neutral("grit" if dark else "kerb"))
     sheet.rect((x, y, w, 8 * u), accent)
     sheet.circle((x + 24 * u, y + 36 * u), 10 * u, palette.tone(option.mark, dark=dark))
     sheet.text((x + 42 * u, y + 42 * u), "Indigo Ape", primary, ground, Style(17 * u, 700))

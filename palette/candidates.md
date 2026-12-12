@@ -100,8 +100,8 @@ also alike in lightness (1.14:1 against each other), so only hue tells them apar
 
 Nine neutrals to choose from. The light end takes the stone hue, the dark end the tarmac hue.
 York Stone and Tarmac are the sampled ones; the rest are derived from them. The
-[teardown](../research/teardown.md) recommends 4 to 5 neutrals: a five-neutral core that covers both modes is Flag, Kerb,
-Grit, Wet Tarmac and Pitch.
+[teardown](../research/teardown.md) recommends 4 to 5 neutrals: a five-neutral core that covers
+both modes is Flag, Kerb, Grit, Wet Tarmac and Pitch.
 
 | Name | Hex | RGB | CMYK (C M Y K) | As text in print | Job |
 | --- | --- | --- | --- | --- | --- |
@@ -216,8 +216,10 @@ as text on Indigo (2.02) and on Wet Tarmac (2.95), and Pitch text on it is large
 ## Options
 
 All three use the same neutrals and the same shape: one primary, one accent. The
-[teardown](../research/teardown.md) recommends 1 primary, at most 1 accent, 2 to 3 supporting colours, 4 to 5 neutrals and
-7 to 11 named values in all. Decision record 0001 counts each option against that.
+[teardown](../research/teardown.md) recommends 1 primary, at most 1 accent, 2 to 3 supporting
+colours, 4 to 5 neutrals and 7 to 11 named values in all. Decision record 0001 counts each
+option against that. The mock cards in the swatch file use only the five-neutral core, with
+Flag as the light text on dark fills.
 
 ### Option 1 (recommended): Mersey with Double Yellow
 
