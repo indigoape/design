@@ -18,16 +18,20 @@ own pull request), which has a larger preview of each option. It comes down to:
 ## Method
 
 1. **Photos.** Openly licensed photos from Wikimedia Commons, listed under
-   [Sources](#sources). No photo is in this repo.
+   [Sources](#sources). No photo is in this repo. Each is pinned in
+   [`scripts/photos.json`](scripts/photos.json) by the SHA-1 of the file on Commons and the
+   width and height of the rendition sampled, and the scripts stop if either has changed.
 2. **Sampling.** Each photo's 1280 px Commons rendition (the original where it is smaller) was
    converted to sRGB, honouring any embedded colour profile, with Pillow 13.0. A box was picked
-   by hand on each surface. The raw value is the median of each channel over the box. For thin
-   road lines and for the bird against the sky, only pixels in a stated hue and saturation range
-   were kept.
+   by hand on each surface. The raw value is the median of each channel over the box, rounded
+   to a whole number. For thin road lines and for the bird against the sky, only pixels in a
+   stated hue and saturation range were kept.
 3. **Tuning.** In OKLCH with coloraide 8.17: keep the sampled hue, raise the chroma that haze
    and shade take out of a photo, and set the lightness for the job. Colours that could be a
    primary or an accent are set dark enough to pass AA as text on the light background and
-   behind near-white text. Each has a lighter **tint** for dark mode.
+   behind near-white text. Each has a lighter **tint** for dark mode. **Double Yellow is the
+   exception:** it stays light, so it is a fill with Pitch text on it, not a text colour, and it
+   has no tint (it is the same in both modes).
 4. **Print.** CMYK by ICC conversion, not a formula: Pillow ImageCms (LittleCMS), sRGB to
    **Coated FOGRA39L**
    ([`Coated_Fogra39L_VIGC_300.icc`](https://www.color.org/registry/profiles/Coated_Fogra39L_VIGC_300.icc)
@@ -108,7 +112,7 @@ both modes is Flag, Kerb, Grit, Wet Tarmac and Pitch.
 | --- | --- | --- | --- | --- | --- |
 | Flag | `#F9F6F2` | 249, 246, 242 | 3 3 5 0 | n/a | Light-mode background; text in dark mode |
 | Chalk | `#F0ECE5` | 240, 236, 229 | 7 7 11 0 | n/a | Near-white text; text on dark colours |
-| Kerb | `#D6D0C7` | 214, 208, 199 | 19 16 22 0 | n/a | Decorative rules in light mode only |
+| Kerb | `#D6D0C7` | 214, 208, 199 | 19 16 22 0 | n/a | Decorative rules in light mode; secondary text in dark mode |
 | York Stone | `#ABA498` | 171, 164, 152 | 28 25 33 17 | n/a | Decoration; secondary text in dark mode |
 | Grit | `#736D69` | 115, 109, 105 | 33 31 33 49 | 0 0 0 71 | Muted text in light mode; borders that carry meaning |
 | Tarmac | `#4B4745` | 75, 71, 69 | 40 37 36 69 | 0 0 0 86 | Secondary text in light mode; dark surfaces |
@@ -121,7 +125,13 @@ both modes is Flag, Kerb, Grit, Wet Tarmac and Pitch.
 ## Contrast
 
 Each cell is the ratio, then AA for normal text / large text. Light mode is Pitch text on a Flag
-background; dark mode is Chalk text on a Wet Tarmac background.
+background. Dark mode is light text on a Wet Tarmac background: Flag in the five-neutral core
+(15.68), or Chalk if the whole ramp is kept (14.34).
+
+**Chalk is outside the five-neutral core.** The "Chalk text on it" column applies only if Chalk
+is kept. In the core, Flag is the light text. A contrast ratio is the same either way round, so
+Flag text on a colour has the ratio in that colour's "On Flag" column: 7.72 on Mersey, 7.51 on
+Mersey Slate, 5.40 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.74 on Indigo.
 
 ### Each colour
 
@@ -178,7 +188,8 @@ background; dark mode is Chalk text on a Wet Tarmac background.
 | Double Yellow on Tarmac | 5.38 (pass/pass) |
 | Pitch on Double Yellow | 11.19 (pass/pass) |
 | Sandstone on Indigo | 2.02 (fail/fail) |
-| Sandstone tint on Indigo | 5.49 (pass/pass) |
+| Sandstone tint on Indigo (a dark-mode value on a light-mode one) | 5.49 (pass/pass) |
+| Sandstone tint on Indigo tint (dark mode) | 1.04 (fail/fail) |
 | Sandstone against Dock Red (told apart by colour only) | 1.14 (fail/fail) |
 | Liver Copper on Indigo (replaced) | 2.09 (fail/fail) |
 | Liver Copper tint on Indigo (replaced) | 5.22 (pass/pass) |
@@ -193,25 +204,29 @@ background; dark mode is Chalk text on a Wet Tarmac background.
   worst). Only Liver Copper (3.05) reaches the 3:1 for large text and non-text; Sandstone (2.95)
   just misses it. Dark mode must use the tints, which all pass (6.94 to 8.67). The tints all
   fail on Flag, so they are for dark mode only.
-- **Kerb fails 3:1 on Flag** (1.42), and so does Sett on Wet Tarmac (1.55). Both are for
-  decoration only: rules and dividers that carry no meaning. A border that carries meaning (an
-  input, a focus ring, a chart axis) uses **Grit**, which passes 3:1 in both modes (4.73 on
-  Flag, 3.31 on Wet Tarmac).
-- **Grit is not a background for text:** Chalk on Grit is 4.33 and Pitch on Grit is 3.75, both
-  large-text only.
-- **Deep colours need Chalk text, not Pitch.** Liver Patina (4.94) and Sandstone (4.87) pass
-  with Chalk by a small margin; do not lighten them.
+- **Kerb fails 3:1 on Flag** (1.42), and so does Sett on Wet Tarmac (1.55). On those
+  backgrounds both are for decoration only: rules and dividers that carry no meaning. A border
+  that carries meaning (an input, a focus ring, a chart axis) uses **Grit**, which passes 3:1
+  in both modes (4.73 on Flag, 3.31 on Wet Tarmac). Kerb does pass as text on Wet Tarmac
+  (11.02), where the five-neutral core uses it for secondary text.
+- **Grit is a poor background for text:** Chalk on Grit is 4.33 and Pitch on Grit is 3.75, both
+  large-text only. Flag on Grit passes (4.73), by a small margin.
+- **Deep colours need light text, not Pitch.** Liver Patina and Sandstone pass by a small
+  margin: 5.40 and 5.32 with Flag text (the five-neutral core), 4.94 and 4.87 with Chalk. Do
+  not lighten them.
 - **York Stone fails on Flag** (2.29): decoration only in light mode. Use Grit for muted text.
-- **Grit on Wet Tarmac** (3.31) is not for normal text. Use York Stone (or Kerb) for secondary
-  text in dark mode.
+- **Grit on Wet Tarmac** (3.31) is not for normal text. For secondary text in dark mode use
+  Kerb (the five-neutral core) or York Stone.
 - **Double Yellow on Dock Red** (3.82) is large-text only, which limits option 3. **Double
   Yellow on Liver Patina** (3.41) is too, which matters if Liver Patina replaces Mersey.
-- **Sandstone on Indigo fails** (2.02), either way round. In option 2 only the Sandstone tint
-  can sit on Indigo (5.49).
+- **Sandstone on Indigo fails** (2.02), either way round. The Sandstone tint passes on Indigo
+  (5.49), but that puts a dark-mode value on a light-mode one. In dark mode Indigo is its tint,
+  and the Sandstone tint on the Indigo tint is 1.04. So in option 2 the accent cannot sit on
+  the primary in either mode.
 
-Sandstone in one place: it passes as text on Flag (5.32) and behind Chalk text (4.87). It fails
-as text on Indigo (2.02) and on Wet Tarmac (2.95), and Pitch text on it is large-text only
-(3.33). Its tint passes on Indigo (5.49) and on Wet Tarmac (8.01), and carries Pitch text
+Sandstone in one place: it passes as text on Flag (5.32) and behind light text (5.32 with Flag,
+4.87 with Chalk). It fails as text on Indigo (2.02) and on Wet Tarmac (2.95), and Pitch text on
+it is large-text only (3.33). Its tint passes on Wet Tarmac (8.01) and carries Pitch text
 (9.05).
 
 ## Options
@@ -237,7 +252,7 @@ Why this one first:
 
 - **It reads well.** The first uses are a book cover and a book website. Mersey is the quietest
   deep colour, so long pages stay calm, and of the colours only Indigo has more contrast
-  (Mersey: 7.72 on Flag, 7.07 behind Chalk text).
+  (Mersey: 7.72 on Flag, and the same behind Flag text).
 - **One loud colour.** Double Yellow is the only bright colour, so a cover or a button stands
   out. Yellow on Mersey passes AA (4.88).
 - **Red stays free** for errors and warnings, where readers expect it.
@@ -261,9 +276,9 @@ Indigo is the **primary**.
 For: the name and the colour match; indigo is cool and sandstone is warm, so they set each other
 off; the accent is sampled from the Anglican Cathedral; Indigo has the highest contrast of any
 candidate in light mode. Against: the primary itself is not sampled from Liverpool; Sandstone is
-close to the error red in hue and lightness; Sandstone on Indigo fails (2.02), so the accent
-cannot sit on the primary except as the tint; and Sandstone is a quiet accent, so nothing in
-this option is loud.
+close to the error red in hue and lightness; Sandstone on Indigo fails (2.02), and so do their
+tints on each other in dark mode (1.04), so the accent cannot sit on the primary in either
+mode; and Sandstone is a quiet accent, so nothing in this option is loud.
 
 ### Option 3: Dock Red with Double Yellow
 

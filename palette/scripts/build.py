@@ -60,7 +60,13 @@ TINTS = {
 NEUTRALS = [
     ("flag", "Flag", (0.975, 0.006, 80), "Light-mode background; text in dark mode", False),
     ("chalk", "Chalk", (0.945, 0.010, 80), "Near-white text; text on dark colours", False),
-    ("kerb", "Kerb", (0.86, 0.014, 80), "Decorative rules in light mode only", False),
+    (
+        "kerb",
+        "Kerb",
+        (0.86, 0.014, 80),
+        "Decorative rules in light mode; secondary text in dark mode",
+        False,
+    ),
     ("york", "York Stone", None, "Decoration; secondary text in dark mode", False),
     (
         "grit",
@@ -102,7 +108,8 @@ COLOUR_PAIRS = [
     ("Double Yellow on Tarmac", "yellow", "tarmac"),
     ("Pitch on Double Yellow", "pitch", "yellow"),
     ("Sandstone on Indigo", "sandstone", "indigo"),
-    ("Sandstone tint on Indigo", "sandstone+", "indigo"),
+    ("Sandstone tint on Indigo (a dark-mode value on a light-mode one)", "sandstone+", "indigo"),
+    ("Sandstone tint on Indigo tint (dark mode)", "sandstone+", "indigo+"),
     ("Sandstone against Dock Red (told apart by colour only)", "sandstone", "dock"),
     ("Liver Copper on Indigo (replaced)", "copper", "indigo"),
     ("Liver Copper tint on Indigo (replaced)", "copper+", "indigo"),
@@ -180,6 +187,16 @@ def spaced(values: tuple[int, ...]) -> str:
     return " ".join(str(v) for v in values)
 
 
+def start_of(key: str, name: str, starts: dict[str, str]) -> str:
+    """Return a candidate's raw start value: its start sample, or the CSS colour for indigo."""
+    if name in starts:
+        return starts[name]
+    if key == "indigo":
+        return CSS_INDIGO
+    message = f"{name}: no region in regions.json is marked as its start sample"
+    raise ValueError(message)
+
+
 def build(press: Press, starts: dict[str, str]) -> dict:
     """Work out every value in the palette."""
     colours = {}
@@ -189,7 +206,7 @@ def build(press: Press, starts: dict[str, str]) -> dict:
         colours[key] = {
             "name": name,
             "from": source,
-            "raw": starts.get(name, CSS_INDIGO),
+            "raw": start_of(key, name, starts),
             "oklch": target,
             "hex": hex_value,
             "cmyk": press.cmyk(hex_value),
