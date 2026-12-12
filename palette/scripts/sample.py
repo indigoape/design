@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["pillow>=13"]
+# dependencies = ["pillow==13.0.0"]
 # ///
 """Sample hand-picked regions of the reference photos.
 
@@ -36,6 +36,7 @@ from PIL import Image, ImageCms, ImageDraw
 
 HERE = Path(__file__).parent
 SRGB = ImageCms.createProfile("sRGB")
+SRGB_NAME = "sRGB IEC61966-2.1"
 MAGENTA = (255, 0, 255)
 Pixel = tuple[int, int, int]
 
@@ -66,10 +67,11 @@ def load(photos_dir: Path, key: str, entry: dict) -> tuple[Image.Image, str]:
         return image.convert("RGB"), f"no profile ({image.mode} converted by Pillow's formula)"
     profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
     name = ImageCms.getProfileDescription(profile).strip()
-    if "sRGB" in name and image.mode == "RGB":
+    if name == SRGB_NAME and image.mode == "RGB":
         return image, name
-    # Apply the profile to the picture as stored (it may be CMYK or grey), not after a
-    # conversion to RGB that the profile knows nothing about.
+    # Any other profile is applied, even one whose name contains "sRGB": only the standard
+    # profile is taken to be plain sRGB. It is applied to the picture as stored (it may be
+    # CMYK or grey), not after a conversion to RGB that the profile knows nothing about.
     return ImageCms.profileToProfile(image, profile, SRGB, outputMode="RGB"), f"{name}, converted"
 
 
@@ -108,8 +110,13 @@ def sample(image: Image.Image, region: dict) -> dict:
     return {**region, "pixels": len(pixels), "hex": "#{:02X}{:02X}{:02X}".format(*median)}
 
 
+def cell(text: object) -> str:
+    """Make text safe for a Markdown table cell."""
+    return str(text).replace("|", "\\|")
+
+
 def sources_md(photos_dir: Path, photos: dict[str, dict], samples: list[dict]) -> str:
-    """Render the photo table and the sample table."""
+    """Render the photo table and the sample table; stop if a photo has no licence recorded."""
     refs = {key: f"P{number}" for number, key in enumerate(photos, start=1)}
     lines = [
         "| Ref | Photo (Wikimedia Commons) | Author | Licence |",
@@ -117,21 +124,25 @@ def sources_md(photos_dir: Path, photos: dict[str, dict], samples: list[dict]) -
     ]
     for key in photos:
         meta = json.loads((photos_dir / key / "meta.json").read_text(encoding="utf-8"))
-        title = meta["title"].removeprefix("File:").rsplit(".", 1)[0]
-        licence = meta["licence"]
+        if not meta.get("licence"):
+            message = f"{key}: Commons gives no licence for {meta['title']!r}; do not use it"
+            raise ValueError(message)
+        title = cell(meta["title"].removeprefix("File:").rsplit(".", 1)[0])
+        licence = cell(meta["licence"])
         if meta["licence_url"]:
             licence = f"[{licence}]({meta['licence_url']})"
-        lines.append(f"| {refs[key]} | [{title}]({meta['page']}) | {meta['author']} | {licence} |")
+        author = cell(meta["author"])
+        lines.append(f"| {refs[key]} | [{title}]({meta['page']}) | {author} | {licence} |")
     lines += [
         "",
         "| Candidate | Photo | Surface | Box (x0, y0, x1, y1) | Filter | Pixels | Raw median |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in samples:
-        surface = row["surface"] + (" (**start**)" if row.get("start") else "")
+        surface = cell(row["surface"]) + (" (**start**)" if row.get("start") else "")
         box = ", ".join(str(value) for value in row["box"])
         lines.append(
-            f"| {row['candidate']} | {refs[row['photo']]} | {surface} | {box} | "
+            f"| {cell(row['candidate'])} | {refs[row['photo']]} | {surface} | {box} | "
             f"{filter_text(row)} | {row['pixels']} | `{row['hex']}` |"
         )
     return "\n".join(lines) + "\n"

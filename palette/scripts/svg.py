@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["wcag-contrast-ratio>=0.9"]
+# dependencies = ["wcag-contrast-ratio==0.9"]
 # ///
 """Draw the swatch sheet and one preview per palette option, as plain SVG.
 

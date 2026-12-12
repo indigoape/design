@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["coloraide>=8.17", "pillow>=13", "wcag-contrast-ratio>=0.9"]
+# dependencies = ["coloraide==8.17.1", "pillow==13.0.0", "wcag-contrast-ratio==0.9"]
 # ///
 """Tune the candidates, convert them to CMYK and check contrast.
 
@@ -252,7 +252,7 @@ def build(press: Press, starts: dict[str, str]) -> dict:
             "hex": hex_value,
             "cmyk": press.cmyk(hex_value),
             "on_paper": printed,
-            "print_shift": round(shift, 2),
+            "print_shift": shift,
             "tint": from_oklch(TINTS[key]) if key in TINTS else None,
             "status": REPLACED if key == "copper" else None,
         }
@@ -265,7 +265,7 @@ def build(press: Press, starts: dict[str, str]) -> dict:
             "hex": hex_value,
             "cmyk": press.cmyk(hex_value),
             "on_paper": printed,
-            "print_shift": round(shift, 2),
+            "print_shift": shift,
             "k_only": press.k_only(hex_value) if is_text else None,
             "job": job,
         }
@@ -275,18 +275,27 @@ def build(press: Press, starts: dict[str, str]) -> dict:
 
 
 def check_gamut(palette: dict) -> None:
-    """Stop unless the colours that print 1 or more away are exactly those in PRINT_LIMITS."""
-    for key, value in {**palette["colours"], **palette["neutrals"]}.items():
+    """Stop unless the colours that print 1 or more away are exactly those in PRINT_LIMITS.
+
+    Colours and neutrals are checked in turn (York Stone and Tarmac are in both), and the
+    difference is compared before any rounding.
+    """
+    for key, value in every_value(palette):
         outside, listed = value["print_shift"] >= IN_GAMUT, key in PRINT_LIMITS
         if outside and not listed:
             message = (
-                f"{value['name']} prints {value['print_shift']} away from its screen value "
+                f"{value['name']} prints {value['print_shift']:.2f} away from its screen value "
                 f"(CIEDE2000; the limit is {IN_GAMUT}). List it in PRINT_LIMITS or retune it."
             )
             raise ValueError(message)
         if listed and not outside:
             message = f"{value['name']} is listed in PRINT_LIMITS but prints within {IN_GAMUT}"
             raise ValueError(message)
+
+
+def every_value(palette: dict) -> list[tuple[str, dict]]:
+    """List every colour, then every neutral, as (key, value): nothing hides a shared key."""
+    return [*palette["colours"].items(), *palette["neutrals"].items()]
 
 
 def lookup(palette: dict, key: str) -> str:
@@ -339,7 +348,7 @@ def value_tables(palette: dict) -> list[str]:
     lines += [
         f"| {value['name']} | `{value['hex']}` | {spaced(value['cmyk'])} | "
         f"`{value['on_paper']}` | {value['print_shift']:.2f} | {PRINT_LIMITS[key]} |"
-        for key, value in {**palette["colours"], **palette["neutrals"]}.items()
+        for key, value in every_value(palette)
         if key in PRINT_LIMITS
     ]
     return lines
@@ -425,15 +434,12 @@ def main() -> int:
     tables = "\n".join(parts) + "\n"
     (out_dir / "tables.md").write_text(tables, encoding="utf-8")
     (out_dir / "palette.json").write_text(json.dumps(palette, indent=2), encoding="utf-8")
-    shifts = {
-        value["name"]: value["print_shift"]
-        for key, value in {**palette["colours"], **palette["neutrals"]}.items()
-        if key not in PRINT_LIMITS
-    }
-    worst = max(shifts, key=lambda name: shifts[name])
+    inside = [value for key, value in every_value(palette) if key not in PRINT_LIMITS]
+    worst = max(inside, key=lambda value: value["print_shift"])
     sys.stdout.write(tables)
     sys.stdout.write(
-        f"\nLargest print difference not in PRINT_LIMITS (CIEDE2000): {shifts[worst]} ({worst})\n"
+        "\nLargest print difference not in PRINT_LIMITS (CIEDE2000): "
+        f"{worst['print_shift']:.2f} ({worst['name']})\n"
     )
     return 0
 

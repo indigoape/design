@@ -1,8 +1,8 @@
 # Palette scripts
 
 These made the values, tables and swatches in [`../candidates.md`](../candidates.md). They are
-one-off research scripts, not a package. Each names its own libraries at the top (PEP 723), so
-`uv run` fetches what it needs and nothing is installed in the repo.
+one-off research scripts, not a package. Each names its own libraries at the top (PEP 723), at
+the exact versions used, so `uv run` fetches what it needs and nothing is installed in the repo.
 
 ## Run them again
 
@@ -47,7 +47,7 @@ previews in `decisions/proposals/brand-palette/`.
 | --- | --- |
 | `photos.json` | The photos: a short key, the Wikimedia Commons file title, and a pin (the original file's SHA-1 on Commons, and the width, height and SHA-256 of the rendition sampled). The order gives P1, P2 and so on. |
 | `regions.json` | The sampling boxes, in pixels of the downloaded rendition, with any hue filter. `start` marks the sample a candidate starts from. |
-| `fetch.py` | Checks each photo against its pin, downloads its 1280 px rendition and its author and licence, then checks the downloaded bytes against the pin. It retries on a rate limit, a server error or a dropped connection. |
+| `fetch.py` | Checks each photo against its pin, downloads its 1280 px rendition and its author and licence, then checks the downloaded bytes against the pin. A copy already downloaded is kept only if its bytes match the pin; one that does not match is deleted. With `--pin` every photo is downloaded fresh. It retries on a rate limit, a server error or a dropped connection. |
 | `sample.py` | Checks each downloaded photo against its pin, then takes the median colour of each box. |
 | `build.py` | Holds the tuning targets (OKLCH), any later tuning step with its reason (`RETUNED`), the neutrals, the tints and the contrast pairs. Change a colour here. It stops if a colour prints 1 or more (CIEDE2000) from its screen value and is not listed, with the reason, in `PRINT_LIMITS`. |
 | `svg.py` | Draws the SVGs. It stops if any label is under 4.5:1 against the fill behind it. |
@@ -60,10 +60,10 @@ drawing library and hold no fonts or scripts.
 
 | What | Used for | Version used |
 | --- | --- | --- |
-| [Pillow](https://python-pillow.github.io/) | Reading the photos; ICC colour conversion through its ImageCms module (LittleCMS) | 13.0 |
-| [coloraide](https://facelessuser.github.io/coloraide/) | OKLCH tuning, CIEDE2000 differences, and a second WCAG contrast figure to cross-check | 8.17 |
+| [Pillow](https://python-pillow.github.io/) | Reading the photos; ICC colour conversion through its ImageCms module (LittleCMS) | 13.0.0 |
+| [coloraide](https://facelessuser.github.io/coloraide/) | OKLCH tuning, CIEDE2000 differences, and a second WCAG contrast figure to cross-check | 8.17.1 |
 | [wcag-contrast-ratio](https://pypi.org/project/wcag-contrast-ratio/) | WCAG 2.x contrast ratios and the AA pass marks | 0.9 |
-| [httpx](https://www.python-httpx.org/) | Downloads from the Wikimedia Commons API | 0.28 or later |
+| [httpx](https://www.python-httpx.org/) | Downloads from the Wikimedia Commons API | 0.29.0 |
 | [Coated FOGRA39L](https://www.color.org/registry/profiles/Coated_Fogra39L_VIGC_300.icc) ICC profile (`Coated_Fogra39L_VIGC_300.icc`, ICC profile registry) | The print condition for CMYK: ISO 12647-2:2004 coated paper, 300% ink limit | n/a |
 
 The profile is downloaded when the scripts run and is not committed.
