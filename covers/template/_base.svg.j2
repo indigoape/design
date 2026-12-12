@@ -5,7 +5,7 @@
   fonts only from the font tokens (f). A layout extends this and fills the "art" block.
   Text stays as text here; the EPUB build turns it into paths (as Standard Ebooks does).
 #}
-<svg xmlns="http://www.w3.org/2000/svg" width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" role="img" aria-label="{{ book.title }}: {{ book.subtitle }}. {{ book.author }}.">
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" role="img" aria-label="{{ book.title }}: {{ d.get('subtitle', book.subtitle) }}. {{ book.author }}.">
   <title>{{ book.title }}</title>
   <style>
 {{ font_faces | safe }}

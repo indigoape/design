@@ -18,3 +18,15 @@ holds every cover text to 4.5:1, so all of it would pass even at small sizes.
 | 3-twelve-steps | subtitle | kerb `#d6d0c7` | wet-tarmac `#201c1b` | 11.02 | pass |
 | 3-twelve-steps | author | double-yellow `#f8bd2c` | wet-tarmac `#201c1b` | 9.90 | pass |
 | 3-twelve-steps | logo-space label | kerb `#d6d0c7` | wet-tarmac `#201c1b` | 11.02 | pass |
+| 4a-band-and-circle | title | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | pass |
+| 4a-band-and-circle | subtitle | pitch `#120f0d` | flag `#f9f6f2` | 17.72 | pass |
+| 4a-band-and-circle | author | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
+| 4a-band-and-circle | logo-space label | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
+| 4b-band-and-circle | title | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | pass |
+| 4b-band-and-circle | subtitle | pitch `#120f0d` | flag `#f9f6f2` | 17.72 | pass |
+| 4b-band-and-circle | author | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
+| 4b-band-and-circle | logo-space label | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
+| 4c-band-and-circle | title | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | pass |
+| 4c-band-and-circle | subtitle | pitch `#120f0d` | flag `#f9f6f2` | 17.72 | pass |
+| 4c-band-and-circle | author | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
+| 4c-band-and-circle | logo-space label | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | pass |
