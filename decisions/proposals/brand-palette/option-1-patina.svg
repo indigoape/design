@@ -4,9 +4,9 @@
 <text x="30" y="42" font-size="22" font-weight="700" text-anchor="start" fill="#120F0D">Option 1, Patina variant: Liver Patina with Double Yellow</text>
 <text x="30" y="66" font-size="14" font-weight="400" text-anchor="start" fill="#736D69">Indigo: small accent (the mark only)</text>
 <text x="30" y="100" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Primary: headings, links, buttons</text>
-<rect x="30" y="108" width="212" height="84" rx="0" fill="#306F6B"/>
+<rect x="30" y="108" width="212" height="84" rx="0" fill="#185B58"/>
 <text x="38" y="130" font-size="15" font-weight="600" text-anchor="start" fill="#F9F6F2">Liver Patina</text>
-<text x="38" y="149" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">#306F6B</text>
+<text x="38" y="149" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">#185B58</text>
 <text x="38" y="168" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">light mode</text>
 <rect x="250" y="108" width="212" height="84" rx="0" fill="#81C6C1"/>
 <text x="258" y="130" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Liver Patina tint</text>
@@ -60,13 +60,13 @@
 <rect x="500" y="108" width="225" height="287.027" rx="0" fill="#F9F6F2" stroke="#D6D0C7"/>
 <rect x="500" y="108" width="225" height="9.72973" rx="0" fill="#F8BD2C"/>
 <circle cx="529.189" cy="151.784" r="12.1622" fill="#3A2786"/>
-<text x="551.081" y="159.081" font-size="20.6757" font-weight="700" text-anchor="start" fill="#306F6B">Indigo Ape</text>
+<text x="551.081" y="159.081" font-size="20.6757" font-weight="700" text-anchor="start" fill="#185B58">Indigo Ape</text>
 <text x="517.027" y="193.135" font-size="14.5946" font-weight="400" text-anchor="start" fill="#120F0D">Body text reads like this.</text>
 <text x="517.027" y="216.243" font-size="14.5946" font-weight="400" text-anchor="start" fill="#736D69">Secondary text.</text>
-<text x="517.027" y="239.351" font-size="14.5946" font-weight="400" text-anchor="start" fill="#306F6B" text-decoration="underline">A link in the primary</text>
+<text x="517.027" y="239.351" font-size="14.5946" font-weight="400" text-anchor="start" fill="#185B58" text-decoration="underline">A link in the primary</text>
 <rect x="517.027" y="253.946" width="190.946" height="34.0541" rx="3.64865" fill="#F8BD2C"/>
 <text x="612.5" y="277.054" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
-<rect x="517.027" y="300.162" width="90" height="36.4865" rx="4.86486" fill="#306F6B"/>
+<rect x="517.027" y="300.162" width="90" height="36.4865" rx="4.86486" fill="#185B58"/>
 <text x="562.027" y="324.486" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#F9F6F2">Button</text>
 <text x="517.027" y="368.27" font-size="14.5946" font-weight="400" text-anchor="start" fill="#AF2E13">Error: in the error colour.</text>
 <text x="745" y="100" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Dark mode</text>

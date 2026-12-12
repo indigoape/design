@@ -56,7 +56,9 @@ Wet Tarmac in dark mode (11.02).
 
   Two variants keep the same roles and change only the primary.
 
-  * **Variant 1a: Liver Patina as the primary.** The same green family as Mersey, brighter.
+  * **Variant 1a: Liver Patina as the primary.** The same green family as Mersey, more vivid.
+    It was darkened on 2026-12-12 so that Double Yellow passes on it: see
+    [the fix to variant 1a](#the-fix-to-variant-1a).
 
     ![Option 1 with Liver Patina as the primary](proposals/brand-palette/option-1-patina.svg)
 
@@ -110,28 +112,85 @@ What the count shows:
 
 **Not decided: the owner chooses in this pull request's review.**
 
+**The owner's stated preference (2026-12-12):** "I like variant 1a but we should fix the 3.5:1
+thing first". The "3.5:1 thing" is Double Yellow on Liver Patina, which was 3.41. That is now
+fixed, as set out below. This is a preference, not the decision: the status stays Proposed
+until the owner approves this pull request.
+
+### The fix to variant 1a
+
+Liver Patina was darkened so that Double Yellow passes on it as normal text. Only the OKLCH
+lightness was lowered, to the first 0.01 step that passes. Hue, chroma, the raw sample and the
+dark-mode tint are unchanged.
+
+| | Before | After |
+| --- | --- | --- |
+| Liver Patina | `#306F6B` | `#185B58` |
+| OKLCH lightness (chroma 0.065, hue 190) | 0.50 | 0.43 |
+| Double Yellow on it | 3.41: large text only | **4.60: passes** |
+| On Flag, and Flag text on it | 5.40 | 7.28 |
+| CMYK | 69 14 41 45 | 75 16 43 57 |
+| Tint for dark mode, on Wet Tarmac | `#81C6C1`, 8.67 | the same |
+
+One step lighter (0.44, `#1C5E5A`) gives 4.40, which fails. So 0.43 is the smallest step, and
+the margin is 0.10.
+
+What the fix changes about the choice:
+
+* **Liver Patina is no longer the brighter green.** It is now almost as dark as Mersey: OKLCH
+  lightness 0.430 against 0.419, measured from the hex values (the gap was 0.080). The two are
+  1.06:1 against each other, and their CIEDE2000 difference is 5.9 (it was 10.1).
+* **What still tells them apart is colour.** Liver Patina has chroma 0.065 against Mersey's
+  0.039, and its hue is 9° further towards blue. It is a more vivid Mersey.
+* **Dark mode is as before.** The tint is unchanged. Double Yellow on the tint is 1.14, so a
+  dark-mode button takes Pitch text, as in every option.
+* **The count is unchanged:** 12 named values.
+
+The preview of variant 1a above is drawn with the new value.
+
 ### Recommendation
 
-**Option 1 with Mersey as the primary.** The reasons, in order of weight:
+**Option 1 with Liver Patina as the primary (variant 1a), as darkened.** The evidence supports
+the owner's preference. Before the fix I recommended Mersey.
 
-1. **It is the calmest for long reading.** Mersey is the least vivid of the deep colours (OKLCH
-   chroma, measured from the hex values: Mersey 0.039, Mersey Slate 0.055, Liver Patina 0.065,
-   Sandstone 0.085, Indigo 0.150, Dock Red 0.170), and it still has strong contrast: 7.72 on
-   Flag, and 8.04 for its tint on Wet Tarmac. That the least vivid is the most comfortable is my
-   judgement, not a measurement.
-2. **The accent can sit on the primary.** Double Yellow on Mersey is 4.88, so yellow text or a
-   yellow shape works on a Mersey cover. With Mersey Slate (variant 1b) it is 4.74, which also
-   passes. With Liver Patina (variant 1a) it is 3.41, large text only. In option 2 the accent on
-   the primary is 2.02 in light mode, and in option 3 it is 3.82.
-3. **Red stays free for errors**, where readers expect it. Option 2 puts an accent beside the
+Why option 1, whichever green leads:
+
+1. **The accent can sit on the primary.** Double Yellow passes as text on all three primaries of
+   option 1: 4.88 on Mersey, 4.74 on Mersey Slate and now 4.60 on Liver Patina. So yellow text
+   or a yellow shape works on a cover. In option 2 the accent on the primary is 2.02 in light
+   mode, and in option 3 it is 3.82.
+2. **Red stays free for errors**, where readers expect it. Option 2 puts an accent beside the
    error red that is hard to tell from it, and option 3 has no error colour at all.
-4. **The name is still in the brand.** Indigo is used in one place, the mark, so it stays
+3. **The name is still in the brand.** Indigo is used in one place, the mark, so it stays
    distinctive.
-5. **Both main colours come from Liverpool photos.** In option 2 the primary does not.
+4. **Both main colours come from Liverpool photos.** In option 2 the primary does not.
 
-Its cost is the size: 12 named values, one over the teardown's range. Options 2 and 3 have
-fewer, but no option fits every part of the range (see the count above). I would accept 12 as a
-stated step above the range, and look again at the Indigo tint when the logo is decided.
+Why Liver Patina, now that it is fixed:
+
+1. **It passes every check that Mersey passes.** Double Yellow on it is 4.60 (Mersey 4.88). It
+   is 7.28 on Flag (Mersey 7.72). Its tint is 8.67 on Wet Tarmac (Mersey's 8.04). It prints with
+   no change. The one failure that separated the two is gone.
+2. **Its source is firmer.** All five samples, from both photos of the Liver Birds, read this
+   green. Mersey's grey-green comes from two of nine river samples, both from one photo.
+3. **It answers Mersey's cost.** Mersey is muted and may look grey on a cover. Liver Patina has
+   two thirds more chroma (0.065 against 0.039).
+
+What it gives up against Mersey:
+
+* **Margin.** 4.60 is 0.10 over the line; Mersey's 4.88 is 0.38 over. Liver Patina cannot be
+  lightened again.
+* **Calm.** Mersey is the least vivid of the deep colours (OKLCH chroma, measured from the hex
+  values: Mersey 0.039, Mersey Slate 0.055, Liver Patina 0.065, Sandstone 0.085, Indigo 0.150,
+  Dock Red 0.170). I ranked it first for that. But that the least vivid is the most comfortable
+  was my judgement, not a measurement, and the primary sets headings, links and buttons, not
+  body text. I do not think it outweighs the firmer source and the owner's preference.
+
+Nothing measured now separates the two greens. What is left is taste and source, and both point
+to Liver Patina.
+
+The cost of option 1 is its size: 12 named values, one over the teardown's range. Options 2 and
+3 have fewer, but no option fits every part of the range (see the count above). I would accept
+12 as a stated step above the range, and look again at the Indigo tint when the logo is decided.
 
 ### Questions for the owner
 
@@ -139,9 +198,11 @@ Each has my recommended answer first.
 
 1. **Which option?** Recommended: option 1. Option 2 if the name's colour should lead; option 3
    for the boldest look.
-2. **If option 1, which primary?** Recommended: Mersey. Liver Patina if Mersey looks too grey,
-   at the cost of yellow text on the primary (3.41, large text only). Mersey Slate if the river
-   should look as most photos show it.
+2. **If option 1, which primary?** Recommended: Liver Patina as darkened (variant 1a), which is
+   the owner's stated preference. Please look at the new preview first: the fix makes it darker
+   than the `#306F6B` that was liked. Mersey if the darker Liver Patina no longer appeals, or if
+   a wider margin for yellow text matters more. Mersey Slate if the river should look as most
+   photos show it.
 3. **If option 1, is 12 named values acceptable?** Recommended: yes for now, and settle the
    Indigo tint with the logo. The other way is to fix the on-dark mark as Flag now, which makes
    it 11.
@@ -221,14 +282,24 @@ a tint or on Double Yellow is Pitch.
   part of the range (3 against 0 to 1). Its supporting colours are inside theirs.
 * Bad, because Mersey is muted. It may look grey on a cover.
 
-**Variant 1a, Liver Patina:**
+**Variant 1a, Liver Patina (as darkened, `#185B58`):**
 
-* Good, because it is brighter, and it has the firmest source: both photos of the Liver Birds
-  show this green.
-* Bad, because **Double Yellow on Liver Patina is 3.41**: large text only. Yellow text on the
-  primary, which is the point of option 1 on a cover, is lost for normal sizes.
-* Bad, because its margin is thinner: 5.40 on Flag and with Flag text on it. It cannot be made
-  lighter.
+* Good, because **Double Yellow on Liver Patina is now 4.60** (it was 3.41), so yellow text on
+  the primary works at normal sizes.
+* Good, because it has the firmest source: all five samples, from both photos of the Liver
+  Birds, read this green.
+* Good, because it is more vivid than Mersey (chroma 0.065 against 0.039), which answers
+  Mersey's cost.
+* Good, because its contrast is high: 7.28 on Flag, and the same with Flag text on it. Its tint
+  is 8.67 on Wet Tarmac.
+* Neutral, because it is now almost as dark as Mersey: OKLCH lightness 0.430 against 0.419, and
+  1.06:1 against each other. It differs from Mersey in colour, not in brightness.
+* Neutral, because its hue is 95° from Indigo's (Mersey's is 104°), so the mark still stands
+  apart.
+* Bad, because the margin is small. 4.60 is 0.10 over the line, and one step lighter fails
+  (4.40). It cannot be made lighter.
+* Bad, because it is not the colour first previewed. The owner liked variant 1a at `#306F6B`;
+  the fix makes it darker.
 
 **Variant 1b, Mersey Slate:**
 
@@ -308,5 +379,5 @@ What was not checked, for any option:
 * WCAG AAA.
 * Uncoated paper, and a real printed cover.
 * A greyscale e-reader. There, only lightness contrast is left, so the ratios above are the best
-  guide. The accent against the primary is 4.88 in option 1 (3.41 in variant 1a, 4.74 in
+  guide. The accent against the primary is 4.88 in option 1 (4.60 in variant 1a, 4.74 in
   variant 1b), 2.02 in option 2 and 3.82 in option 3. No device was tested.
