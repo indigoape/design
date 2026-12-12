@@ -26,7 +26,7 @@ No design tokens exist yet. They follow this choice.
 ## Decision Drivers
 
 The first four come from the "Recommended pack" in the
-[brand teardown](https://github.com/indigoape/design/blob/setup-and-teardown/research/teardown.md).
+[brand teardown](../research/teardown.md).
 The last two follow from the issue.
 
 * **Shape:** 1 primary and at most 1 accent.
@@ -90,9 +90,11 @@ marked against the teardown's range for that part, and the total against 7 to 11
 
 What the count shows:
 
-* **No option fits every part of the range.** All three are over on tints. Options 2 and 3 are
-  inside the total only because they are one under on supporting colours. Option 1 fits every
-  part but the tints, and that takes its total one over.
+* **No option fits every part of the range.** All three are over on tints. Option 1 fits every
+  other part, and the tints take its total one over. Option 2 is inside the total only because
+  it is one under on supporting colours: with a second supporting colour it would be 12, the
+  same as option 1. Option 3 is one under on supporting colours too, but would still be inside
+  the total with a second one, at 11.
 * **Every option needs more tints than the teardown allowed for.** The teardown expected one
   tint, for the primary. But every deep colour fails on the dark background, not only the
   primary (1.46 to 2.95 against Wet Tarmac; 3:1 is the least any use needs). So each deep colour
@@ -107,6 +109,8 @@ What the count shows:
   is unsettled. Option 3 has no error colour, so success and warning are unsettled as well as
   errors. Each colour added for a role adds a named value, or two if it needs a tint. In
   options 2 and 3 the first one added would bring the supporting colours inside their range.
+  It would take option 2 to 12 named values (13 with a tint) and option 3 to 11 (12 with a
+  tint).
 
 ## Decision Outcome
 
@@ -129,11 +133,13 @@ dark-mode tint are unchanged.
 | OKLCH lightness (chroma 0.065, hue 190) | 0.50 | 0.43 |
 | Double Yellow on it | 3.41: large text only | **4.60: passes** |
 | On Flag, and Flag text on it | 5.40 | 7.28 |
-| CMYK | 69 14 41 45 | 75 16 43 57 |
+| CMYK | 73 13 42 47 | 80 14 44 59 |
+| On paper, against the screen colour (CIEDE2000) | 0.13 | 0.36 |
 | Tint for dark mode, on Wet Tarmac | `#81C6C1`, 8.67 | the same |
 
-One step lighter (0.44, `#1C5E5A`) gives 4.40, which fails. So 0.43 is the smallest step, and
-the margin is 0.10.
+One step lighter (0.44, `#1C5E5A`) gives 4.40, which fails. So on the 0.01 grid 0.43 is the
+lightest value that passes (the smallest darkening), and the margin is 0.10. Between steps,
+0.435 would pass at 4.53; the whole step keeps a little more margin.
 
 What the fix changes about the choice:
 
@@ -164,12 +170,16 @@ Why option 1, whichever green leads:
 3. **The name is still in the brand.** Indigo is used in one place, the mark, so it stays
    distinctive.
 4. **Both main colours come from Liverpool photos.** In option 2 the primary does not.
+5. **Both main colours print.** The primary and the accent of option 1 come back from CMYK
+   within 0.40 of the screen colour. The primaries of options 2 and 3, Indigo and Dock Red,
+   are outside the print gamut (3.17 and 2.72 away).
 
 Why Liver Patina, now that it is fixed:
 
 1. **It passes every check that Mersey passes.** Double Yellow on it is 4.60 (Mersey 4.88). It
-   is 7.28 on Flag (Mersey 7.72). Its tint is 8.67 on Wet Tarmac (Mersey's 8.04). It prints with
-   no change. The one failure that separated the two is gone.
+   is 7.28 on Flag (Mersey 7.72). Its tint is 8.67 on Wet Tarmac (Mersey's 8.04). It prints:
+   the round trip through Coated FOGRA39L changes it by 0.36 (CIEDE2000), with CMYK 80 14 44 59
+   (Mersey: 0.34). The one failure that separated the two is gone.
 2. **Its source is firmer.** All five samples, from both photos of the Liver Birds, read this
    green. Mersey's grey-green comes from two of nine river samples, both from one photo.
 3. **It answers Mersey's cost.** Mersey is muted and may look grey on a cover. Liver Patina has
@@ -185,8 +195,10 @@ What it gives up against Mersey:
   was my judgement, not a measurement, and the primary sets headings, links and buttons, not
   body text. I do not think it outweighs the firmer source and the owner's preference.
 
-Nothing measured now separates the two greens. What is left is taste and source, and both point
-to Liver Patina.
+No pass/fail result separates the two greens. The measured differences that remain are costs
+of Liver Patina: a smaller margin for yellow text (0.10 against 0.38), more chroma (0.065
+against 0.039) and a hue 9° further towards blue. Against those stand source and taste, and
+both point to Liver Patina.
 
 The cost of option 1 is its size: 12 named values, one over the teardown's range. Options 2 and
 3 have fewer, but no option fits every part of the range (see the count above). I would accept
@@ -249,8 +261,13 @@ a tint or on Double Yellow is Pitch.
 * Good, because every deep colour passes AA as text on Flag (5.32 to 10.74), and every tint
   passes on Wet Tarmac (6.94 to 8.67). Double Yellow is the one exception, in light mode: see
   option 1.
-* Good, because every colour prints. Converting each to Coated FOGRA39L and back changes it by a
-  CIEDE2000 difference of at most 0.86, so print does not separate the options.
+* Neutral, because not every colour prints exactly. Each CMYK value was read back through the
+  Coated FOGRA39L profile to see what it looks like on paper. Most colours come back within a
+  CIEDE2000 difference of 0.56 of the screen colour. **Indigo (3.17) and Dock Red (2.72) are
+  outside the print gamut**: each prints a little lighter and less vivid. A difference of about
+  3 is small, and shows only side by side. Every option uses at least one of the two; what
+  differs is the role it has, which is set out under each option. The darkest neutrals are
+  limited too (Pitch 4.10 and Wet Tarmac 1.62 as solid areas), the same in every option.
 * Neutral, because the neutrals have fixed jobs. Kerb is decoration only on Flag (1.42), and
   secondary text on Wet Tarmac (11.02), as the previews use it. A border that carries meaning
   uses Grit (4.73 on Flag, 3.31 on Wet Tarmac). Grit is secondary text on Flag, but not normal
@@ -273,6 +290,10 @@ a tint or on Double Yellow is Pitch.
   grey-green the issue asks for.
 * Good, because indigo stays, in the mark. Mersey's hue is 104° from Indigo's (OKLCH, measured
   from the hex values), so the mark stands apart from the headings.
+* Good, because the primary and the accent print: Mersey comes back from CMYK within 0.34 and
+  Double Yellow within 0.40 (Liver Patina 0.36, Mersey Slate 0.00).
+* Bad, because the mark and the error colour do not print exactly: Indigo is 3.17 away and
+  Dock Red 2.72. On a printed cover the mark is a little lighter and less vivid than on screen.
 * Neutral, because the photos only partly back a grey-green river. Two of nine river samples
   read grey-green, both from one photo. Five read slate blue-grey.
 * Bad, because **Double Yellow cannot be text, a link or a thin line on a light background**
@@ -312,7 +333,7 @@ a tint or on Double Yellow is Pitch.
 ### Option 2: Indigo with Sandstone
 
 * Good, because the name and the main colour match.
-* Good, because Indigo has the highest contrast of any candidate in light mode: 10.74 on Flag.
+* Good, because Indigo has the highest contrast of any deep colour in light mode: 10.74 on Flag.
   Its tint is 7.68 on Wet Tarmac.
 * Good, because the accent can be text in light mode, which Double Yellow cannot: Sandstone is
   5.32 on Flag.
@@ -330,6 +351,9 @@ a tint or on Double Yellow is Pitch.
   2.02, and the Sandstone tint on the Indigo tint is 1.04.
 * Bad, because the primary is not from Liverpool. Indigo's source is the CSS named colour, moved
   towards blue.
+* Bad, because **the primary is outside the print gamut.** Indigo prints as `#3C3181`, 3.17
+  away (CMYK 98 100 0 5), so the main colour of a printed cover differs a little from the
+  screen. The error colour, Dock Red, is 2.72 away. Sandstone prints (0.54).
 * Bad, because nothing in it is loud. Sandstone is a quiet accent, so a cover has no bright
   colour to use.
 
@@ -344,6 +368,8 @@ a tint or on Double Yellow is Pitch.
 * Bad, because **there is no clear colour for errors.** Red is the primary, so an error needs an
   icon or words, or one more colour, which takes the count to 11, or to 12 with a tint.
 * Bad, because Double Yellow on Dock Red is 3.82: large text only.
+* Bad, because **the primary is outside the print gamut.** Dock Red prints as `#B33321`, 2.72
+  away (CMYK 0 91 100 29). Double Yellow (0.40) and Mersey Slate (0.00) print.
 * Bad, because Double Yellow has the same limits as in option 1 (1.58 on Flag).
 * Bad, because red with yellow is loud for long reading. This is my judgement.
 * Bad, because there is no indigo, so the name has no colour behind it. Red in Liverpool can
@@ -357,16 +383,14 @@ Merge that first.
 
 * The full method, values (hex, RGB, CMYK), contrast tables and photo sources:
   [`palette/candidates.md`](https://github.com/indigoape/design/blob/palette-candidates/palette/candidates.md).
-* The ranges and the reasons for them: the
-  [brand teardown](https://github.com/indigoape/design/blob/setup-and-teardown/research/teardown.md)
-  ([#2](https://github.com/indigoape/design/pull/2)).
+* The ranges and the reasons for them: the [brand teardown](../research/teardown.md).
 * The plan: [issue #1](https://github.com/indigoape/design/issues/1).
 
-**The links above and the swatch at the top are absolute URLs to the `palette-candidates` and
-`setup-and-teardown` branches**, because those files are not on `main` yet. The repo is public,
-so they show for anyone. When #2 and #3 have merged, change them to relative links
-(`../palette/candidates.md`, `../palette/candidates.svg`, `../research/teardown.md`) before this
-record merges. The branch URLs stop working once the branches are deleted.
+**The links to `palette/candidates.md` and the swatch at the top are absolute URLs to the
+`palette-candidates` branch**, because those files are not on `main` yet. The repo is public,
+so they show for anyone. When #3 has merged, change them to relative links
+(`../palette/candidates.md`, `../palette/candidates.svg`) before this record merges. The branch
+URLs stop working once the branch is deleted.
 
 How the previews were made: `svg.py`, one of the scripts in [#3](https://github.com/indigoape/design/pull/3), drew the five files in
 `proposals/brand-palette/` from the same data as the tables. They are plain SVG with no fonts,
