@@ -47,7 +47,7 @@ previews in `decisions/proposals/brand-palette/`.
 | `regions.json` | The sampling boxes, in pixels of the downloaded rendition, with any hue filter. `start` marks the sample a candidate starts from. |
 | `fetch.py` | Checks each photo against its pin, then downloads its 1280 px rendition and its author and licence. |
 | `sample.py` | Checks each downloaded photo against its pin, then takes the median colour of each box. |
-| `build.py` | Holds the tuning targets (OKLCH), the neutrals, the tints and the contrast pairs. Change a colour here. |
+| `build.py` | Holds the tuning targets (OKLCH), any later tuning step with its reason (`RETUNED`), the neutrals, the tints and the contrast pairs. Change a colour here. |
 | `svg.py` | Draws the SVGs. It stops if any label is under 4.5:1 against the fill behind it. |
 
 ## Built on

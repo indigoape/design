@@ -13,7 +13,9 @@ own pull request), which has a larger preview of each option. It comes down to:
 
 1. Which option (1, 2 or 3 below), or a mix.
 2. If option 1: which primary. **Mersey** (grey-green, as the issue says), **Liver Patina** (the
-   same hue family, brighter) or **Mersey Slate** (what most photos of the river show).
+   same hue family, more vivid) or **Mersey Slate** (what most photos of the river show). The
+   owner's stated preference is Liver Patina, once Double Yellow passed on it. It was darkened
+   for that on 2026-12-12: see [Tuning steps](#tuning-steps).
 
 ## Method
 
@@ -31,7 +33,8 @@ own pull request), which has a larger preview of each option. It comes down to:
    primary or an accent are set dark enough to pass AA as text on the light background and
    behind near-white text. Each has a lighter **tint** for dark mode. **Double Yellow is the
    exception:** it stays light, so it is a fill with Pitch text on it, not a text colour, and it
-   has no tint (it is the same in both modes).
+   has no tint (it is the same in both modes). One colour, Liver Patina, was tuned again later:
+   see [Tuning steps](#tuning-steps).
 4. **Print.** CMYK by ICC conversion, not a formula: Pillow ImageCms (LittleCMS), sRGB to
    **Coated FOGRA39L**
    ([`Coated_Fogra39L_VIGC_300.icc`](https://www.color.org/registry/profiles/Coated_Fogra39L_VIGC_300.icc)
@@ -89,7 +92,7 @@ samples are listed under [Sources](#sources).
 | Tarmac | Road | `#5E5C5B` | `#4B4745` | 75, 71, 69 | 40 37 36 69 | n/a |
 | Double Yellow | Road markings | `#D59B45` | `#F8BD2C` | 248, 189, 44 | 1 27 87 2 | same |
 | Sandstone | Anglican Cathedral | `#8A6457` | `#925742` | 146, 87, 66 | 10 58 60 45 | `#D6AA87` |
-| Liver Patina | Liver Birds | `#799391` | `#306F6B` | 48, 111, 107 | 69 14 41 45 | `#81C6C1` |
+| Liver Patina | Liver Birds | `#799391` | `#185B58` | 24, 91, 88 | 75 16 43 57 | `#81C6C1` |
 | Mersey | River, grey-green | `#7A8280` | `#34544E` | 52, 84, 78 | 63 22 44 63 | `#93BBB2` |
 | Mersey Slate | River, slate | `#607180` | `#38526D` | 56, 82, 109 | 70 43 16 50 | `#9AB8D7` |
 | Dock Red | Albert Dock columns | `#B94526` | `#AF2E13` | 175, 46, 19 | 0 87 94 31 | `#F18A74` |
@@ -99,7 +102,38 @@ samples are listed under [Sources](#sources).
 Near neighbours: Liver Patina and Mersey are the same hue family, and so are Sandstone, Dock Red
 and Liver Copper. Use one of each family as a main colour, not two. Sandstone and Dock Red are
 also alike in lightness (1.14:1 against each other) and close in hue (OKLCH hue 40 and 33), so
-mostly it is how vivid Dock Red is that tells them apart.
+mostly it is how vivid Dock Red is that tells them apart. Since Liver Patina was darkened, the
+same is true of Liver Patina and Mersey: see below.
+
+### Tuning steps
+
+One colour was tuned again after the first pass. The raw sample is unchanged.
+
+**Liver Patina was darkened on 2026-12-12.** Double Yellow on it was 3.41, large text only. The
+owner asked for that to be fixed before choosing Liver Patina as a primary. Only the OKLCH
+lightness was lowered, in steps of 0.01, to the first step where Double Yellow passes as normal
+text. Chroma (0.065) and hue (190) are unchanged. `build.py` stops if the final value is not the
+smallest step that passes.
+
+| Step | OKLCH lightness | Hex | Double Yellow on it | On Flag |
+| --- | --- | --- | --- | --- |
+| First tuning | 0.50 | `#306F6B` | 3.41 (fail/pass) | 5.40 (pass/pass) |
+| One step lighter than the final value | 0.44 | `#1C5E5A` | 4.40 (fail/pass) | 6.97 (pass/pass) |
+| Final value | 0.43 | `#185B58` | 4.60 (pass/pass) | 7.28 (pass/pass) |
+
+What the step changes:
+
+- **The margin is small.** 4.60 is 0.10 over the 4.5 needed. Liver Patina cannot be lightened
+  again without losing yellow text on it.
+- **It is now almost as dark as Mersey.** Measured from the hex values, Liver Patina is OKLCH
+  lightness 0.430 and Mersey 0.419 (before the step the gap was 0.081). Their contrast against
+  each other is 1.06:1 and their CIEDE2000 difference is 5.9 (it was 10.1). What still tells
+  them apart is colour: Liver Patina has chroma 0.065 against Mersey's 0.039, and its hue is 9°
+  further towards blue. Liver Patina is now a more vivid Mersey, not a brighter one.
+- **The tint is unchanged** (`#81C6C1`, 8.67 on Wet Tarmac), so dark mode is as before. Double
+  Yellow on the tint is 1.14, as on every primary's tint (1.14 to 1.43): in dark mode a button
+  in the tint takes Pitch text.
+- **Print is unaffected.** The new value converts to CMYK 75 16 43 57 and back with no change.
 
 ### Neutral ramp
 
@@ -131,7 +165,7 @@ background. Dark mode is light text on a Wet Tarmac background: Flag in the five
 **Chalk is outside the five-neutral core.** The "Chalk text on it" column applies only if Chalk
 is kept. In the core, Flag is the light text. A contrast ratio is the same either way round, so
 Flag text on a colour has the ratio in that colour's "On Flag" column: 7.72 on Mersey, 7.51 on
-Mersey Slate, 5.40 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.74 on Indigo.
+Mersey Slate, 7.28 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.74 on Indigo.
 
 ### Each colour
 
@@ -141,7 +175,7 @@ Mersey Slate, 5.40 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.7
 | Tarmac | `#4B4745` | 8.53 (pass/pass) | 1.84 (fail/fail) | 2.08 (fail/fail) | 7.80 (pass/pass) |
 | Double Yellow | `#F8BD2C` | 1.58 (fail/fail) | 9.90 (pass/pass) | 11.19 (pass/pass) | 1.45 (fail/fail) |
 | Sandstone | `#925742` | 5.32 (pass/pass) | 2.95 (fail/fail) | 3.33 (fail/pass) | 4.87 (pass/pass) |
-| Liver Patina | `#306F6B` | 5.40 (pass/pass) | 2.90 (fail/fail) | 3.28 (fail/pass) | 4.94 (pass/pass) |
+| Liver Patina | `#185B58` | 7.28 (pass/pass) | 2.15 (fail/fail) | 2.43 (fail/fail) | 6.66 (pass/pass) |
 | Mersey | `#34544E` | 7.72 (pass/pass) | 2.03 (fail/fail) | 2.29 (fail/fail) | 7.07 (pass/pass) |
 | Mersey Slate | `#38526D` | 7.51 (pass/pass) | 2.09 (fail/fail) | 2.36 (fail/fail) | 6.87 (pass/pass) |
 | Dock Red | `#AF2E13` | 6.05 (pass/pass) | 2.59 (fail/fail) | 2.93 (fail/fail) | 5.53 (pass/pass) |
@@ -182,15 +216,20 @@ Mersey Slate, 5.40 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.7
 | --- | --- |
 | Double Yellow on Mersey | 4.88 (pass/pass) |
 | Double Yellow on Mersey Slate | 4.74 (pass/pass) |
-| Double Yellow on Liver Patina | 3.41 (fail/pass) |
+| Double Yellow on Liver Patina | 4.60 (pass/pass) |
 | Double Yellow on Indigo | 6.78 (pass/pass) |
 | Double Yellow on Dock Red | 3.82 (fail/pass) |
 | Double Yellow on Tarmac | 5.38 (pass/pass) |
+| Double Yellow on Mersey tint (dark mode) | 1.23 (fail/fail) |
+| Double Yellow on Mersey Slate tint (dark mode) | 1.21 (fail/fail) |
+| Double Yellow on Liver Patina tint (dark mode) | 1.14 (fail/fail) |
+| Double Yellow on Dock Red tint (dark mode) | 1.43 (fail/fail) |
 | Pitch on Double Yellow | 11.19 (pass/pass) |
 | Sandstone on Indigo | 2.02 (fail/fail) |
 | Sandstone tint on Indigo (a dark-mode value on a light-mode one) | 5.49 (pass/pass) |
 | Sandstone tint on Indigo tint (dark mode) | 1.04 (fail/fail) |
 | Sandstone against Dock Red (told apart by colour only) | 1.14 (fail/fail) |
+| Liver Patina against Mersey (near neighbours) | 1.06 (fail/fail) |
 | Liver Copper on Indigo (replaced) | 2.09 (fail/fail) |
 | Liver Copper tint on Indigo (replaced) | 5.22 (pass/pass) |
 
@@ -211,14 +250,16 @@ Mersey Slate, 5.40 on Liver Patina, 5.32 on Sandstone, 6.05 on Dock Red and 10.7
   (11.02), where the five-neutral core uses it for secondary text.
 - **Grit is a poor background for text:** Chalk on Grit is 4.33 and Pitch on Grit is 3.75, both
   large-text only. Flag on Grit passes (4.73), by a small margin.
-- **Deep colours need light text, not Pitch.** Liver Patina and Sandstone pass by a small
-  margin: 5.40 and 5.32 with Flag text (the five-neutral core), 4.94 and 4.87 with Chalk. Do
-  not lighten them.
+- **Deep colours need light text, not Pitch.** Sandstone passes by a small margin: 5.32 with
+  Flag text (the five-neutral core), 4.87 with Chalk. Do not lighten it.
 - **York Stone fails on Flag** (2.29): decoration only in light mode. Use Grit for muted text.
 - **Grit on Wet Tarmac** (3.31) is not for normal text. For secondary text in dark mode use
   Kerb (the five-neutral core) or York Stone.
 - **Double Yellow on Dock Red** (3.82) is large-text only, which limits option 3. **Double
-  Yellow on Liver Patina** (3.41) is too, which matters if Liver Patina replaces Mersey.
+  Yellow on Liver Patina** was too (3.41) until Liver Patina was darkened. It is now 4.60, with
+  little to spare: see [Tuning steps](#tuning-steps).
+- **In dark mode Double Yellow cannot be text on a primary's tint** (1.14 to 1.43). A button in
+  a tint takes Pitch text.
 - **Sandstone on Indigo fails** (2.02), either way round. The Sandstone tint passes on Indigo
   (5.49), but that puts a dark-mode value on a light-mode one. In dark mode Indigo is its tint,
   and the Sandstone tint on the Indigo tint is 1.04. So in option 2 the accent cannot sit on
@@ -259,9 +300,10 @@ Why this one first:
 - **The name is still there.** Indigo appears in the mark and nowhere else, so it stays
   distinctive.
 
-Cost: Mersey is muted. If it feels too grey, swap in Liver Patina (`#306F6B`, tint `#81C6C1`)
-or Mersey Slate (`#38526D`, tint `#9AB8D7`); the roles do not change. With Liver Patina, yellow
-text on the primary drops to large text only (3.41).
+Cost: Mersey is muted. The primary can be Liver Patina (`#185B58`, tint `#81C6C1`) or Mersey
+Slate (`#38526D`, tint `#9AB8D7`) instead; the roles do not change. Yellow text passes on all
+three: 4.88 on Mersey, 4.74 on Mersey Slate and 4.60 on Liver Patina. Decision record 0001
+says which primary is recommended; the swatch file draws option 1 with Mersey.
 
 ### Option 2: Indigo with Sandstone
 

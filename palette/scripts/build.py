@@ -32,6 +32,8 @@ BYTE = 255
 PERCENT = 100
 TOLERANCE = 0.01
 REPLACED = "replaced by Sandstone: the owner, 2026-12-11"
+AA_TEXT = 4.5
+STEP = 0.01
 
 # key, name, where it is from, OKLCH target (lightness, chroma, hue)
 CANDIDATES = [
@@ -39,13 +41,26 @@ CANDIDATES = [
     ("tarmac", "Tarmac", "Road", (0.40, 0.006, 45)),
     ("yellow", "Double Yellow", "Road markings", (0.83, 0.160, 84)),
     ("sandstone", "Sandstone", "Anglican Cathedral", (0.52, 0.085, 40)),
-    ("patina", "Liver Patina", "Liver Birds", (0.50, 0.065, 190)),
+    ("patina", "Liver Patina", "Liver Birds", (0.43, 0.065, 190)),  # darkened: see RETUNED
     ("mersey", "Mersey", "River, grey-green", (0.42, 0.040, 180)),
     ("slate", "Mersey Slate", "River, slate", (0.43, 0.055, 250)),
     ("dock", "Dock Red", "Albert Dock columns", (0.50, 0.170, 33)),
     ("indigo", "Indigo", "CSS `indigo`", (0.36, 0.150, 285)),
     ("copper", "Liver Copper", "Copper metal, not Liverpool", (0.53, 0.110, 47)),
 ]
+# Tuning steps made after the first pass. Each lowers only the OKLCH lightness, in steps of
+# STEP, until a pair passes AA as text; hue and chroma are kept, and so is the raw sample.
+# key: (lightness at the first tuning, the text colour that must pass on it, why)
+RETUNED = {
+    "patina": (
+        0.50,
+        "yellow",
+        (
+            "Double Yellow on Liver Patina was 3.41, large text only. The owner asked for that "
+            "to be fixed before choosing Liver Patina as a primary (2026-12-12)."
+        ),
+    ),
+}
 # Lighter versions of the deep colours, for dark mode.
 TINTS = {
     "sandstone": (0.77, 0.070, 60),
@@ -106,11 +121,16 @@ COLOUR_PAIRS = [
     ("Double Yellow on Indigo", "yellow", "indigo"),
     ("Double Yellow on Dock Red", "yellow", "dock"),
     ("Double Yellow on Tarmac", "yellow", "tarmac"),
+    ("Double Yellow on Mersey tint (dark mode)", "yellow", "mersey+"),
+    ("Double Yellow on Mersey Slate tint (dark mode)", "yellow", "slate+"),
+    ("Double Yellow on Liver Patina tint (dark mode)", "yellow", "patina+"),
+    ("Double Yellow on Dock Red tint (dark mode)", "yellow", "dock+"),
     ("Pitch on Double Yellow", "pitch", "yellow"),
     ("Sandstone on Indigo", "sandstone", "indigo"),
     ("Sandstone tint on Indigo (a dark-mode value on a light-mode one)", "sandstone+", "indigo"),
     ("Sandstone tint on Indigo tint (dark mode)", "sandstone+", "indigo+"),
     ("Sandstone against Dock Red (told apart by colour only)", "sandstone", "dock"),
+    ("Liver Patina against Mersey (near neighbours)", "patina", "mersey"),
     ("Liver Copper on Indigo (replaced)", "copper", "indigo"),
     ("Liver Copper tint on Indigo (replaced)", "copper+", "indigo"),
 ]
@@ -270,6 +290,36 @@ def value_tables(palette: dict) -> list[str]:
     return lines
 
 
+def tuning_steps(palette: dict) -> list[str]:
+    """Render the later tuning steps, checking each is the smallest step that passes."""
+    targets = {key: target for key, _, _, target in CANDIDATES}
+    lines = ["", "### Tuning steps", ""]
+    for key, (first, text_key, why) in RETUNED.items():
+        colour, text = palette["colours"][key], palette["colours"][text_key]
+        lightness, chroma, hue = targets[key]
+        lighter = round(lightness + STEP, 3)
+        rows = [
+            ("First tuning", first, from_oklch((first, chroma, hue))),
+            ("One step lighter than the final value", lighter, from_oklch((lighter, chroma, hue))),
+            ("Final value", lightness, colour["hex"]),
+        ]
+        if ratio(text["hex"], rows[1][2]) >= AA_TEXT or ratio(text["hex"], rows[2][2]) < AA_TEXT:
+            message = f"{colour['name']}: {lightness} is not the smallest step that passes"
+            raise ValueError(message)
+        lines += [
+            f"{colour['name']}: {why} Chroma {chroma} and hue {hue} are unchanged.",
+            "",
+            f"| Step | OKLCH lightness | Hex | {text['name']} on it | On Flag |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        lines += [
+            f"| {label} | {value:.2f} | `{hex_value}` | {mark(ratio(text['hex'], hex_value))} | "
+            f"{mark(ratio(hex_value, lookup(palette, 'flag')))} |"
+            for label, value, hex_value in rows
+        ]
+    return lines
+
+
 def contrast_tables(palette: dict) -> list[str]:
     """Render the three contrast tables."""
     flag, wet, pitch, chalk = (lookup(palette, key) for key in ("flag", "wet", "pitch", "chalk"))
@@ -313,7 +363,8 @@ def main() -> int:
         if row.get("start")
     }
     palette = build(press, starts)
-    tables = "\n".join(value_tables(palette) + contrast_tables(palette)) + "\n"
+    parts = value_tables(palette) + tuning_steps(palette) + contrast_tables(palette)
+    tables = "\n".join(parts) + "\n"
     (out_dir / "tables.md").write_text(tables, encoding="utf-8")
     (out_dir / "palette.json").write_text(json.dumps(palette, indent=2), encoding="utf-8")
     worst = max(colour["print_shift"] for colour in palette["colours"].values())
