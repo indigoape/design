@@ -126,7 +126,7 @@ What the step changes:
 - **The margin is small.** 4.60 is 0.10 over the 4.5 needed. Liver Patina cannot be lightened
   again without losing yellow text on it.
 - **It is now almost as dark as Mersey.** Measured from the hex values, Liver Patina is OKLCH
-  lightness 0.430 and Mersey 0.419 (before the step the gap was 0.081). Their contrast against
+  lightness 0.430 and Mersey 0.419 (before the step the gap was 0.080). Their contrast against
   each other is 1.06:1 and their CIEDE2000 difference is 5.9 (it was 10.1). What still tells
   them apart is colour: Liver Patina has chroma 0.065 against Mersey's 0.039, and its hue is 9°
   further towards blue. Liver Patina is now a more vivid Mersey, not a brighter one.
