@@ -1,0 +1,23 @@
+{#
+  Draft 1, "Double yellow lines". Liver Patina ground, the title large and left-aligned,
+  two Double Yellow lines across the cover as on a Liverpool kerb, the author under them.
+#}
+{% extends "_base.svg.j2" %}
+{% import "_macros.svg.j2" as m with context %}
+{% block art %}
+  <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
+  {{ m.logo_space(120, 120, 260, pair['logo-space label'].fg) }}
+  <g class="heading" font-weight="{{ f.heavy }}" font-size="196" fill="{{ pair.title.fg }}" letter-spacing="-2">
+  {% for line in d.title_lines %}
+    <text x="112" y="{{ 900 + loop.index0 * 200 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <g class="text" font-size="50" fill="{{ pair.subtitle.fg }}">
+  {% for line in d.subtitle_lines %}
+    <text x="120" y="{{ 1290 + loop.index0 * 68 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <rect x="0" y="1620" width="{{ W }}" height="20" fill="{{ c['double-yellow'] }}"/>
+  <rect x="0" y="1664" width="{{ W }}" height="20" fill="{{ c['double-yellow'] }}"/>
+  <text x="120" y="1880" class="heading" font-weight="{{ f.bold }}" font-size="64" letter-spacing="6" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
+{% endblock %}

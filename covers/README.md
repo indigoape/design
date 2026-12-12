@@ -1,0 +1,43 @@
+# Covers
+
+The book cover template and the covers made from it. The approach follows Standard Ebooks, the
+one reference in the [teardown](../research/teardown.md) with cover rules: a fixed-size SVG
+template, filled in by a tool, with text that stays editable in the source.
+
+| Path | What |
+| --- | --- |
+| `template/` | The layouts, as Jinja2 SVG templates. `_base.svg.j2` is the frame; `_macros.svg.j2` draws the logo space |
+| `scripts/build.py` | Fills a layout with `tokens/tokens.json` and a book's text, checks contrast, renders PNGs |
+| `scripts/fonts.json`, `scripts/fetch_fonts.py` | The fonts: google/fonts at a pinned commit, SHA-256 for each file, all OFL 1.1 |
+| `scripts/measure_fonts.py`, `scripts/specimen.py` | Evidence for [decision 0002](../decisions/0002-typography.md) |
+| `<book>/cover.json` | One book's cover: its text, size, and the drafts with their text and colour pairs |
+| `<book>/drafts/` | Built drafts: SVG, PNG, a contact sheet at thumbnail size, and `contrast.md` |
+
+## Rules
+
+- **Size: 1400 by 2100 px (2:3), RGB, PNG or JPEG.** Apple's
+  [Apple Books asset guide](https://help.apple.com/itc/booksassetguide/en.lproj/itc1bda991ba.html)
+  asks for cover art "at least 1400 pixels along the shorter axis", in RGB, as JPEG or PNG, and
+  gives no ratio (read 2026-12-12). The 2:3 ratio is Standard Ebooks' exact size.
+- **Colours only from the tokens.** A layout reads `c[...]` (the `color` tokens) and the text
+  pairs in `cover.json`; it has no hex values of its own.
+- **Every text pair passes WCAG 2.2 AA at 4.5:1,** even where 3:1 would do for large text. The
+  build stops before rendering if one does not.
+- **The logo space is kept clear.** Until the logo exists, a dashed box marked "LOGO SPACE"
+  holds its place.
+
+## Build
+
+```sh
+FONTS=/tmp/indigoape-fonts                 # any folder outside the repo; fonts are not committed
+uv run covers/scripts/fetch_fonts.py "$FONTS"
+uv run covers/scripts/build.py covers/same-place-new-key "$FONTS"
+```
+
+Using Jinja2 for the templates, and headless Chrome to render (rsvg-convert and Inkscape were
+not installed here; Chrome was). Rendering uses headless Google Chrome (set `CHROME` to another Chrome or Chromium binary).
+Fonts are embedded only in a throwaway copy for rendering, so the committed SVGs name them
+without carrying them.
+
+Not built yet: the EPUB step that turns the text into paths, as Standard Ebooks does, so that
+no fonts ship with the cover. That comes once a draft and the type are chosen.

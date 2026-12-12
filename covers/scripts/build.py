@@ -1,0 +1,213 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jinja2==3.1.5"]
+# ///
+"""Build the cover drafts for one book from the tokens and the cover template.
+
+    uv run covers/scripts/build.py covers/same-place-new-key FONTDIR
+
+For each draft in <book>/cover.json this:
+
+1. fills covers/template/<layout>.svg.j2 with tokens/tokens.json and the book's text, and
+   writes <book>/drafts/<id>.svg (text stays editable; fonts are named, not embedded);
+2. checks every text pair the draft declares against WCAG 2.2 AA (4.5:1) and stops if one fails;
+3. renders <book>/drafts/<id>.png at the cover size with headless Chrome, using the fonts in
+   FONTDIR (from fetch_fonts.py), embedded only in a throwaway copy.
+
+It also writes <book>/drafts/contact-sheet.png (all drafts at store-thumbnail size) and
+<book>/drafts/contrast.md (the pairs and their ratios).
+"""
+
+import base64
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+
+REPO = Path(__file__).resolve().parents[2]
+TEMPLATES = REPO / "covers" / "template"
+CHROME_CANDIDATES = [
+    os.environ.get("CHROME", ""),
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "google-chrome",
+    "chromium",
+]
+AA_TEXT = 4.5
+
+
+def load_tokens() -> dict:
+    return json.loads((REPO / "tokens" / "tokens.json").read_text(encoding="utf-8"))
+
+
+def colours(tokens: dict) -> dict[str, str]:
+    return {k: v["$value"]["hex"] for k, v in tokens["color"].items() if not k.startswith("$")}
+
+
+def css_family(values: list[str]) -> str:
+    generic = {"serif", "sans-serif", "monospace", "system-ui", "ui-monospace"}
+    return ", ".join(v if v in generic else f"'{v}'" for v in values)
+
+
+def fonts(tokens: dict) -> dict[str, str]:
+    fam = tokens["font"]["family"]
+    fallback = fam["math-fallback"]["$value"]
+    out = {}
+    for role in ("heading", "text", "mono"):
+        vals = fam[role]["$value"]
+        out[role] = css_family([vals[0], *fallback, *vals[1:]])
+    out.update({k: v["$value"] for k, v in tokens["font"]["weight"].items() if not k.startswith("$")})
+    return out
+
+
+def luminance(hex_: str) -> float:
+    def ch(c: float) -> float:
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    r, g, b = (int(hex_[i : i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def contrast(a: str, b: str) -> float:
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def font_faces(fontdir: Path) -> str:
+    """@font-face rules with the font files inlined, for rendering only."""
+    manifest = json.loads((REPO / "covers" / "scripts" / "fonts.json").read_text(encoding="utf-8"))
+    tokens = load_tokens()["font"]["family"]
+    wanted = {tokens[r]["$value"][0] for r in ("heading", "text", "mono", "math-fallback")}
+    rules = []
+    for f in manifest["files"]:
+        if f["family"] not in wanted or not f["path"].endswith(".ttf"):
+            continue
+        data = base64.b64encode((fontdir / Path(f["path"]).relative_to("ofl")).read_bytes()).decode()
+        style = "italic" if "Italic" in f["path"] else "normal"
+        weight = "200 900" if "[" in f["path"] else "400"
+        rules.append(
+            f"@font-face{{font-family:'{f['family']}';font-style:{style};font-weight:{weight};"
+            f"src:url(data:font/ttf;base64,{data}) format('truetype');}}"
+        )
+    return "\n".join(rules)
+
+
+def find_chrome() -> str:
+    for c in CHROME_CANDIDATES:
+        if c and (Path(c).exists() or shutil.which(c)):
+            return c
+    sys.exit("Chrome not found: set CHROME to a Chrome or Chromium binary")
+
+
+def screenshot(chrome: str, src: Path, png: Path, w: int, h: int) -> None:
+    subprocess.run(
+        [
+            chrome,
+            "--headless=new",
+            "--disable-gpu",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=1",
+            "--default-background-color=00000000",
+            "--virtual-time-budget=3000",
+            f"--window-size={w},{h}",
+            f"--screenshot={png}",
+            src.as_uri(),
+        ],
+        check=True,
+        capture_output=True,
+    )
+
+
+def main() -> None:
+    if len(sys.argv) != 3:
+        sys.exit(__doc__)
+    book_dir = (REPO / sys.argv[1]).resolve() if not Path(sys.argv[1]).is_absolute() else Path(sys.argv[1])
+    fontdir = Path(sys.argv[2])
+    cfg = json.loads((book_dir / "cover.json").read_text(encoding="utf-8"))
+    tokens = load_tokens()
+    c = colours(tokens)
+    f = fonts(tokens)
+    w, h = cfg["size"]["width"], cfg["size"]["height"]
+    out = book_dir / "drafts"
+    out.mkdir(exist_ok=True)
+
+    env = Environment(
+        loader=FileSystemLoader(TEMPLATES),
+        autoescape=select_autoescape(default=True, default_for_string=True),
+        undefined=StrictUndefined,
+        trim_blocks=True,
+        lstrip_blocks=True,
+    )
+    env.globals.update(cos=math.cos, sin=math.sin)
+
+    # Contrast first: nothing is rendered if a pair fails.
+    rows, failures = [], []
+    for d in cfg["drafts"]:
+        for p in d["text_pairs"]:
+            r = contrast(c[p["fg"]], c[p["bg"]])
+            rows.append((d["id"], p["text"], p["fg"], p["bg"], r))
+            if r < AA_TEXT:
+                failures.append(f"{d['id']}: {p['text']} {p['fg']} on {p['bg']} is {r:.2f}")
+    if failures:
+        sys.exit("Contrast below 4.5:1:\n" + "\n".join(failures))
+
+    faces = font_faces(fontdir)
+    chrome = find_chrome()
+    with tempfile.TemporaryDirectory() as tmp:
+        tmpdir = Path(tmp)
+        for d in cfg["drafts"]:
+            pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in d["text_pairs"]}
+            ctx = {"c": c, "f": f, "book": cfg["book"], "d": d, "pair": pair, "W": w, "H": h}
+            svg = env.get_template(d["template"]).render(**ctx, font_faces="")
+            (out / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
+            render = tmpdir / f"{d['id']}.svg"
+            render.write_text(env.get_template(d["template"]).render(**ctx, font_faces=faces), encoding="utf-8")
+            screenshot(chrome, render, out / f"{d['id']}.png", w, h)
+            print(f"drafts/{d['id']}.png")
+
+        # Contact sheet: every draft at 200 px wide, about the size of a store thumbnail.
+        imgs = "".join(
+            f"<figure><img src='{(out / (d['id'] + '.png')).as_uri()}'><figcaption>{d['id']}</figcaption></figure>"
+            for d in cfg["drafts"]
+        )
+        sheet = tmpdir / "sheet.html"
+        sheet.write_text(
+            "<!doctype html><meta charset=utf-8><style>body{margin:0;padding:24px;background:#fff;"
+            "display:flex;gap:24px;font:14px sans-serif}figure{margin:0}img{width:200px;height:300px;"
+            "display:block;box-shadow:0 0 0 1px #ccc}</style>" + imgs,
+            encoding="utf-8",
+        )
+        sw = 24 + len(cfg["drafts"]) * 224
+        subprocess.run(
+            [
+                chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                "--force-device-scale-factor=1", "--allow-file-access-from-files",
+                f"--window-size={sw},{24 + 300 + 40}", f"--screenshot={out / 'contact-sheet.png'}", sheet.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    lines = [
+        "# Cover drafts: text contrast",
+        "",
+        "Written by `covers/scripts/build.py`. WCAG 2.2 contrast ratio for every text pair on each",
+        "draft. AA needs 4.5:1 for normal text and 3:1 for large text (criterion 1.4.3); the build",
+        "holds every cover text to 4.5:1, so all of it would pass even at small sizes.",
+        "",
+        "| Draft | Text | Colour | On | Ratio | AA |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for did, text, fg, bg, r in rows:
+        lines.append(f"| {did} | {text} | {fg} `{c[fg]}` | {bg} `{c[bg]}` | {r:.2f} | pass |")
+    (out / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("drafts/contact-sheet.png, drafts/contrast.md")
+
+
+if __name__ == "__main__":
+    main()

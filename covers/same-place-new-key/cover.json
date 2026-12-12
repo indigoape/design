@@ -1,0 +1,55 @@
+{
+  "$comment": "The arrangement for the cover drafts, as data. build.py reads it, fills each layout template with the tokens and this text, checks every text pair for contrast, and renders PNGs.",
+  "book": {
+    "source": "indigoape/music-handbook, _quarto.yml (book.title, book.subtitle, book.author), read 2026-12-12",
+    "title": "Same place, new key",
+    "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
+    "author": "Indigo Ape"
+  },
+  "size": {
+    "width": 1400,
+    "height": 2100,
+    "source": "Apple Books asset guide: cover art at least 1400 px on the shorter axis, RGB, JPEG or PNG (no ratio given). 2:3 follows Standard Ebooks (exactly 1400 by 2100)."
+  },
+  "drafts": [
+    {
+      "id": "1-double-yellow",
+      "name": "Double yellow lines",
+      "template": "1-double-yellow.svg.j2",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "flag", "bg": "liver-patina" },
+        { "text": "subtitle", "fg": "flag", "bg": "liver-patina" },
+        { "text": "author", "fg": "double-yellow", "bg": "liver-patina" },
+        { "text": "logo-space label", "fg": "flag", "bg": "liver-patina" }
+      ]
+    },
+    {
+      "id": "2-flag-page",
+      "name": "Flag page with a yellow column",
+      "template": "2-flag-page.svg.j2",
+      "title_lines": ["Same", "place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes,", "the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ]
+    },
+    {
+      "id": "3-twelve-steps",
+      "name": "Twelve steps on dark",
+      "template": "3-twelve-steps.svg.j2",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "flag", "bg": "wet-tarmac" },
+        { "text": "subtitle", "fg": "kerb", "bg": "wet-tarmac" },
+        { "text": "author", "fg": "double-yellow", "bg": "wet-tarmac" },
+        { "text": "logo-space label", "fg": "kerb", "bg": "wet-tarmac" }
+      ]
+    }
+  ]
+}
