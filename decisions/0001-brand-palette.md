@@ -15,13 +15,13 @@ music-handbook EPUB cover and the book's website
 from Liverpool, with indigo as one candidate: as the primary, as a small accent, or not at all.
 
 The candidate colours are sampled, tuned and measured in
-[`palette/candidates.md`](https://github.com/indigoape/design/blob/palette-candidates/palette/candidates.md).
+[`palette/candidates.md`](../palette/candidates.md).
 This record chooses how to put them together: **which colour is the primary, which is the
 accent, and where does indigo sit?**
 
 No design tokens exist yet. They follow this choice.
 
-![All candidates: raw samples, tuned colours, dark-mode tints, the neutral ramp and the three options](https://raw.githubusercontent.com/indigoape/design/palette-candidates/palette/candidates.svg)
+![All candidates: raw samples, tuned colours, dark-mode tints, the neutral ramp and the three options](../palette/candidates.svg)
 
 ## Decision Drivers
 
@@ -225,7 +225,7 @@ These follow whichever option is chosen.
 
 * Good, because the tokens can be written: one Design Tokens file with a light and a dark value
   for every role, and `_brand.yml`, SCSS and CSS generated from it. Only the chosen values
-  become tokens. The other candidates stay in the candidates doc ([#3](https://github.com/indigoape/design/pull/3)) as evidence.
+  become tokens. The other candidates stay in the [candidates doc](../palette/candidates.md) as evidence.
 * Good, because type can be chosen without waiting on colour. Body text is the same in every
   option: Pitch on Flag (17.72) and Flag on Wet Tarmac (15.68).
 * Good, because the logo has its colours. The ape's colours come from the palette: in the
@@ -245,7 +245,7 @@ These follow whichever option is chosen.
 ### Confirmation
 
 * The contrast pairs for the chosen option become a check that runs in CI, as the teardown
-  recommends. The scripts in [#3](https://github.com/indigoape/design/pull/3) (`palette/scripts/`) already work out every pair.
+  recommends. The scripts in [`palette/scripts/`](../palette/scripts/) already work out every pair.
 * `svg.py`, one of those scripts, stops if any label in a preview is under 4.5:1 against the
   fill behind it. All five previews here pass.
 * The tokens file is reviewed against this record: each role's light and dark value matches the
@@ -377,24 +377,17 @@ a tint or on Double Yellow is Pitch.
 
 ## More Information
 
-**This decision depends on the palette-candidates pull request
-([#3](https://github.com/indigoape/design/pull/3)).** Every value and ratio here comes from it.
-Merge that first.
+Every value and ratio here comes from the palette candidates, merged in
+[#3](https://github.com/indigoape/design/pull/3).
 
 * The full method, values (hex, RGB, CMYK), contrast tables and photo sources:
-  [`palette/candidates.md`](https://github.com/indigoape/design/blob/palette-candidates/palette/candidates.md).
+  [`palette/candidates.md`](../palette/candidates.md).
 * The ranges and the reasons for them: the [brand teardown](../research/teardown.md).
 * The plan: [issue #1](https://github.com/indigoape/design/issues/1).
 
-**The links to `palette/candidates.md` and the swatch at the top are absolute URLs to the
-`palette-candidates` branch**, because those files are not on `main` yet. The repo is public,
-so they show for anyone. When #3 has merged, change them to relative links
-(`../palette/candidates.md`, `../palette/candidates.svg`) before this record merges. The branch
-URLs stop working once the branch is deleted.
-
-How the previews were made: `svg.py`, one of the scripts in [#3](https://github.com/indigoape/design/pull/3), drew the five files in
+How the previews were made: [`svg.py`](../palette/scripts/svg.py) drew the five files in
 `proposals/brand-palette/` from the same data as the tables. They are plain SVG with no fonts,
-scripts or images. If a value changes in #3, draw them again.
+scripts or images. If a value changes in `palette/candidates.md`, draw them again.
 
 What was not checked, for any option:
 
