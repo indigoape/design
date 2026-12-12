@@ -13,9 +13,9 @@ converting the photo to sRGB. A region with "hue" keeps only the pixels whose HS
 (degrees) is in that range and whose saturation is over "sat" (used for thin road lines and
 for the bird against the sky).
 
-The script stops if a downloaded photo is not the one photos.json pins (its SHA-1 on
-Commons and the rendition's width and height), because the boxes would then be in the
-wrong place.
+The script stops if a downloaded photo is not the one photos.json pins (the original's
+SHA-1 on Commons, and the rendition's width, height and SHA-256), because the boxes would
+then be in the wrong place or on different pixels.
 
 Writes to <out_dir>: samples.json, sources.md (the two tables in candidates.md) and
 overlay_<photo>.png (the boxes drawn on each photo, to check them by eye).
@@ -24,6 +24,7 @@ overlay_<photo>.png (the boxes drawn on each photo, to check them by eye).
 from __future__ import annotations
 
 import colorsys
+import hashlib
 import io
 import json
 import math
@@ -39,23 +40,25 @@ MAGENTA = (255, 0, 255)
 Pixel = tuple[int, int, int]
 
 
-def check_pin(key: str, entry: dict, meta: dict, image: Image.Image) -> None:
-    """Stop if the downloaded photo is not the version and size that photos.json pins."""
-    pinned = (entry.get("sha1"), entry.get("width"), entry.get("height"))
-    found = (meta.get("sha1"), *image.size)
+def check_pin(key: str, entry: dict, found: tuple) -> None:
+    """Stop if the downloaded photo is not the version, size and bytes that photos.json pins."""
+    names = ("sha1", "width", "height", "rendition_sha256")
+    pinned = tuple(entry.get(name) for name in names)
     if pinned != found:
         message = (
-            f"{key}: photos.json pins (SHA-1, width, height) {pinned} but the downloaded photo "
-            f"is {found}. Fetch it again with fetch.py, or see its --pin option."
+            f"{key}: photos.json pins {names} = {pinned} but the downloaded photo is {found}. "
+            "Fetch it again with fetch.py, or see its --pin option."
         )
         raise ValueError(message)
 
 
 def load(photos_dir: Path, key: str, entry: dict) -> tuple[Image.Image, str]:
     """Open a pinned photo as sRGB; say which colour profile it carried."""
-    image = Image.open(photos_dir / key / "image.jpg")
+    path = photos_dir / key / "image.jpg"
+    image = Image.open(path)
     meta = json.loads((photos_dir / key / "meta.json").read_text(encoding="utf-8"))
-    check_pin(key, entry, meta, image)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    check_pin(key, entry, (meta.get("sha1"), *image.size, digest))
     icc = image.info.get("icc_profile")
     if not icc:
         if image.mode == "RGB":

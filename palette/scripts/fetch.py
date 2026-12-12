@@ -7,7 +7,8 @@
 Usage: uv run palette/scripts/fetch.py <photos_dir> [--pin]
 
 Reads photos.json beside this script: for each key, the Commons file title and a pin (the
-SHA-1 of the file on Commons, and the width and height of the rendition that was sampled).
+SHA-1 of the original file on Commons, the width and height of the rendition that was
+sampled, and the SHA-256 of that rendition's bytes).
 For each photo it writes <photos_dir>/<key>/image.jpg (the 1280 px rendition, or the
 original where that is smaller) and <photos_dir>/<key>/meta.json (page URL, author,
 licence, SHA-1, rendition size). Photos are never committed: point <photos_dir> at a folder
@@ -15,12 +16,14 @@ outside the repo.
 
 The script stops if Commons no longer has what photos.json pins, because the sampling
 boxes are in pixels of that exact picture. With --pin it writes what Commons has now into
-photos.json instead: use it to add a photo, or to accept a new version on purpose, and
-check the boxes afterwards.
+photos.json instead, after each photo: use it to add a photo, or to accept a new version
+or a re-made rendition on purpose, and check the boxes afterwards.
 """
 
 from __future__ import annotations
 
+import hashlib
+import html
 import json
 import re
 import sys
@@ -34,28 +37,48 @@ HEADERS = {"User-Agent": "palette-research-script/0.1 (generic client)"}
 WIDTH = 1280
 PAUSE_S = 3.0
 RETRIES = 6
+BACKOFF_S = 15
+LONGEST_WAIT_S = 300
 TOO_MANY_REQUESTS = 429
+SERVER_ERROR = 500
 HERE = Path(__file__).parent
-PIN = ("sha1", "width", "height")
+BEFORE_DOWNLOAD = ("sha1", "width", "height")
+PIN = (*BEFORE_DOWNLOAD, "rendition_sha256")
+
+
+def wait_for(response: httpx.Response | None, attempt: int) -> float:
+    """Seconds to wait before trying again: the server's Retry-After, or a growing pause."""
+    asked = response.headers.get("Retry-After", "") if response is not None else ""
+    if asked.isdigit():
+        return min(float(asked), LONGEST_WAIT_S)
+    return BACKOFF_S * (attempt + 1)
 
 
 def get(
     client: httpx.Client, url: str, params: dict[str, str | int] | None = None
 ) -> httpx.Response:
-    """GET a URL, waiting and retrying when Commons says to slow down."""
+    """GET a URL, retrying on a rate limit, a server error or a dropped connection."""
+    problem = "no attempt made"
     for attempt in range(RETRIES):
-        response = client.get(url, params=params)
-        if response.status_code != TOO_MANY_REQUESTS:
-            response.raise_for_status()
-            return response
-        time.sleep(15 * (attempt + 1))
-    message = f"rate limited: {url}"
+        response = None
+        try:
+            response = client.get(url, params=params)
+        except httpx.TransportError as error:
+            problem = f"{type(error).__name__}: {error}"
+        else:
+            status = response.status_code
+            if status != TOO_MANY_REQUESTS and status < SERVER_ERROR:
+                response.raise_for_status()
+                return response
+            problem = f"HTTP {status}"
+        time.sleep(wait_for(response, attempt))
+    message = f"gave up after {RETRIES} tries ({problem}): {url}"
     raise RuntimeError(message)
 
 
 def strip_html(text: str | None) -> str:
-    """Drop tags and squeeze white space."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text or "")).strip()
+    """Drop tags, then turn entities such as &amp; into characters, and squeeze white space."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text or ""))).strip()
 
 
 def describe(client: httpx.Client, key: str, title: str) -> dict:
@@ -107,10 +130,10 @@ def describe(client: httpx.Client, key: str, title: str) -> dict:
     }
 
 
-def check_pin(key: str, entry: dict, meta: dict) -> None:
-    """Stop if Commons no longer has the file version and rendition size that were sampled."""
-    pinned = {name: entry.get(name) for name in PIN}
-    found = {name: meta[name] for name in PIN}
+def check_pin(key: str, entry: dict, meta: dict, names: tuple[str, ...]) -> None:
+    """Stop if what Commons has differs from the pin, for the named parts of the pin."""
+    pinned = {name: entry.get(name) for name in names}
+    found = {name: meta[name] for name in names}
     if pinned != found:
         message = (
             f"{key}: photos.json pins {pinned} but Commons has {found}. The sampling boxes "
@@ -121,7 +144,7 @@ def check_pin(key: str, entry: dict, meta: dict) -> None:
 
 
 def fetch_one(client: httpx.Client, meta: dict, folder: Path) -> None:
-    """Download one photo, unless this version of it is already there; write its metadata."""
+    """Download one photo, unless this version is already there; add the rendition's hash."""
     image, record = folder / "image.jpg", folder / "meta.json"
     have = None
     if image.exists() and record.exists():
@@ -130,6 +153,7 @@ def fetch_one(client: httpx.Client, meta: dict, folder: Path) -> None:
         folder.mkdir(parents=True, exist_ok=True)
         time.sleep(PAUSE_S)
         image.write_bytes(get(client, meta["sampled_rendition"]).content)
+    meta["rendition_sha256"] = hashlib.sha256(image.read_bytes()).hexdigest()
     record.write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
 
@@ -142,17 +166,17 @@ def main() -> int:
     with httpx.Client(headers=HEADERS, timeout=60, follow_redirects=True) as client:
         for key, entry in photos.items():
             meta = describe(client, key, entry["title"])
+            if not pin:
+                check_pin(key, entry, meta, BEFORE_DOWNLOAD)
+            fetch_one(client, meta, photos_dir / key)
             if pin:
                 entry.update({name: meta[name] for name in PIN})
+                text = json.dumps(photos, indent=2, ensure_ascii=False) + "\n"
+                listing.write_text(text, encoding="utf-8")
             else:
-                check_pin(key, entry, meta)
-            fetch_one(client, meta, photos_dir / key)
+                check_pin(key, entry, meta, PIN)
             sys.stdout.write(f"ok   {key}: {meta['licence']}, {meta['author']}\n")
             time.sleep(PAUSE_S)
-    if pin:
-        listing.write_text(
-            json.dumps(photos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
     return 0
 
 
