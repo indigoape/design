@@ -4,7 +4,7 @@ Decision records for Indigo Ape design, in [MADR 4.0.0](https://adr.github.io/ma
 
 | No. | Decision | Status | Date |
 | --- | --- | --- | --- |
-| [0001](0001-brand-palette.md) | Brand palette: which Liverpool colours lead, and where indigo sits | **Proposed** | 2026-12-12 |
+| [0001](0001-brand-palette.md) | Brand palette: which Liverpool colours lead, and where indigo sits | **Accepted** | 2026-12-12 |
 
 ## How decisions work
 

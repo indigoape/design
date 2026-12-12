@@ -5,7 +5,7 @@ decision-makers: the owner
 
 # Brand palette: which Liverpool colours lead, and where indigo sits
 
-Status: **Proposed**
+Status: **Accepted** by the owner on 12 December 2026
 
 ## Context and Problem Statement
 
@@ -114,12 +114,11 @@ What the count shows:
 
 ## Decision Outcome
 
-**Not decided: the owner chooses in this pull request's review.**
+**Chosen: variant 1a.** Liver Patina, darkened to `#185B58`, is the primary; Double Yellow is the accent (fills, with Pitch text; 4.60:1 as text on Patina); indigo is used only in the logo mark; Dock Red is for errors. Chosen by the owner on 12 December 2026, in the session that prepared this record: "Accept 1a and merge".
 
 **The owner's stated preference (2026-12-12):** "I like variant 1a but we should fix the 3.5:1
 thing first". The "3.5:1 thing" is Double Yellow on Liver Patina, which was 3.41. That is now
-fixed, as set out below. This is a preference, not the decision: the status stays Proposed
-until the owner approves this pull request.
+fixed, as set out below. The owner accepted variant 1a with this fix on the same day.
 
 ### The fix to variant 1a
 
