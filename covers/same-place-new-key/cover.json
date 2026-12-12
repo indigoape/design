@@ -1,9 +1,9 @@
 {
-  "$comment": "The arrangement for the cover drafts, as data. build.py reads it, fills each layout template with the tokens and this text, checks every text pair for contrast, and renders PNGs.",
+  "$comment": "The arrangement for the cover drafts, as data. build.py reads it and fills each layout template with this text. Templates take every colour from the pairs here: text_pairs (4.5:1), graphic_pairs (3:1, graphics that carry meaning) and decorative (no contrast needed, with the reason). The build checks every pair, then checks that the drawn SVG uses no other colour.",
   "book": {
-    "source": "indigoape/music-handbook, _quarto.yml (book.title, book.subtitle, book.author), read 2026-12-12",
+    "source": "indigoape/music-handbook, _quarto.yml on main at 07929ff (book.title, book.subtitle, book.author); the subtitle is in its CHANGELOG under 1.1.1. Read 2026-12-12",
     "title": "Same place, new key",
-    "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
+    "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
     "author": "Indigo Ape"
   },
   "size": {
@@ -20,6 +20,7 @@
       "id": "1-double-yellow",
       "name": "Double yellow lines",
       "template": "1-double-yellow.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
       "title_lines": ["Same place,", "new key"],
       "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
       "text_pairs": [
@@ -27,12 +28,16 @@
         { "text": "subtitle", "fg": "flag", "bg": "liver-patina" },
         { "text": "author", "fg": "double-yellow", "bg": "liver-patina" },
         { "text": "logo-space label", "fg": "flag", "bg": "liver-patina" }
+      ],
+      "graphic_pairs": [
+        { "text": "double yellow lines", "fg": "double-yellow", "bg": "liver-patina" }
       ]
     },
     {
       "id": "2-flag-page",
       "name": "Flag page with a yellow column",
       "template": "2-flag-page.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
       "title_lines": ["Same", "place,", "new key"],
       "subtitle_lines": ["Pentatonic shapes,", "the circle of fifths,", "and the arithmetic of ℤ₁₂"],
       "text_pairs": [
@@ -40,12 +45,16 @@
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
         { "text": "author", "fg": "pitch", "bg": "double-yellow" },
         { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
       ]
     },
     {
       "id": "3-twelve-steps",
       "name": "Twelve steps on dark",
       "template": "3-twelve-steps.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
       "title_lines": ["Same place,", "new key"],
       "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
       "text_pairs": [
@@ -53,6 +62,11 @@
         { "text": "subtitle", "fg": "kerb", "bg": "wet-tarmac" },
         { "text": "author", "fg": "double-yellow", "bg": "wet-tarmac" },
         { "text": "logo-space label", "fg": "kerb", "bg": "wet-tarmac" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dots", "fg": "double-yellow", "bg": "wet-tarmac" },
+        { "text": "other dots", "fg": "liver-patina-tint", "bg": "wet-tarmac" },
+        { "text": "ring", "fg": "grit", "bg": "wet-tarmac" }
       ]
     },
     {
@@ -68,6 +82,16 @@
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
         { "text": "author", "fg": "pitch", "bg": "double-yellow" },
         { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" },
+        { "text": "seven-note outline", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
       ]
     },
     {
@@ -82,6 +106,15 @@
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
         { "text": "author", "fg": "pitch", "bg": "double-yellow" },
         { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
       ]
     },
     {
@@ -96,6 +129,15 @@
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
         { "text": "author", "fg": "pitch", "bg": "double-yellow" },
         { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
       ]
     },
     {
@@ -115,7 +157,12 @@
         { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
         { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
         { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
-        { "text": "other keys", "fg": "grit", "bg": "flag" }
+        { "text": "other keys", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },
+        { "use": "ring", "colour": "kerb", "why": "a guide only; the dots carry the meaning" }
       ]
     },
     {
@@ -137,7 +184,12 @@
         { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
         { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
         { "text": "other keys", "fg": "grit", "bg": "flag" },
-        { "text": "diminished square", "fg": "grit", "bg": "flag" }
+        { "text": "diminished square", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },
+        { "use": "ring", "colour": "kerb", "why": "a guide only; the dots carry the meaning" }
       ]
     }
   ]

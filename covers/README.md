@@ -20,8 +20,10 @@ template, filled in by a tool, with text that stays editable in the source.
   [Apple Books asset guide](https://help.apple.com/itc/booksassetguide/en.lproj/itc1bda991ba.html)
   asks for cover art "at least 1400 pixels along the shorter axis", in RGB, as JPEG or PNG, and
   gives no ratio (read 2026-12-12). The 2:3 ratio is Standard Ebooks' exact size.
-- **Colours only from the tokens.** A layout reads `c[...]` (the `color` tokens) and the text
-  pairs in `cover.json`; it has no hex values of its own.
+- **Colours only from declared pairs.** A layout takes every colour from `cover.json`:
+  `pair[...]` (text pairs at 4.5:1, graphic pairs at 3:1) or `deco[...]` (decorative uses, each
+  with a reason). It never sees the palette itself. The build then checks the drawn SVG: any
+  fill or stroke not in a pair or the decorative list stops it.
 - **Every text pair passes WCAG 2.2 AA at 4.5:1,** even where 3:1 would do for large text. The
   build stops before rendering if one does not.
 - **The logo space is kept clear.** Until the logo exists, a dashed box marked "LOGO SPACE"
@@ -33,6 +35,13 @@ template, filled in by a tool, with text that stays editable in the source.
 FONTS=/tmp/indigoape-fonts                 # any folder outside the repo; fonts are not committed
 uv run covers/scripts/fetch_fonts.py "$FONTS"
 uv run covers/scripts/build.py covers/same-place-new-key "$FONTS"
+```
+
+Tests (the outline tests need the fonts):
+
+```sh
+INDIGOAPE_FONTS="$FONTS" uv run --with pytest --with jinja2==3.1.5 --with uharfbuzz==0.57.0 \
+  --with fonttools==4.55.3 pytest covers/scripts
 ```
 
 Using Jinja2 for the templates, and headless Chrome to render (rsvg-convert and Inkscape were

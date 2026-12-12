@@ -86,6 +86,29 @@ def contrast(a: str, b: str) -> float:
     return (la + 0.05) / (lb + 0.05)
 
 
+def check_colours_used(d: dict, svg: str, c: dict[str, str]) -> None:
+    """Stop if the drawn SVG uses a fill or stroke that no declared pair or decorative use names."""
+    import xml.etree.ElementTree as ET
+
+    allowed = {p[k] for p in d["text_pairs"] + d.get("graphic_pairs", []) for k in ("fg", "bg")}
+    for x in d.get("decorative", []):
+        if not x.get("why"):
+            sys.exit(f"{d['id']}: decorative use {x['use']!r} needs a 'why'")
+        allowed.add(x["colour"])
+    names = {v.lower(): k for k, v in c.items()}
+    bad = set()
+    for el in ET.fromstring(svg).iter():
+        for attr in ("fill", "stroke"):
+            v = el.get(attr)
+            if v is None or v == "none":
+                continue
+            name = names.get(v.lower())
+            if name is None or name not in allowed:
+                bad.add(f"{attr}={v} ({name or 'not a token'})")
+    if bad:
+        sys.exit(f"{d['id']}: colours drawn but not declared in cover.json: " + ", ".join(sorted(bad)))
+
+
 def font_faces(fontdir: Path) -> str:
     """@font-face rules with the font files inlined, for rendering only."""
     manifest = json.loads((REPO / "covers" / "scripts" / "fonts.json").read_text(encoding="utf-8"))
@@ -170,9 +193,14 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmpdir = Path(tmp)
         for d in cfg["drafts"]:
-            pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in d["text_pairs"]}
-            ctx = {"c": c, "f": f, "book": cfg["book"], "d": d, "pair": pair, "W": w, "H": h}
+            # Templates get colours only through the declared pairs and decorative uses, never
+            # the palette itself, so every colour drawn has been checked or justified.
+            pairs = d["text_pairs"] + d.get("graphic_pairs", [])
+            pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in pairs}
+            deco = {x["use"]: c[x["colour"]] for x in d.get("decorative", [])}
+            ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h}
             svg = env.get_template(d["template"]).render(**ctx, font_faces="")
+            check_colours_used(d, svg, c)
             (out / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
             render = tmpdir / f"{d['id']}.svg"
             render.write_text(env.get_template(d["template"]).render(**ctx, font_faces=faces), encoding="utf-8")
@@ -203,7 +231,7 @@ def main() -> None:
         )
 
     lines = [
-        "# Cover drafts: text contrast",
+        "# Cover drafts: contrast",
         "",
         "Written by `covers/scripts/build.py`. WCAG 2.2 contrast ratio for every text pair on each",
         "draft. AA needs 4.5:1 for normal text and 3:1 for large text (criterion 1.4.3); the build",
@@ -215,6 +243,19 @@ def main() -> None:
     ]
     for did, text, fg, bg, r, need in rows:
         lines.append(f"| {did} | {text} | {fg} `{c[fg]}` | {bg} `{c[bg]}` | {r:.2f} | {need:g} | pass |")
+    lines += [
+        "",
+        "## Decorative colours",
+        "",
+        "Colours drawn that carry no meaning of their own, so need no ratio. The build fails if the",
+        "drawn SVG uses any colour not in a pair above or in this list.",
+        "",
+        "| Draft | Use | Colour | Why |",
+        "| --- | --- | --- | --- |",
+    ]
+    for d in cfg["drafts"]:
+        for x in d.get("decorative", []):
+            lines.append(f"| {d['id']} | {x['use']} | {x['colour']} `{c[x['colour']]}` | {x['why']} |")
     (out / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("drafts/contact-sheet.png, drafts/contrast.md")
 
@@ -233,7 +274,7 @@ def export_cover(cfg: dict, book_dir: Path, fontdir: Path, tokens: dict, chrome:
     source = (book_dir / "drafts" / f"{chosen}.svg").read_text(encoding="utf-8")
     (book_dir / "cover.svg").write_text(source, encoding="utf-8")
     fam = tokens["font"]["family"]
-    families = {r: fam[r]["$value"][0] for r in ("heading", "text", "mono")}
+    families = {r: fam[r]["$value"][0] for r in ("heading", "text", "mono", "math-fallback")}
     outlined = outline(source, fontdir, families, load_manifest(REPO))
     if "<text" in outlined or "@font-face" in outlined:
         sys.exit("cover-outlined.svg still has text or fonts")

@@ -15,7 +15,7 @@
     <text x="110" y="{{ 560 + loop.index0 * 210 }}">{{ line }}</text>
   {% endfor %}
   </g>
-  <rect x="120" y="1100" width="240" height="12" fill="{{ c['liver-patina'] }}"/>
+  <rect x="120" y="1100" width="240" height="12" fill="{{ pair.rule.fg }}"/>
   <g class="text" font-size="54" fill="{{ pair.subtitle.fg }}">
   {% for line in d.subtitle_lines %}
     <text x="120" y="{{ 1220 + loop.index0 * 74 }}">{{ line }}</text>

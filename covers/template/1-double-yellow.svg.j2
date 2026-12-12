@@ -17,7 +17,7 @@
     <text x="120" y="{{ 1290 + loop.index0 * 68 }}">{{ line }}</text>
   {% endfor %}
   </g>
-  <rect x="0" y="1620" width="{{ W }}" height="20" fill="{{ c['double-yellow'] }}"/>
-  <rect x="0" y="1664" width="{{ W }}" height="20" fill="{{ c['double-yellow'] }}"/>
+  <rect x="0" y="1620" width="{{ W }}" height="20" fill="{{ pair['double yellow lines'].fg }}"/>
+  <rect x="0" y="1664" width="{{ W }}" height="20" fill="{{ pair['double yellow lines'].fg }}"/>
   <text x="120" y="1880" class="heading" font-weight="{{ f.bold }}" font-size="64" letter-spacing="6" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
 {% endblock %}

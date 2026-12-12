@@ -132,7 +132,7 @@ three families, the step furthest outside the teardown's range.
 ### Consequences
 
 * Good, because the tokens name the type: `tokens/tokens.json` holds option C, marked
-  accepted (tokens 0.1.1). The cover template reads them.
+  accepted (tokens 0.1.0). The cover template reads them.
 * Good, because the cover uses it already (`covers/same-place-new-key/`).
 * Bad, because a fourth font (Noto Sans Math) is needed for ℤ in any option.
 * Bad, because three faces is one more than any reference uses. This is the deliberate step the

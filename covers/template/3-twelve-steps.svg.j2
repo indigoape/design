@@ -8,10 +8,10 @@
 {% block art %}
   {% set cx, cy, r = 700, 720, 420 %}
   <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
-  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ c.grit }}" stroke-width="4"/>
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ pair.ring.fg }}" stroke-width="4"/>
   {% for i in range(12) %}
     {% set a = (i * 30 - 90) * 3.141592653589793 / 180 %}
-    <circle cx="{{ '%.1f' % (cx + r * cos(a)) }}" cy="{{ '%.1f' % (cy + r * sin(a)) }}" r="{{ 46 if i < 5 else 30 }}" fill="{{ c['double-yellow'] if i < 5 else c['liver-patina-tint'] }}"/>
+    <circle cx="{{ '%.1f' % (cx + r * cos(a)) }}" cy="{{ '%.1f' % (cy + r * sin(a)) }}" r="{{ 46 if i < 5 else 30 }}" fill="{{ pair['pentatonic dots'].fg if i < 5 else pair['other dots'].fg }}"/>
   {% endfor %}
   {{ m.logo_space(cx - 170, cy - 170, 340, pair['logo-space label'].fg) }}
   <g class="heading" font-weight="{{ f.heavy }}" font-size="172" fill="{{ pair.title.fg }}" text-anchor="middle" letter-spacing="-2">

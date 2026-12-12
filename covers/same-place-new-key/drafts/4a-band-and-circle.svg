@@ -19,7 +19,7 @@
   <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="700" font-size="72" letter-spacing="8" fill="#120f0d">INDIGO APE</text>
 
   <circle cx="530" cy="600" r="330" fill="none" stroke="#736d69" stroke-width="4"/>
-    <path d="M 365.0 314.2 A 330 330 0 0 1 695.0 885.8" fill="none" stroke="#185b58" stroke-width="84" stroke-linecap="round" stroke-opacity="1"/>
+    <path d="M 365.0 314.2 A 330 330 0 0 1 695.0 885.8" fill="none" stroke="#185b58" stroke-width="84" stroke-linecap="round"/>
     <path d="M 365.0 314.2 A 330 330 0 0 1 695.0 885.8" fill="none" stroke="#f9f6f2" stroke-width="68" stroke-linecap="round"/>
     <circle cx="530.0" cy="270.0" r="40" fill="#f8bd2c" stroke="#120f0d" stroke-width="5"/>
     <circle cx="695.0" cy="314.2" r="40" fill="#f8bd2c" stroke="#120f0d" stroke-width="5"/>

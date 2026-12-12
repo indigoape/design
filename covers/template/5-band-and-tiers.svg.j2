@@ -30,26 +30,26 @@
   {{ m.logo_space(1100, 120, 260, pair['logo-space label'].fg) }}
   <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="{{ f.bold }}" font-size="72" letter-spacing="8" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
 
-  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ c.kerb }}" stroke-width="4"/>
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ deco.ring }}" stroke-width="4"/>
   {% if d.get('dim_square') %}
     {% set pts = [] %}
     {% for i in [5, 2, 11, 8] %}
       {% set a = (i * 30 - 90) * pi / 180 %}
       {% set _ = pts.append('%.1f,%.1f' % (cx + r * cos(a), cy + r * sin(a))) %}
     {% endfor %}
-    <polygon points="{{ pts | join(' ') }}" fill="none" stroke="{{ c.grit }}" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="{{ pts | join(' ') }}" fill="none" stroke="{{ pair['diminished square'].fg }}" stroke-width="5" stroke-linejoin="round"/>
   {% endif %}
   {% for i in range(12) %}
     {% set a = (i * 30 - 90) * pi / 180 %}
     {% set x, y = '%.1f' % (cx + r * cos(a)), '%.1f' % (cy + r * sin(a)) %}
     {% if i in penta %}
-    <circle cx="{{ x }}" cy="{{ y }}" r="42" fill="{{ c['double-yellow'] }}" stroke="{{ c.pitch }}" stroke-width="5"/>
+    <circle cx="{{ x }}" cy="{{ y }}" r="42" fill="{{ deco['pentatonic dot fill'] }}" stroke="{{ pair['pentatonic dot outline'].fg }}" stroke-width="5"/>
     {% elif i in major %}
-    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ c['liver-patina'] }}"/>
+    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ pair.rule.fg }}"/>
     {% elif i in flat6 %}
-    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ c['dock-red'] }}"/>
+    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ pair['flat-6 dot'].fg }}"/>
     {% else %}
-    <circle cx="{{ x }}" cy="{{ y }}" r="14" fill="{{ c.grit }}"/>
+    <circle cx="{{ x }}" cy="{{ y }}" r="14" fill="{{ pair['other keys'].fg }}"/>
     {% endif %}
   {% endfor %}
 
@@ -58,7 +58,7 @@
     <text x="110" y="{{ 1210 + loop.index0 * 165 }}">{{ line }}</text>
   {% endfor %}
   </g>
-  <rect x="120" y="1460" width="240" height="12" fill="{{ c['liver-patina'] }}"/>
+  <rect x="120" y="1460" width="240" height="12" fill="{{ pair.rule.fg }}"/>
   <g class="text" font-size="50" fill="{{ pair.subtitle.fg }}">
   {% for line in d.subtitle_lines %}
     <text x="120" y="{{ 1570 + loop.index0 * 70 }}">{{ line }}</text>
