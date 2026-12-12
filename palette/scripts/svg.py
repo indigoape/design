@@ -305,12 +305,15 @@ def candidates_sheet(palette: Palette) -> str:
 
 
 def option_sheet(palette: Palette, option: Option) -> str:
-    """Draw one option: its colours as labelled swatches, and a light and a dark mock card."""
+    """Draw one option: its colours as labelled swatches, and a light and a dark mock card.
+
+    Apart from the white page, the drawing uses only the option's own named values.
+    """
     sheet = Sheet(1000)
-    pitch, tarmac = palette.neutral("pitch"), palette.neutral("tarmac")
+    pitch, grit = palette.neutral("pitch"), palette.neutral("grit")
     pad = 30
     sheet.text((pad, 42), option.title, pitch, WHITE, Style(22, 700))
-    sheet.text((pad, 66), option.indigo, tarmac, WHITE, Style(14))
+    sheet.text((pad, 66), option.indigo, grit, WHITE, Style(14))
     roles = [
         ("Primary: headings, links, buttons", option.primary),
         ("Accent: fills", option.accent),
