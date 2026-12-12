@@ -1,0 +1,380 @@
+# Palette candidates: colours sampled from Liverpool
+
+Part of [issue #1](https://github.com/indigoape/design/issues/1) (step 2, the colour scheme).
+These are **candidates for the owner to choose from**, not a final palette. No design tokens
+exist yet; they follow the choice.
+
+![Swatches: raw samples, tuned colours, dark-mode tints, neutral ramp and three options](candidates.svg)
+
+## What to decide
+
+The choice is made in decision record 0001 (`decisions/0001-brand-palette.md`, proposed in its
+own pull request), which has a larger preview of each option. It comes down to:
+
+1. Which option (1, 2 or 3 below), or a mix.
+2. If option 1: which primary. **Mersey** (grey-green, as the issue says), **Liver Patina** (the
+   same hue family, brighter) or **Mersey Slate** (what most photos of the river show).
+
+## Method
+
+1. **Photos.** Openly licensed photos from Wikimedia Commons, listed under
+   [Sources](#sources). No photo is in this repo.
+2. **Sampling.** Each photo's 1280 px Commons rendition (the original where it is smaller) was
+   converted to sRGB, honouring any embedded colour profile, with Pillow 13.0. A box was picked
+   by hand on each surface. The raw value is the median of each channel over the box. For thin
+   road lines and for the bird against the sky, only pixels in a stated hue and saturation range
+   were kept.
+3. **Tuning.** In OKLCH with coloraide 8.17: keep the sampled hue, raise the chroma that haze
+   and shade take out of a photo, and set the lightness for the job. Colours that could be a
+   primary or an accent are set dark enough to pass AA as text on the light background and
+   behind near-white text. Each has a lighter **tint** for dark mode.
+4. **Print.** CMYK by ICC conversion, not a formula: Pillow ImageCms (LittleCMS), sRGB to
+   **Coated FOGRA39L**
+   ([`Coated_Fogra39L_VIGC_300.icc`](https://www.color.org/registry/profiles/Coated_Fogra39L_VIGC_300.icc)
+   from the ICC profile registry; ISO 12647-2:2004 coated paper, 300% ink limit), relative
+   colorimetric intent with black point compensation. Converting each tuned colour to CMYK and
+   back changes it by a CIEDE2000 difference of less than 1, so all are inside the print gamut.
+   The four-colour values are for solid areas. **Text is set in black ink only** (the "As text in
+   print" column): Pitch is 0 0 0 100, and the two greys used for text are the black tints
+   nearest in lightness. These are starting values: ask the printer for a proof.
+5. **Contrast.** WCAG 2.x contrast ratio from the `wcag-contrast-ratio` library (0.9), with
+   every ratio cross-checked against coloraide's `wcag21` method. AA needs 4.5:1 for normal text
+   and 3:1 for large text (18 pt, or 14 pt bold). The borders of controls, focus marks and
+   graphics that carry meaning also need 3:1, so "pass" for large text below also means "pass"
+   for those.
+
+The scripts are in [`scripts/`](scripts/README.md), with how to run them again.
+
+## What the photos showed
+
+- **Liver Birds are green, not copper.** Both photos show verdigris, a grey-teal patina
+  (`#799391` over the whole bird). No bare copper shows. **Liver Patina** is sampled from the
+  birds.
+- **Liver Copper is replaced by Sandstone** (the owner, 2026-12-11). Its evidence was the weakest
+  here: a photo of pure copper that is not from Liverpool (P8), standing in for a colour the
+  birds no longer show. Its values are kept in the tables, marked "replaced".
+- **Sandstone depends on the light.** The Anglican Cathedral is built of pinkish-red sandstone
+  from Woolton. It reads light pinkish tan in full sun (`#D3AD86`, P20), red-brown in low sun
+  (`#8A6457`, P21) and dark brown in shade or under cloud at two other red sandstone churches
+  (`#423836`, P22; `#57423B`, P23). **Sandstone** follows the low-sun cathedral sample. Its
+  dark-mode tint (`#D6AA87`) lands almost on the cathedral in full sun.
+- **The Mersey is rarely grey-green.** Of nine samples, two read grey-green to grey-teal (both
+  from P12), five read slate blue-grey (the river reflecting the sky) and two read silt taupe
+  (close to the bank). **Mersey** follows the issue and P12; **Mersey Slate** follows the
+  majority.
+- **Road yellow is worn.** The one clear pair of lines (P5) reads amber (`#D59B45`). The tuned
+  yellow is brighter and a little less orange, closer to fresh paint.
+- **Paving is warm grey**, but none of the photos is confirmed York stone. P1 to P3 show newer
+  paving. The old flags in P4 look most like York stone and read a cooler grey (`#8A8B88`).
+- **Dock columns depend on the light:** orange-red in sun (`#B94526`, `#902A15` in P9), dull
+  maroon in overcast distance (`#632C38`, P10). The tuned red follows the sunlit hue.
+- **Indigo** has no photo. Its source is the CSS named colour `indigo`, `#4B0082`
+  ([CSS Color Module Level 4](https://www.w3.org/TR/css-color-4/#named-colors)). The tuned value
+  is moved from purple towards blue-violet (OKLCH hue 302 to 285) and lightened a little.
+  Indigo dye is bluer still (`#00416A` in Wikipedia's
+  [Indigo](https://en.wikipedia.org/wiki/Indigo_(color)) article), if a blue reading is wanted.
+
+## Candidates
+
+"Raw sample" is the one sample used as the starting point (the chip in the swatch file); all
+samples are listed under [Sources](#sources).
+
+| Name | From | Raw sample | Tuned hex | RGB | CMYK (C M Y K) | Dark-mode tint |
+| --- | --- | --- | --- | --- | --- | --- |
+| York Stone | Pavement | `#9D9489` | `#ABA498` | 171, 164, 152 | 28 25 33 17 | n/a |
+| Tarmac | Road | `#5E5C5B` | `#4B4745` | 75, 71, 69 | 40 37 36 69 | n/a |
+| Double Yellow | Road markings | `#D59B45` | `#F8BD2C` | 248, 189, 44 | 1 27 87 2 | same |
+| Sandstone | Anglican Cathedral | `#8A6457` | `#925742` | 146, 87, 66 | 10 58 60 45 | `#D6AA87` |
+| Liver Patina | Liver Birds | `#799391` | `#306F6B` | 48, 111, 107 | 69 14 41 45 | `#81C6C1` |
+| Mersey | River, grey-green | `#7A8280` | `#34544E` | 52, 84, 78 | 63 22 44 63 | `#93BBB2` |
+| Mersey Slate | River, slate | `#607180` | `#38526D` | 56, 82, 109 | 70 43 16 50 | `#9AB8D7` |
+| Dock Red | Albert Dock columns | `#B94526` | `#AF2E13` | 175, 46, 19 | 0 87 94 31 | `#F18A74` |
+| Indigo | CSS `indigo` | `#4B0082` | `#3A2786` | 58, 39, 134 | 95 99 0 1 | `#AAA8EE` |
+| Liver Copper (replaced by Sandstone: the owner, 2026-12-11) | Copper metal, not Liverpool | `#9D6F5B` | `#9E552F` | 158, 85, 47 | 4 62 76 42 | `#E29F7A` |
+
+Near neighbours: Liver Patina and Mersey are the same hue family, and so are Sandstone, Dock Red
+and Liver Copper. Use one of each family as a main colour, not two. Sandstone and Dock Red are
+also alike in lightness (1.14:1 against each other), so only hue tells them apart.
+
+### Neutral ramp
+
+Nine neutrals to choose from. The light end takes the stone hue, the dark end the tarmac hue.
+York Stone and Tarmac are the sampled ones; the rest are derived from them. The
+[teardown](../research/teardown.md) recommends 4 to 5 neutrals: a five-neutral core that covers both modes is Flag, Kerb,
+Grit, Wet Tarmac and Pitch.
+
+| Name | Hex | RGB | CMYK (C M Y K) | As text in print | Job |
+| --- | --- | --- | --- | --- | --- |
+| Flag | `#F9F6F2` | 249, 246, 242 | 3 3 5 0 | n/a | Light-mode background; text in dark mode |
+| Chalk | `#F0ECE5` | 240, 236, 229 | 7 7 11 0 | n/a | Near-white text; text on dark colours |
+| Kerb | `#D6D0C7` | 214, 208, 199 | 19 16 22 0 | n/a | Decorative rules in light mode only |
+| York Stone | `#ABA498` | 171, 164, 152 | 28 25 33 17 | n/a | Decoration; secondary text in dark mode |
+| Grit | `#736D69` | 115, 109, 105 | 33 31 33 49 | 0 0 0 71 | Muted text in light mode; borders that carry meaning |
+| Tarmac | `#4B4745` | 75, 71, 69 | 40 37 36 69 | 0 0 0 86 | Secondary text in light mode; dark surfaces |
+| Sett | `#403C3B` | 64, 60, 59 | 42 40 37 75 | n/a | Decorative rules in dark mode only |
+| Wet Tarmac | `#201C1B` | 32, 28, 27 | 54 50 46 90 | n/a | Dark-mode background |
+| Pitch | `#120F0D` | 18, 15, 13 | 62 56 51 95 | 0 0 0 100 | Near-black text |
+
+"Flag" is a flagstone, as in Exchange Flags. A "sett" is a paving block, as at the Albert Dock.
+
+## Contrast
+
+Each cell is the ratio, then AA for normal text / large text. Light mode is Pitch text on a Flag
+background; dark mode is Chalk text on a Wet Tarmac background.
+
+### Each colour
+
+| Colour | Hex | On Flag (light mode) | On Wet Tarmac (dark mode) | Pitch text on it | Chalk text on it |
+| --- | --- | --- | --- | --- | --- |
+| York Stone | `#ABA498` | 2.29 (fail/fail) | 6.83 (pass/pass) | 7.72 (pass/pass) | 2.10 (fail/fail) |
+| Tarmac | `#4B4745` | 8.53 (pass/pass) | 1.84 (fail/fail) | 2.08 (fail/fail) | 7.80 (pass/pass) |
+| Double Yellow | `#F8BD2C` | 1.58 (fail/fail) | 9.90 (pass/pass) | 11.19 (pass/pass) | 1.45 (fail/fail) |
+| Sandstone | `#925742` | 5.32 (pass/pass) | 2.95 (fail/fail) | 3.33 (fail/pass) | 4.87 (pass/pass) |
+| Liver Patina | `#306F6B` | 5.40 (pass/pass) | 2.90 (fail/fail) | 3.28 (fail/pass) | 4.94 (pass/pass) |
+| Mersey | `#34544E` | 7.72 (pass/pass) | 2.03 (fail/fail) | 2.29 (fail/fail) | 7.07 (pass/pass) |
+| Mersey Slate | `#38526D` | 7.51 (pass/pass) | 2.09 (fail/fail) | 2.36 (fail/fail) | 6.87 (pass/pass) |
+| Dock Red | `#AF2E13` | 6.05 (pass/pass) | 2.59 (fail/fail) | 2.93 (fail/fail) | 5.53 (pass/pass) |
+| Indigo | `#3A2786` | 10.74 (pass/pass) | 1.46 (fail/fail) | 1.65 (fail/fail) | 9.83 (pass/pass) |
+| Liver Copper | `#9E552F` | 5.14 (pass/pass) | 3.05 (fail/pass) | 3.45 (fail/pass) | 4.70 (pass/pass) |
+| Sandstone tint | `#D6AA87` | 1.96 (fail/fail) | 8.01 (pass/pass) | 9.05 (pass/pass) | 1.79 (fail/fail) |
+| Liver Patina tint | `#81C6C1` | 1.81 (fail/fail) | 8.67 (pass/pass) | 9.80 (pass/pass) | 1.65 (fail/fail) |
+| Mersey tint | `#93BBB2` | 1.95 (fail/fail) | 8.04 (pass/pass) | 9.08 (pass/pass) | 1.78 (fail/fail) |
+| Mersey Slate tint | `#9AB8D7` | 1.91 (fail/fail) | 8.21 (pass/pass) | 9.28 (pass/pass) | 1.75 (fail/fail) |
+| Dock Red tint | `#F18A74` | 2.26 (fail/fail) | 6.94 (pass/pass) | 7.84 (pass/pass) | 2.07 (fail/fail) |
+| Indigo tint | `#AAA8EE` | 2.04 (fail/fail) | 7.68 (pass/pass) | 8.68 (pass/pass) | 1.87 (fail/fail) |
+| Liver Copper tint | `#E29F7A` | 2.06 (fail/fail) | 7.62 (pass/pass) | 8.61 (pass/pass) | 1.88 (fail/fail) |
+
+### Neutrals
+
+| Pair | Ratio (AA normal/large) |
+| --- | --- |
+| Pitch on Flag (light-mode body text) | 17.72 (pass/pass) |
+| Chalk on Wet Tarmac (dark-mode body text) | 14.34 (pass/pass) |
+| Flag on Wet Tarmac (dark-mode body text, five-neutral set) | 15.68 (pass/pass) |
+| Tarmac on Flag (light-mode secondary text) | 8.53 (pass/pass) |
+| Grit on Flag (light-mode muted text; borders that carry meaning) | 4.73 (pass/pass) |
+| Grit on Wet Tarmac (dark-mode borders that carry meaning) | 3.31 (fail/pass) |
+| York Stone on Flag | 2.29 (fail/fail) |
+| York Stone on Wet Tarmac (dark-mode secondary text) | 6.83 (pass/pass) |
+| Kerb on Flag (light-mode decorative rule) | 1.42 (fail/fail) |
+| Kerb on Wet Tarmac (dark-mode secondary text, five-neutral set) | 11.02 (pass/pass) |
+| Sett on Wet Tarmac (dark-mode decorative rule) | 1.55 (fail/fail) |
+| Pitch on Kerb | 12.46 (pass/pass) |
+| Pitch on York Stone | 7.72 (pass/pass) |
+| Pitch on Grit | 3.75 (fail/pass) |
+| Chalk on Grit | 4.33 (fail/pass) |
+| Chalk on Tarmac | 7.80 (pass/pass) |
+
+### Colour on colour, as used in the options
+
+| Pair | Ratio (AA normal/large) |
+| --- | --- |
+| Double Yellow on Mersey | 4.88 (pass/pass) |
+| Double Yellow on Mersey Slate | 4.74 (pass/pass) |
+| Double Yellow on Liver Patina | 3.41 (fail/pass) |
+| Double Yellow on Indigo | 6.78 (pass/pass) |
+| Double Yellow on Dock Red | 3.82 (fail/pass) |
+| Double Yellow on Tarmac | 5.38 (pass/pass) |
+| Pitch on Double Yellow | 11.19 (pass/pass) |
+| Sandstone on Indigo | 2.02 (fail/fail) |
+| Sandstone tint on Indigo | 5.49 (pass/pass) |
+| Sandstone against Dock Red (told apart by hue only) | 1.14 (fail/fail) |
+| Liver Copper on Indigo (replaced) | 2.09 (fail/fail) |
+| Liver Copper tint on Indigo (replaced) | 5.22 (pass/pass) |
+
+### Problems found
+
+- **Double Yellow cannot be text, a link or a thin line on a light background** (1.58), and
+  cannot carry near-white text (1.45). It works as a fill with Pitch text (11.19) and on dark
+  colours. At 1.58 it is also under the 3:1 that buttons and icons need, so on Flag a yellow
+  control needs a dark outline or a dark label.
+- **No deep colour passes as normal text on the dark background** (1.46 to 3.05; Indigo is
+  worst). Only Liver Copper (3.05) reaches the 3:1 for large text and non-text; Sandstone (2.95)
+  just misses it. Dark mode must use the tints, which all pass (6.94 to 8.67). The tints all
+  fail on Flag, so they are for dark mode only.
+- **Kerb fails 3:1 on Flag** (1.42), and so does Sett on Wet Tarmac (1.55). Both are for
+  decoration only: rules and dividers that carry no meaning. A border that carries meaning (an
+  input, a focus ring, a chart axis) uses **Grit**, which passes 3:1 in both modes (4.73 on
+  Flag, 3.31 on Wet Tarmac).
+- **Grit is not a background for text:** Chalk on Grit is 4.33 and Pitch on Grit is 3.75, both
+  large-text only.
+- **Deep colours need Chalk text, not Pitch.** Liver Patina (4.94) and Sandstone (4.87) pass
+  with Chalk by a small margin; do not lighten them.
+- **York Stone fails on Flag** (2.29): decoration only in light mode. Use Grit for muted text.
+- **Grit on Wet Tarmac** (3.31) is not for normal text. Use York Stone (or Kerb) for secondary
+  text in dark mode.
+- **Double Yellow on Dock Red** (3.82) is large-text only, which limits option 3. **Double
+  Yellow on Liver Patina** (3.41) is too, which matters if Liver Patina replaces Mersey.
+- **Sandstone on Indigo fails** (2.02), either way round. In option 2 only the Sandstone tint
+  can sit on Indigo (5.49).
+
+Sandstone in one place: it passes as text on Flag (5.32) and behind Chalk text (4.87). It fails
+as text on Indigo (2.02) and on Wet Tarmac (2.95), and Pitch text on it is large-text only
+(3.33). Its tint passes on Indigo (5.49) and on Wet Tarmac (8.01), and carries Pitch text
+(9.05).
+
+## Options
+
+All three use the same neutrals and the same shape: one primary, one accent. The
+[teardown](../research/teardown.md) recommends 1 primary, at most 1 accent, 2 to 3 supporting colours, 4 to 5 neutrals and
+7 to 11 named values in all. Decision record 0001 counts each option against that.
+
+### Option 1 (recommended): Mersey with Double Yellow
+
+Indigo is a **small accent**: the mark only.
+
+| Role | Light mode | Dark mode |
+| --- | --- | --- |
+| Primary (headings, links, buttons) | Mersey `#34544E` | Mersey tint `#93BBB2` |
+| Accent (fills and highlights) | Double Yellow `#F8BD2C` | Double Yellow `#F8BD2C` |
+| The mark | Indigo `#3A2786` | Indigo tint `#AAA8EE` |
+| Error and warning | Dock Red `#AF2E13` | Dock Red tint `#F18A74` |
+
+Why this one first:
+
+- **It reads well.** The first uses are a book cover and a book website. Mersey is the quietest
+  deep colour, so long pages stay calm, and of the colours only Indigo has more contrast
+  (Mersey: 7.72 on Flag, 7.07 behind Chalk text).
+- **One loud colour.** Double Yellow is the only bright colour, so a cover or a button stands
+  out. Yellow on Mersey passes AA (4.88).
+- **Red stays free** for errors and warnings, where readers expect it.
+- **The name is still there.** Indigo appears in the mark and nowhere else, so it stays
+  distinctive.
+
+Cost: Mersey is muted. If it feels too grey, swap in Liver Patina (`#306F6B`, tint `#81C6C1`)
+or Mersey Slate (`#38526D`, tint `#9AB8D7`); the roles do not change. With Liver Patina, yellow
+text on the primary drops to large text only (3.41).
+
+### Option 2: Indigo with Sandstone
+
+Indigo is the **primary**.
+
+| Role | Light mode | Dark mode |
+| --- | --- | --- |
+| Primary | Indigo `#3A2786` | Indigo tint `#AAA8EE` |
+| Accent | Sandstone `#925742` | Sandstone tint `#D6AA87` |
+| Error and warning | Dock Red `#AF2E13` | Dock Red tint `#F18A74` |
+
+For: the name and the colour match; indigo is cool and sandstone is warm, so they set each other
+off; the accent is sampled from the Anglican Cathedral; Indigo has the highest contrast of any
+candidate in light mode. Against: the primary itself is not sampled from Liverpool; Sandstone is
+close to the error red in hue and lightness; Sandstone on Indigo fails (2.02), so the accent
+cannot sit on the primary except as the tint; and Sandstone is a quiet accent, so nothing in
+this option is loud.
+
+### Option 3: Dock Red with Double Yellow
+
+**No indigo.**
+
+| Role | Light mode | Dark mode |
+| --- | --- | --- |
+| Primary | Dock Red `#AF2E13` | Dock Red tint `#F18A74` |
+| Accent | Double Yellow `#F8BD2C` | Double Yellow `#F8BD2C` |
+| Second colour, where one is needed | Mersey Slate `#38526D` | Mersey Slate tint `#9AB8D7` |
+
+For: the boldest and the most plainly Liverpool (dock columns, road lines). Against: a red
+primary leaves no clear colour for errors; red and yellow together are loud for long reading;
+yellow on red is large-text only (3.82); red in Liverpool also reads as a football colour.
+
+## Sources
+
+Photos were found and downloaded on 2026-12-11. Sampling boxes are in pixels of the sampled
+rendition.
+
+The stone of the three sandstone buildings is as Wikipedia gives it:
+[Liverpool Cathedral](https://en.wikipedia.org/wiki/Liverpool_Cathedral) (pinkish-red sandstone
+from Woolton), [St Peter's Church, Woolton](https://en.wikipedia.org/wiki/St_Peter%27s_Church,_Woolton,_Liverpool)
+(red sandstone) and
+[Church of All Hallows, Allerton](https://en.wikipedia.org/wiki/Church_of_All_Hallows,_Allerton)
+(red sandstone outside).
+
+| Ref | Photo (Wikimedia Commons) | Author | Licence |
+| --- | --- | --- | --- |
+| P1 | [Castle Street, Liverpool - geograph.org.uk - 5725057](https://commons.wikimedia.org/wiki/File:Castle_Street,_Liverpool_-_geograph.org.uk_-_5725057.jpg) | Jonathan Hutchins | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P2 | [Lower Castle Street - geograph.org.uk - 5734194](https://commons.wikimedia.org/wiki/File:Lower_Castle_Street_-_geograph.org.uk_-_5734194.jpg) | Jonathan Hutchins | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P3 | [Exchange Flags 2021](https://commons.wikimedia.org/wiki/File:Exchange_Flags_2021.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P4 | [Cycle contraflow Liverpool](https://commons.wikimedia.org/wiki/File:Cycle_contraflow_Liverpool.jpg) | Man vyi | Public domain |
+| P5 | [Two feral pigeons on a pavement beside a road, Liverpool](https://commons.wikimedia.org/wiki/File:Two_feral_pigeons_on_a_pavement_beside_a_road,_Liverpool.jpg) | Pigeonpedia (pigeonpedia.com) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P6 | [Bella the Liver Bird](https://commons.wikimedia.org/wiki/File:Bella_the_Liver_Bird.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P7 | [Upper part of Royal Liver Building](https://commons.wikimedia.org/wiki/File:Upper_part_of_Royal_Liver_Building.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P8 | [Cu-Scheibe](https://commons.wikimedia.org/wiki/File:Cu-Scheibe.JPG) (pure copper disc; not Liverpool) | Alchemist-hp (pse-mendelejew.de) | [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/deed.en) |
+| P9 | [Liverpool, Royal Albert Dock column detail - geograph.org.uk - 7768621](https://commons.wikimedia.org/wiki/File:Liverpool,_Royal_Albert_Dock_column_detail_-_geograph.org.uk_-_7768621.jpg) | Michael Garlick | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P10 | [The Colonnades of the Albert Dock - geograph.org.uk - 7979194](https://commons.wikimedia.org/wiki/File:The_Colonnades_of_the_Albert_Dock_-_geograph.org.uk_-_7979194.jpg) | Bernard Czenkusz | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P11 | [Warehouse B Royal Albert Dock, Liverpool](https://commons.wikimedia.org/wiki/File:Warehouse_B_Royal_Albert_Dock,_Liverpool.jpg) | Ubahnverleih | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P12 | [River Mersey Ferry 'The Royal Iris' in Liverpool Outside The Beatles Story Museum (12th May 2016)](https://commons.wikimedia.org/wiki/File:River_Mersey_Ferry_%27The_Royal_Iris%27_in_Liverpool_Outside_The_Beatles_Story_Museum_(12th_May_2016).jpg) | Vintage Fan 5678 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) |
+| P13 | [Mersey ferry 'Royal Iris of the Mersey' leaving Liverpool pierhead - geograph.org.uk - 3095339](https://commons.wikimedia.org/wiki/File:Mersey_ferry_%27Royal_Iris_of_the_Mersey%27_leaving_Liverpool_pierhead_-_geograph.org.uk_-_3095339.jpg) | Richard Hoare | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P14 | [Borealis (ship, 1997) at Liverpool Cruise Terminal 2](https://commons.wikimedia.org/wiki/File:Borealis_(ship,_1997)_at_Liverpool_Cruise_Terminal_2.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P15 | [Royal Iris River Mersey](https://commons.wikimedia.org/wiki/File:Royal_Iris_River_Mersey.jpg) | ARG_Flickr | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) |
+| P16 | [Mersey Ferry - geograph.org.uk - 8195926](https://commons.wikimedia.org/wiki/File:Mersey_Ferry_-_geograph.org.uk_-_8195926.jpg) | Philip Halling | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P17 | [River Mersey at Birkenhead - geograph.org.uk - 6088091](https://commons.wikimedia.org/wiki/File:River_Mersey_at_Birkenhead_-_geograph.org.uk_-_6088091.jpg) | Anthony O'Neil | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P18 | [Ferry cross the Mersey - geograph.org.uk - 2166235](https://commons.wikimedia.org/wiki/File:Ferry_cross_the_Mersey_-_geograph.org.uk_-_2166235.jpg) | Steve Daniels | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P19 | [Pier Head rescue station, River Mersey (geograph 4556105)](https://commons.wikimedia.org/wiki/File:Pier_Head_rescue_station,_River_Mersey_(geograph_4556105).jpg) | El Pollock | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) |
+| P20 | [Tower of Liverpool Anglican Cathedral 2019](https://commons.wikimedia.org/wiki/File:Tower_of_Liverpool_Anglican_Cathedral_2019.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P21 | [Liverpool Anglican Cathedral from 54 St James Street](https://commons.wikimedia.org/wiki/File:Liverpool_Anglican_Cathedral_from_54_St_James_Street.jpg) | Rodhullandemu | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P22 | [St Peter's Church, Woolton, Liverpool](https://commons.wikimedia.org/wiki/File:St_Peter%27s_Church,_Woolton,_Liverpool.jpg) | James Pye | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) |
+| P23 | [All Hallows, Allerton 1](https://commons.wikimedia.org/wiki/File:All_Hallows,_Allerton_1.jpg) | Rodhullandemu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) |
+
+### Samples
+
+"Filter" keeps only pixels whose HSV hue (degrees) and saturation are in the range given. The
+samples marked **start** are the raw values in the Candidates table.
+
+| Candidate | Photo | Surface | Box (x0, y0, x1, y1) | Filter | Pixels | Raw median |
+| --- | --- | --- | --- | --- | --- | --- |
+| York Stone | P1 | Paving, left foreground (**start**) | 60, 890, 240, 950 | none | 10800 | `#9D9489` |
+| York Stone | P1 | Paving, centre | 380, 860, 470, 940 | none | 7200 | `#A6A198` |
+| York Stone | P2 | Paving, left | 20, 1420, 200, 1560 | none | 25200 | `#9E968B` |
+| York Stone | P3 | Paving, foreground | 450, 845, 950, 875 | none | 15000 | `#9E9C93` |
+| York Stone | P4 | Old flags, right | 780, 1100, 880, 1350 | none | 25000 | `#8A8B88` |
+| Tarmac | P5 | Dry road (**start**) | 60, 565, 500, 630 | none | 28600 | `#5E5C5B` |
+| Tarmac | P5 | Wet, dark patch | 30, 190, 300, 320 | none | 35100 | `#3D3938` |
+| Tarmac | P1 | Road, right | 900, 830, 1250, 900 | none | 24500 | `#6B6B68` |
+| Tarmac | P4 | Road, left | 60, 1050, 300, 1200 | none | 36000 | `#7A7E82` |
+| Double Yellow | P5 | Double yellow lines (**start**) | 0, 420, 1200, 590 | hue 35-55, sat > 0.6 | 7497 | `#D59B45` |
+| Double Yellow | P4 | Single line, faded | 520, 1000, 730, 1390 | hue 35-60, sat > 0.3 | 2280 | `#B4A87B` |
+| Double Yellow | P2 | Double lines, faded | 700, 1350, 900, 1670 | hue 35-60, sat > 0.3 | 1762 | `#E4CB9B` |
+| Sandstone | P21 | Cathedral tower, low sun (**start**) | 503, 290, 545, 500 | none | 8820 | `#8A6457` |
+| Sandstone | P20 | Cathedral tower, right buttress, full sun | 745, 900, 825, 1230 | none | 26400 | `#D3AD86` |
+| Sandstone | P20 | Cathedral tower, left buttress, full sun | 350, 960, 430, 1280 | none | 25600 | `#C09B77` |
+| Sandstone | P20 | Cathedral tower, band above the rose window | 470, 1030, 650, 1070 | none | 7200 | `#D4AF89` |
+| Sandstone | P22 | St Peter's, Woolton: porch wall, evening shade | 300, 330, 400, 620 | none | 29000 | `#423836` |
+| Sandstone | P23 | All Hallows, Allerton: tower, overcast | 605, 400, 735, 440 | none | 5200 | `#57423B` |
+| Liver Patina | P6 | Whole bird (**start**) | 250, 260, 1020, 930 | hue 140-195, sat > 0.12 | 106306 | `#799391` |
+| Liver Patina | P6 | Right wing, lit | 740, 430, 940, 500 | none | 14000 | `#788C8E` |
+| Liver Patina | P6 | Left wing, shaded | 330, 460, 520, 540 | none | 15200 | `#324A56` |
+| Liver Patina | P6 | Neck and breast | 590, 430, 640, 560 | none | 6500 | `#8FB4B5` |
+| Liver Patina | P7 | Whole bird, distant | 600, 170, 712, 278 | hue 140-195, sat > 0.12 | 2587 | `#597475` |
+| Mersey | P12 | River, near (**start**) | 20, 320, 150, 600 | none | 36400 | `#7A8280` |
+| Mersey | P12 | River, far | 30, 200, 1250, 280 | none | 97600 | `#788588` |
+| Mersey Slate | P14 | River (**start**) | 100, 500, 1200, 620 | none | 132000 | `#607180` |
+| Mersey Slate | P13 | River, evening | 900, 700, 1250, 940 | none | 84000 | `#364459` |
+| Mersey Slate | P15 | River, under blue sky | 100, 380, 1200, 500 | none | 132000 | `#749AAD` |
+| Mersey Slate | P16 | River, brown with sky reflections | 100, 600, 1200, 840 | none | 264000 | `#656C7C` |
+| Mersey Slate | P17 | River, through a window | 420, 450, 880, 800 | none | 161000 | `#7C7E89` |
+| (silt, not used) | P18 | River, overcast | 100, 650, 1200, 820 | none | 187000 | `#B2A8A8` |
+| (silt, not used) | P19 | River by the landing stage | 300, 590, 900, 670 | none | 48000 | `#A99F91` |
+| Dock Red | P9 | Column capital, sunlit (**start**) | 70, 300, 280, 350 | none | 10500 | `#B94526` |
+| Dock Red | P9 | Column shaft, sunlit | 30, 450, 220, 800 | none | 66500 | `#902A15` |
+| Dock Red | P10 | Column, overcast, distant | 1106, 380, 1134, 450 | none | 1960 | `#632C38` |
+| Dock Red | P11 | Column, phone HDR | 1000, 150, 1200, 600 | none | 90000 | `#B11102` |
+| Liver Copper (replaced) | P8 | Copper disc, centre (**start**) | 300, 300, 1000, 1000 | none | 490000 | `#9D6F5B` |
+
+## Guesses and limits
+
+- **Paving type.** None of the photos is confirmed York stone; "York Stone" is the warm grey of
+  Liverpool city-centre paving. Its start sample is from P1, which is titled Castle Street,
+  Liverpool.
+- **P2's place.** Its title does not say Liverpool. It is taken to be Lower Castle Street,
+  Liverpool, because the same photographer took P1 the day before. It is one of five paving
+  samples and not the start sample.
+- **Which quarry.** Only the cathedral is confirmed as Woolton stone. P22 and P23 are confirmed
+  as red sandstone, not by quarry.
+- **Tuning is judgement.** The hue comes from the photo; lightness and chroma were chosen for
+  contrast and for how the set looks together. The raw values are here so they can be retuned.
+- **A median over mixed water.** P16 is brown water with blue reflections; its median is a
+  blue-grey that is neither.
+- **Photos are not measurements.** Camera, light and white balance shift every value: the
+  cathedral alone ranges from light tan to red-brown. Sampling on site with a grey card would
+  be better if a colour matters.
+- **Not checked:** colour-blind simulation, WCAG AAA, uncoated paper (the CMYK values are for
+  coated stock), and how the colours look on a real cover.
