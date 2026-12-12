@@ -8,9 +8,14 @@ Usage: uv run palette/scripts/sample.py <photos_dir> <out_dir>
 
 Reads regions.json and photos.json beside this script, and the photos fetch.py downloaded.
 Each region is a box in pixels of the downloaded rendition. The raw value is the median of
-each channel over the box, after converting the photo to sRGB. A region with "hue" keeps
-only the pixels whose HSV hue (degrees) is in that range and whose saturation is over "sat"
-(used for thin road lines and for the bird against the sky).
+each channel over the box, rounded to the nearest whole number (a half rounds up), after
+converting the photo to sRGB. A region with "hue" keeps only the pixels whose HSV hue
+(degrees) is in that range and whose saturation is over "sat" (used for thin road lines and
+for the bird against the sky).
+
+The script stops if a downloaded photo is not the one photos.json pins (its SHA-1 on
+Commons and the rendition's width and height), because the boxes would then be in the
+wrong place.
 
 Writes to <out_dir>: samples.json, sources.md (the two tables in candidates.md) and
 overlay_<photo>.png (the boxes drawn on each photo, to check them by eye).
@@ -21,6 +26,7 @@ from __future__ import annotations
 import colorsys
 import io
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -33,17 +39,34 @@ MAGENTA = (255, 0, 255)
 Pixel = tuple[int, int, int]
 
 
-def load(photos_dir: Path, key: str) -> tuple[Image.Image, str]:
-    """Open a photo as sRGB; say which colour profile it carried."""
+def check_pin(key: str, entry: dict, meta: dict, image: Image.Image) -> None:
+    """Stop if the downloaded photo is not the version and size that photos.json pins."""
+    pinned = (entry.get("sha1"), entry.get("width"), entry.get("height"))
+    found = (meta.get("sha1"), *image.size)
+    if pinned != found:
+        message = (
+            f"{key}: photos.json pins (SHA-1, width, height) {pinned} but the downloaded photo "
+            f"is {found}. Fetch it again with fetch.py, or see its --pin option."
+        )
+        raise ValueError(message)
+
+
+def load(photos_dir: Path, key: str, entry: dict) -> tuple[Image.Image, str]:
+    """Open a pinned photo as sRGB; say which colour profile it carried."""
     image = Image.open(photos_dir / key / "image.jpg")
+    meta = json.loads((photos_dir / key / "meta.json").read_text(encoding="utf-8"))
+    check_pin(key, entry, meta, image)
     icc = image.info.get("icc_profile")
-    image = image.convert("RGB")
     if not icc:
-        return image, "no profile (taken as sRGB)"
+        if image.mode == "RGB":
+            return image, "no profile (taken as sRGB)"
+        return image.convert("RGB"), f"no profile ({image.mode} converted by Pillow's formula)"
     profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
     name = ImageCms.getProfileDescription(profile).strip()
-    if "sRGB" in name:
+    if "sRGB" in name and image.mode == "RGB":
         return image, name
+    # Apply the profile to the picture as stored (it may be CMYK or grey), not after a
+    # conversion to RGB that the profile knows nothing about.
     return ImageCms.profileToProfile(image, profile, SRGB, outputMode="RGB"), f"{name}, converted"
 
 
@@ -56,18 +79,33 @@ def keep(pixel: Pixel, region: dict) -> bool:
     return low <= hue * 360 <= high and sat > region["sat"]
 
 
+def filter_text(region: dict) -> str:
+    """Describe the region's hue and saturation filter."""
+    if "hue" not in region:
+        return "none"
+    return f"hue {region['hue'][0]}-{region['hue'][1]}, sat > {region['sat']}"
+
+
 def sample(image: Image.Image, region: dict) -> dict:
     """Return the region with its median colour added."""
-    box = tuple(region["box"])
-    if box[2] > image.size[0] or box[3] > image.size[1]:
-        message = f"{region['id']}: box {box} is outside the {image.size} image"
+    x0, y0, x1, y1 = box = tuple(region["box"])
+    width, height = image.size
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        message = f"{region['id']}: box {box} is not a box inside the {width} x {height} image"
         raise ValueError(message)
     pixels = [p for p in image.crop(box).get_flattened_data() if keep(p, region)]
-    median = [int(statistics.median(channel)) for channel in zip(*pixels, strict=True)]
+    if not pixels:
+        message = (
+            f"{region['id']}: no pixel in box {box} of {region['photo']} passes the filter "
+            f"({filter_text(region)})"
+        )
+        raise ValueError(message)
+    # A median of whole numbers is a whole number or a half; a half rounds up.
+    median = [math.floor(statistics.median(channel) + 0.5) for channel in zip(*pixels, strict=True)]
     return {**region, "pixels": len(pixels), "hex": "#{:02X}{:02X}{:02X}".format(*median)}
 
 
-def sources_md(photos_dir: Path, photos: dict[str, str], samples: list[dict]) -> str:
+def sources_md(photos_dir: Path, photos: dict[str, dict], samples: list[dict]) -> str:
     """Render the photo table and the sample table."""
     refs = {key: f"P{number}" for number, key in enumerate(photos, start=1)}
     lines = [
@@ -89,10 +127,9 @@ def sources_md(photos_dir: Path, photos: dict[str, str], samples: list[dict]) ->
     for row in samples:
         surface = row["surface"] + (" (**start**)" if row.get("start") else "")
         box = ", ".join(str(value) for value in row["box"])
-        hue = f"hue {row['hue'][0]}-{row['hue'][1]}, sat > {row['sat']}" if "hue" in row else "none"
         lines.append(
-            f"| {row['candidate']} | {refs[row['photo']]} | {surface} | {box} | {hue} | "
-            f"{row['pixels']} | `{row['hex']}` |"
+            f"| {row['candidate']} | {refs[row['photo']]} | {surface} | {box} | "
+            f"{filter_text(row)} | {row['pixels']} | `{row['hex']}` |"
         )
     return "\n".join(lines) + "\n"
 
@@ -109,7 +146,7 @@ def main() -> int:
     for region in regions:
         key = region["photo"]
         if key not in images:
-            images[key] = load(photos_dir, key)
+            images[key] = load(photos_dir, key, photos[key])
             overlays[key] = images[key][0].copy()
         image, profile = images[key]
         row = {**sample(image, region), "profile": profile}

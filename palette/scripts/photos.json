@@ -1,25 +1,140 @@
 {
-  "street_castle": "File:Castle Street, Liverpool - geograph.org.uk - 5725057.jpg",
-  "street_lowercastle": "File:Lower Castle Street - geograph.org.uk - 5734194.jpg",
-  "street_flags": "File:Exchange Flags 2021.jpg",
-  "street_contraflow": "File:Cycle contraflow Liverpool.jpg",
-  "street_pigeons": "File:Two feral pigeons on a pavement beside a road, Liverpool.jpg",
-  "bird_bella": "File:Bella the Liver Bird.jpg",
-  "bird_upper": "File:Upper part of Royal Liver Building.jpg",
-  "copper_disc": "File:Cu-Scheibe.JPG",
-  "dock_detail": "File:Liverpool, Royal Albert Dock column detail - geograph.org.uk - 7768621.jpg",
-  "dock_colonnade": "File:The Colonnades of the Albert Dock - geograph.org.uk - 7979194.jpg",
-  "dock_whb": "File:Warehouse B Royal Albert Dock, Liverpool.jpg",
-  "mersey_beatles": "File:River Mersey Ferry 'The Royal Iris' in Liverpool Outside The Beatles Story Museum (12th May 2016).jpg",
-  "mersey_iris": "File:Mersey ferry 'Royal Iris of the Mersey' leaving Liverpool pierhead - geograph.org.uk - 3095339.jpg",
-  "mersey_borealis": "File:Borealis (ship, 1997) at Liverpool Cruise Terminal 2.jpg",
-  "mersey_arg": "File:Royal Iris River Mersey.jpg",
-  "mersey_halling": "File:Mersey Ferry - geograph.org.uk - 8195926.jpg",
-  "mersey_birkenhead": "File:River Mersey at Birkenhead - geograph.org.uk - 6088091.jpg",
-  "mersey_daniels": "File:Ferry cross the Mersey - geograph.org.uk - 2166235.jpg",
-  "mersey_rescue": "File:Pier Head rescue station, River Mersey (geograph 4556105).jpg",
-  "sand_tower": "File:Tower of Liverpool Anglican Cathedral 2019.jpg",
-  "sand_stjames": "File:Liverpool Anglican Cathedral from 54 St James Street.jpg",
-  "sand_woolton": "File:St Peter's Church, Woolton, Liverpool.jpg",
-  "sand_allhallows": "File:All Hallows, Allerton 1.jpg"
+  "street_castle": {
+    "title": "File:Castle Street, Liverpool - geograph.org.uk - 5725057.jpg",
+    "sha1": "129eba38791b94c00cfaaa81a94aac60524078a8",
+    "width": 1280,
+    "height": 960
+  },
+  "street_lowercastle": {
+    "title": "File:Lower Castle Street - geograph.org.uk - 5734194.jpg",
+    "sha1": "04b1cfea1725c263d6cda04210fcfdf8b91641f4",
+    "width": 1280,
+    "height": 1679
+  },
+  "street_flags": {
+    "title": "File:Exchange Flags 2021.jpg",
+    "sha1": "3eddaf0b7e1268a4b309d0ce8b0f9d4d28caeb60",
+    "width": 1280,
+    "height": 880
+  },
+  "street_contraflow": {
+    "title": "File:Cycle contraflow Liverpool.jpg",
+    "sha1": "e665e34685b73b7d2e5004b51508c224a52bec06",
+    "width": 1055,
+    "height": 1393
+  },
+  "street_pigeons": {
+    "title": "File:Two feral pigeons on a pavement beside a road, Liverpool.jpg",
+    "sha1": "6bbc6fc5d527b22c6ad9fa3a11541b6003c76905",
+    "width": 1280,
+    "height": 645
+  },
+  "bird_bella": {
+    "title": "File:Bella the Liver Bird.jpg",
+    "sha1": "20e82499f62e5f1bf256ed7f80a094e7340b9070",
+    "width": 1280,
+    "height": 1886
+  },
+  "bird_upper": {
+    "title": "File:Upper part of Royal Liver Building.jpg",
+    "sha1": "ec266472e0944b2c636ff40c8f4285a87a85806e",
+    "width": 1280,
+    "height": 1721
+  },
+  "copper_disc": {
+    "title": "File:Cu-Scheibe.JPG",
+    "sha1": "7f50486cf111f371f5cecea06f4dab41aead645e",
+    "width": 1280,
+    "height": 1269
+  },
+  "dock_detail": {
+    "title": "File:Liverpool, Royal Albert Dock column detail - geograph.org.uk - 7768621.jpg",
+    "sha1": "5f1a803ac8152eb947fcf4ee4d0e57ce6a350c2e",
+    "width": 1280,
+    "height": 853
+  },
+  "dock_colonnade": {
+    "title": "File:The Colonnades of the Albert Dock - geograph.org.uk - 7979194.jpg",
+    "sha1": "06f7d321e188e6cd74c0df882c5859b185e92d51",
+    "width": 1280,
+    "height": 960
+  },
+  "dock_whb": {
+    "title": "File:Warehouse B Royal Albert Dock, Liverpool.jpg",
+    "sha1": "4af9fe51f9842541f18b6ecbbbe8d976f1ee7673",
+    "width": 1280,
+    "height": 960
+  },
+  "mersey_beatles": {
+    "title": "File:River Mersey Ferry 'The Royal Iris' in Liverpool Outside The Beatles Story Museum (12th May 2016).jpg",
+    "sha1": "1cce1980452b9fd8cdd1411557ea60fc93f6b10d",
+    "width": 1280,
+    "height": 960
+  },
+  "mersey_iris": {
+    "title": "File:Mersey ferry 'Royal Iris of the Mersey' leaving Liverpool pierhead - geograph.org.uk - 3095339.jpg",
+    "sha1": "2200f5a6f54292e5af5b6ef03609be9e2aa78ff1",
+    "width": 1280,
+    "height": 960
+  },
+  "mersey_borealis": {
+    "title": "File:Borealis (ship, 1997) at Liverpool Cruise Terminal 2.jpg",
+    "sha1": "c4514b95a12bdf65438a246cde492994c149b821",
+    "width": 1280,
+    "height": 636
+  },
+  "mersey_arg": {
+    "title": "File:Royal Iris River Mersey.jpg",
+    "sha1": "4d54932cd1e7edbab7897173b25c5600428d2b0c",
+    "width": 1280,
+    "height": 515
+  },
+  "mersey_halling": {
+    "title": "File:Mersey Ferry - geograph.org.uk - 8195926.jpg",
+    "sha1": "a8e842cedc93e9acfe9017bde22cf9296dbb99c8",
+    "width": 1280,
+    "height": 855
+  },
+  "mersey_birkenhead": {
+    "title": "File:River Mersey at Birkenhead - geograph.org.uk - 6088091.jpg",
+    "sha1": "9e81699ea69e3a708827edb80d18ff02e198d410",
+    "width": 1280,
+    "height": 960
+  },
+  "mersey_daniels": {
+    "title": "File:Ferry cross the Mersey - geograph.org.uk - 2166235.jpg",
+    "sha1": "4bc9dae6d9040fa175686b271d0bae02326a67c7",
+    "width": 1280,
+    "height": 835
+  },
+  "mersey_rescue": {
+    "title": "File:Pier Head rescue station, River Mersey (geograph 4556105).jpg",
+    "sha1": "faee53237b34661b6b599c8ec9ab8fb1186ae314",
+    "width": 1024,
+    "height": 683
+  },
+  "sand_tower": {
+    "title": "File:Tower of Liverpool Anglican Cathedral 2019.jpg",
+    "sha1": "d8421517fb5f2484fc8767dd593e651ef7273c21",
+    "width": 1280,
+    "height": 1793
+  },
+  "sand_stjames": {
+    "title": "File:Liverpool Anglican Cathedral from 54 St James Street.jpg",
+    "sha1": "c3a2f495e282ca773cc4a4b523e7acc6a46d4283",
+    "width": 1280,
+    "height": 832
+  },
+  "sand_woolton": {
+    "title": "File:St Peter's Church, Woolton, Liverpool.jpg",
+    "sha1": "4779397eaeb554a6ea30f78985f37dc726e3f411",
+    "width": 1280,
+    "height": 720
+  },
+  "sand_allhallows": {
+    "title": "File:All Hallows, Allerton 1.jpg",
+    "sha1": "c728743031a2c40405cf94b46204e21974faa51a",
+    "width": 1280,
+    "height": 965
+  }
 }

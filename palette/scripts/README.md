@@ -13,6 +13,7 @@ SCRATCH=/tmp/palette          # any folder outside the repo
 mkdir -p "$SCRATCH/photos" "$SCRATCH/out"
 
 # 1. Download the reference photos (slow on purpose: Commons limits request rates).
+#    It stops if a photo on Commons is no longer the version pinned in photos.json.
 uv run palette/scripts/fetch.py "$SCRATCH/photos"
 
 # 2. Sample the regions. Writes samples.json, sources.md and overlay images to check by eye.
@@ -30,6 +31,10 @@ uv run palette/scripts/svg.py "$SCRATCH/out/palette.json" \
   palette/candidates.svg "$SCRATCH/out/options"
 ```
 
+To add a photo, or to accept a new version of one on purpose, add its key and title to
+`photos.json` and run `fetch.py "$SCRATCH/photos" --pin`. That writes what Commons has now into
+`photos.json`. Then check the boxes in `regions.json` against the overlay images.
+
 `sources.md` and `tables.md` hold the tables in `candidates.md`; paste them in after a change.
 The text around them is written by hand. The decision record keeps its copies of the option
 previews in `decisions/proposals/brand-palette/`.
@@ -38,10 +43,10 @@ previews in `decisions/proposals/brand-palette/`.
 
 | File | What it is |
 | --- | --- |
-| `photos.json` | The photos: a short key and the Wikimedia Commons file title. The order gives P1, P2 and so on. |
+| `photos.json` | The photos: a short key, the Wikimedia Commons file title, and a pin (the file's SHA-1 on Commons, and the width and height of the rendition sampled). The order gives P1, P2 and so on. |
 | `regions.json` | The sampling boxes, in pixels of the downloaded rendition, with any hue filter. `start` marks the sample a candidate starts from. |
-| `fetch.py` | Downloads each photo's 1280 px rendition and its author and licence. |
-| `sample.py` | Takes the median colour of each box. |
+| `fetch.py` | Checks each photo against its pin, then downloads its 1280 px rendition and its author and licence. |
+| `sample.py` | Checks each downloaded photo against its pin, then takes the median colour of each box. |
 | `build.py` | Holds the tuning targets (OKLCH), the neutrals, the tints and the contrast pairs. Change a colour here. |
 | `svg.py` | Draws the SVGs. It stops if any label is under 4.5:1 against the fill behind it. |
 
