@@ -94,7 +94,8 @@ samples are listed under [Sources](#sources).
 
 Near neighbours: Liver Patina and Mersey are the same hue family, and so are Sandstone, Dock Red
 and Liver Copper. Use one of each family as a main colour, not two. Sandstone and Dock Red are
-also alike in lightness (1.14:1 against each other), so only hue tells them apart.
+also alike in lightness (1.14:1 against each other) and close in hue (OKLCH hue 40 and 33), so
+mostly it is how vivid Dock Red is that tells them apart.
 
 ### Neutral ramp
 
@@ -178,7 +179,7 @@ background; dark mode is Chalk text on a Wet Tarmac background.
 | Pitch on Double Yellow | 11.19 (pass/pass) |
 | Sandstone on Indigo | 2.02 (fail/fail) |
 | Sandstone tint on Indigo | 5.49 (pass/pass) |
-| Sandstone against Dock Red (told apart by hue only) | 1.14 (fail/fail) |
+| Sandstone against Dock Red (told apart by colour only) | 1.14 (fail/fail) |
 | Liver Copper on Indigo (replaced) | 2.09 (fail/fail) |
 | Liver Copper tint on Indigo (replaced) | 5.22 (pass/pass) |
 

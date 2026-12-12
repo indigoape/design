@@ -103,7 +103,7 @@ COLOUR_PAIRS = [
     ("Pitch on Double Yellow", "pitch", "yellow"),
     ("Sandstone on Indigo", "sandstone", "indigo"),
     ("Sandstone tint on Indigo", "sandstone+", "indigo"),
-    ("Sandstone against Dock Red (told apart by hue only)", "sandstone", "dock"),
+    ("Sandstone against Dock Red (told apart by colour only)", "sandstone", "dock"),
     ("Liver Copper on Indigo (replaced)", "copper", "indigo"),
     ("Liver Copper tint on Indigo (replaced)", "copper+", "indigo"),
 ]
