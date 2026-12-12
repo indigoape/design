@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["jinja2==3.1.5"]
+# dependencies = ["jinja2==3.1.5", "uharfbuzz==0.57.0", "fonttools==4.55.3", "pillow==13.0.0"]
 # ///
 """Build the cover drafts for one book from the tokens and the cover template.
 
@@ -16,6 +16,13 @@ For each draft in <book>/cover.json this:
 
 It also writes <book>/drafts/contact-sheet.png (all drafts at store-thumbnail size) and
 <book>/drafts/contrast.md (the pairs and their ratios).
+
+If cover.json names a chosen draft under "cover", it then writes, in <book>/:
+
+- cover.svg: the source, with editable text and the logo-space placeholder;
+- cover-outlined.svg: text turned into outlines (outline.py), no placeholder, no fonts needed;
+- cover.jpg: cover-outlined.svg rendered by Chrome with no fonts loaded, as RGB JPEG,
+  quality 92, with an sRGB profile.
 """
 
 import base64
@@ -210,6 +217,38 @@ def main() -> None:
         lines.append(f"| {did} | {text} | {fg} `{c[fg]}` | {bg} `{c[bg]}` | {r:.2f} | {need:g} | pass |")
     (out / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("drafts/contact-sheet.png, drafts/contrast.md")
+
+    if "cover" in cfg:
+        export_cover(cfg, book_dir, fontdir, tokens, chrome, w, h)
+
+
+def export_cover(cfg: dict, book_dir: Path, fontdir: Path, tokens: dict, chrome: str, w: int, h: int) -> None:
+    from io import BytesIO
+
+    from PIL import Image, ImageCms
+
+    from outline import load_manifest, outline
+
+    chosen = cfg["cover"]["draft"]
+    source = (book_dir / "drafts" / f"{chosen}.svg").read_text(encoding="utf-8")
+    (book_dir / "cover.svg").write_text(source, encoding="utf-8")
+    fam = tokens["font"]["family"]
+    families = {r: fam[r]["$value"][0] for r in ("heading", "text", "mono")}
+    outlined = outline(source, fontdir, families, load_manifest(REPO))
+    if "<text" in outlined or "@font-face" in outlined:
+        sys.exit("cover-outlined.svg still has text or fonts")
+    (book_dir / "cover-outlined.svg").write_text(outlined, encoding="utf-8")
+    with tempfile.TemporaryDirectory() as tmp:
+        png = Path(tmp) / "cover.png"
+        screenshot(chrome, book_dir / "cover-outlined.svg", png, w, h)
+        img = Image.open(png).convert("RGB")
+    if img.size != (w, h):
+        sys.exit(f"cover.jpg is {img.size}, not {(w, h)}")
+    srgb = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+    buf = BytesIO()
+    img.save(buf, "JPEG", quality=92, subsampling=0, optimize=True, icc_profile=srgb)
+    (book_dir / "cover.jpg").write_bytes(buf.getvalue())
+    print(f"cover.svg, cover-outlined.svg, cover.jpg (from draft {chosen})")
 
 
 if __name__ == "__main__":

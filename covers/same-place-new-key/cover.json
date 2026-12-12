@@ -11,6 +11,10 @@
     "height": 2100,
     "source": "Apple Books asset guide: cover art at least 1400 px on the shorter axis, RGB, JPEG or PNG (no ratio given). 2:3 follows Standard Ebooks (exactly 1400 by 2100)."
   },
+  "cover": {
+    "draft": "5b-band-tiers-square",
+    "chosen": "By the owner on PR 5, 2026-12-12"
+  },
   "drafts": [
     {
       "id": "1-double-yellow",

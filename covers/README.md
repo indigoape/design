@@ -7,7 +7,8 @@ template, filled in by a tool, with text that stays editable in the source.
 | Path | What |
 | --- | --- |
 | `template/` | The layouts, as Jinja2 SVG templates. `_base.svg.j2` is the frame; `_macros.svg.j2` draws the logo space |
-| `scripts/build.py` | Fills a layout with `tokens/tokens.json` and a book's text, checks contrast, renders PNGs |
+| `scripts/build.py` | Fills a layout with `tokens/tokens.json` and a book's text, checks contrast, renders PNGs, exports the chosen cover |
+| `scripts/outline.py` | Turns the cover's text into outlines for the export |
 | `scripts/fonts.json`, `scripts/fetch_fonts.py` | The fonts: google/fonts at a pinned commit, SHA-256 for each file, all OFL 1.1 |
 | `scripts/measure_fonts.py`, `scripts/specimen.py` | Evidence for [decision 0002](../decisions/0002-typography.md) |
 | `<book>/cover.json` | One book's cover: its text, size, and the drafts with their text and colour pairs |
@@ -39,5 +40,9 @@ not installed here; Chrome was). Rendering uses headless Google Chrome (set `CHR
 Fonts are embedded only in a throwaway copy for rendering, so the committed SVGs name them
 without carrying them.
 
-Not built yet: the EPUB step that turns the text into paths, as Standard Ebooks does, so that
-no fonts ship with the cover. That comes once a draft and the type are chosen.
+Once a draft is chosen (`"cover"` in `cover.json`), the build also writes the book's
+`cover.svg` (source), `cover-outlined.svg` (text as outlines, as Standard Ebooks does, so no
+fonts ship) and `cover.jpg`. The outlining is `scripts/outline.py`: HarfBuzz shaping and the
+same font files. Hand-rolled because neither Inkscape nor resvg's `usvg` could be installed here
+(no Homebrew bottle for this macOS; building it needs Rust). Swap in either where it is
+available.
