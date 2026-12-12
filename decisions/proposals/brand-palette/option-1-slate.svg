@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 666" width="1000" height="666" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t">
+<title id="t">Option 1, Slate variant: Mersey Slate with Double Yellow. Indigo: small accent (the mark only). Swatches and mock page cards.</title>
+<rect width="1000" height="666" fill="#FFFFFF"/>
+<text x="30" y="42" font-size="22" font-weight="700" text-anchor="start" fill="#120F0D">Option 1, Slate variant: Mersey Slate with Double Yellow</text>
+<text x="30" y="66" font-size="14" font-weight="400" text-anchor="start" fill="#736D69">Indigo: small accent (the mark only)</text>
+<text x="30" y="100" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Primary: headings, links, buttons</text>
+<rect x="30" y="108" width="212" height="84" rx="0" fill="#38526D"/>
+<text x="38" y="130" font-size="15" font-weight="600" text-anchor="start" fill="#F9F6F2">Mersey Slate</text>
+<text x="38" y="149" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">#38526D</text>
+<text x="38" y="168" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">light mode</text>
+<rect x="250" y="108" width="212" height="84" rx="0" fill="#9AB8D7"/>
+<text x="258" y="130" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Mersey Slate tint</text>
+<text x="258" y="149" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">#9AB8D7</text>
+<text x="258" y="168" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">dark mode</text>
+<text x="30" y="218" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Accent: fills</text>
+<rect x="30" y="226" width="212" height="84" rx="0" fill="#F8BD2C"/>
+<text x="38" y="248" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Double Yellow</text>
+<text x="38" y="267" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">#F8BD2C</text>
+<text x="38" y="286" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">light mode</text>
+<rect x="250" y="226" width="212" height="84" rx="0" fill="#F8BD2C"/>
+<text x="258" y="248" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Double Yellow</text>
+<text x="258" y="267" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">#F8BD2C</text>
+<text x="258" y="286" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">dark mode (same)</text>
+<text x="30" y="336" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">The mark</text>
+<rect x="30" y="344" width="212" height="84" rx="0" fill="#3A2786"/>
+<text x="38" y="366" font-size="15" font-weight="600" text-anchor="start" fill="#F9F6F2">Indigo</text>
+<text x="38" y="385" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">#3A2786</text>
+<text x="38" y="404" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">light mode</text>
+<rect x="250" y="344" width="212" height="84" rx="0" fill="#AAA8EE"/>
+<text x="258" y="366" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Indigo tint</text>
+<text x="258" y="385" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">#AAA8EE</text>
+<text x="258" y="404" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">dark mode</text>
+<text x="30" y="454" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Error and warning</text>
+<rect x="30" y="462" width="212" height="84" rx="0" fill="#AF2E13"/>
+<text x="38" y="484" font-size="15" font-weight="600" text-anchor="start" fill="#F9F6F2">Dock Red</text>
+<text x="38" y="503" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">#AF2E13</text>
+<text x="38" y="522" font-size="15" font-weight="400" text-anchor="start" fill="#F9F6F2">light mode</text>
+<rect x="250" y="462" width="212" height="84" rx="0" fill="#F18A74"/>
+<text x="258" y="484" font-size="15" font-weight="600" text-anchor="start" fill="#120F0D">Dock Red tint</text>
+<text x="258" y="503" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">#F18A74</text>
+<text x="258" y="522" font-size="15" font-weight="400" text-anchor="start" fill="#120F0D">dark mode</text>
+<text x="30" y="572" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Neutrals (the five-neutral core)</text>
+<rect x="30" y="580" width="81" height="56" rx="0" fill="#F9F6F2"/>
+<text x="38" y="598" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">Flag</text>
+<text x="38" y="613" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#F9F6F2</text>
+<rect x="30.5" y="580.5" width="80" height="55" rx="0" fill="none" stroke="#D6D0C7"/>
+<rect x="117" y="580" width="81" height="56" rx="0" fill="#D6D0C7"/>
+<text x="125" y="598" font-size="11" font-weight="600" text-anchor="start" fill="#120F0D">Kerb</text>
+<text x="125" y="613" font-size="11" font-weight="400" text-anchor="start" fill="#120F0D">#D6D0C7</text>
+<rect x="204" y="580" width="81" height="56" rx="0" fill="#736D69"/>
+<text x="212" y="598" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">Grit</text>
+<text x="212" y="613" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#736D69</text>
+<rect x="291" y="580" width="81" height="56" rx="0" fill="#201C1B"/>
+<text x="299" y="598" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">Wet Tarmac</text>
+<text x="299" y="613" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#201C1B</text>
+<rect x="378" y="580" width="81" height="56" rx="0" fill="#120F0D"/>
+<text x="386" y="598" font-size="11" font-weight="600" text-anchor="start" fill="#F9F6F2">Pitch</text>
+<text x="386" y="613" font-size="11" font-weight="400" text-anchor="start" fill="#F9F6F2">#120F0D</text>
+<text x="500" y="100" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Light mode</text>
+<rect x="500" y="108" width="225" height="287.027" rx="0" fill="#F9F6F2" stroke="#D6D0C7"/>
+<rect x="500" y="108" width="225" height="9.72973" rx="0" fill="#F8BD2C"/>
+<circle cx="529.189" cy="151.784" r="12.1622" fill="#3A2786"/>
+<text x="551.081" y="159.081" font-size="20.6757" font-weight="700" text-anchor="start" fill="#38526D">Indigo Ape</text>
+<text x="517.027" y="193.135" font-size="14.5946" font-weight="400" text-anchor="start" fill="#120F0D">Body text reads like this.</text>
+<text x="517.027" y="216.243" font-size="14.5946" font-weight="400" text-anchor="start" fill="#736D69">Secondary text.</text>
+<text x="517.027" y="239.351" font-size="14.5946" font-weight="400" text-anchor="start" fill="#38526D" text-decoration="underline">A link in the primary</text>
+<rect x="517.027" y="253.946" width="190.946" height="34.0541" rx="3.64865" fill="#F8BD2C"/>
+<text x="612.5" y="277.054" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="517.027" y="300.162" width="90" height="36.4865" rx="4.86486" fill="#38526D"/>
+<text x="562.027" y="324.486" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#F9F6F2">Button</text>
+<text x="517.027" y="368.27" font-size="14.5946" font-weight="400" text-anchor="start" fill="#AF2E13">Error: in the error colour.</text>
+<text x="745" y="100" font-size="13" font-weight="600" text-anchor="start" fill="#120F0D">Dark mode</text>
+<rect x="745" y="108" width="225" height="287.027" rx="0" fill="#201C1B" stroke="#736D69"/>
+<rect x="745" y="108" width="225" height="9.72973" rx="0" fill="#F8BD2C"/>
+<circle cx="774.189" cy="151.784" r="12.1622" fill="#AAA8EE"/>
+<text x="796.081" y="159.081" font-size="20.6757" font-weight="700" text-anchor="start" fill="#9AB8D7">Indigo Ape</text>
+<text x="762.027" y="193.135" font-size="14.5946" font-weight="400" text-anchor="start" fill="#F9F6F2">Body text reads like this.</text>
+<text x="762.027" y="216.243" font-size="14.5946" font-weight="400" text-anchor="start" fill="#D6D0C7">Secondary text.</text>
+<text x="762.027" y="239.351" font-size="14.5946" font-weight="400" text-anchor="start" fill="#9AB8D7" text-decoration="underline">A link in the primary</text>
+<rect x="762.027" y="253.946" width="190.946" height="34.0541" rx="3.64865" fill="#F8BD2C"/>
+<text x="857.5" y="277.054" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#120F0D">Accent fill</text>
+<rect x="762.027" y="300.162" width="90" height="36.4865" rx="4.86486" fill="#9AB8D7"/>
+<text x="807.027" y="324.486" font-size="14.5946" font-weight="600" text-anchor="middle" fill="#120F0D">Button</text>
+<text x="762.027" y="368.27" font-size="14.5946" font-weight="400" text-anchor="start" fill="#F18A74">Error: in the error colour.</text>
+</svg>
