@@ -39,6 +39,7 @@ CHROME_CANDIDATES = [
     "chromium",
 ]
 AA_TEXT = 4.5
+AA_GRAPHIC = 3.0  # WCAG 2.2 criterion 1.4.11, for graphics that carry meaning
 
 
 def load_tokens() -> dict:
@@ -148,13 +149,14 @@ def main() -> None:
     # Contrast first: nothing is rendered if a pair fails.
     rows, failures = [], []
     for d in cfg["drafts"]:
-        for p in d["text_pairs"]:
+        checks = [(p, AA_TEXT) for p in d["text_pairs"]] + [(p, AA_GRAPHIC) for p in d.get("graphic_pairs", [])]
+        for p, need in checks:
             r = contrast(c[p["fg"]], c[p["bg"]])
-            rows.append((d["id"], p["text"], p["fg"], p["bg"], r))
-            if r < AA_TEXT:
-                failures.append(f"{d['id']}: {p['text']} {p['fg']} on {p['bg']} is {r:.2f}")
+            rows.append((d["id"], p["text"], p["fg"], p["bg"], r, need))
+            if r < need:
+                failures.append(f"{d['id']}: {p['text']} {p['fg']} on {p['bg']} is {r:.2f}, needs {need}")
     if failures:
-        sys.exit("Contrast below 4.5:1:\n" + "\n".join(failures))
+        sys.exit("Contrast too low:\n" + "\n".join(failures))
 
     faces = font_faces(fontdir)
     chrome = find_chrome()
@@ -198,13 +200,14 @@ def main() -> None:
         "",
         "Written by `covers/scripts/build.py`. WCAG 2.2 contrast ratio for every text pair on each",
         "draft. AA needs 4.5:1 for normal text and 3:1 for large text (criterion 1.4.3); the build",
-        "holds every cover text to 4.5:1, so all of it would pass even at small sizes.",
+        "holds every cover text to 4.5:1, so all of it would pass even at small sizes. Graphics that",
+        "carry meaning (the dots and lines of the circle) need 3:1 (criterion 1.4.11).",
         "",
-        "| Draft | Text | Colour | On | Ratio | AA |",
-        "| --- | --- | --- | --- | --- | --- |",
+        "| Draft | Element | Colour | On | Ratio | Needs | AA |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for did, text, fg, bg, r in rows:
-        lines.append(f"| {did} | {text} | {fg} `{c[fg]}` | {bg} `{c[bg]}` | {r:.2f} | pass |")
+    for did, text, fg, bg, r, need in rows:
+        lines.append(f"| {did} | {text} | {fg} `{c[fg]}` | {bg} `{c[bg]}` | {r:.2f} | {need:g} | pass |")
     (out / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("drafts/contact-sheet.png, drafts/contrast.md")
 

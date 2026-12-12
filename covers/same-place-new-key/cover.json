@@ -93,6 +93,48 @@
         { "text": "author", "fg": "pitch", "bg": "double-yellow" },
         { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
       ]
+    },
+    {
+      "id": "5a-band-and-tiers",
+      "name": "Band and tiers: pentatonic, major, flat 6",
+      "template": "5-band-and-tiers.svg.j2",
+      "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
+        { "text": "other keys", "fg": "grit", "bg": "flag" }
+      ]
+    },
+    {
+      "id": "5b-band-tiers-square",
+      "name": "Band and tiers, with the diminished square",
+      "template": "5-band-and-tiers.svg.j2",
+      "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+      "dim_square": true,
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
+        { "text": "other keys", "fg": "grit", "bg": "flag" },
+        { "text": "diminished square", "fg": "grit", "bg": "flag" }
+      ]
     }
   ]
 }
