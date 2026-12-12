@@ -33,7 +33,9 @@ uv run palette/scripts/svg.py "$SCRATCH/out/palette.json" \
 
 To add a photo, or to accept a new version of one on purpose, add its key and title to
 `photos.json` and run `fetch.py "$SCRATCH/photos" --pin`. That writes what Commons has now into
-`photos.json`. Then check the boxes in `regions.json` against the overlay images.
+`photos.json`, one photo at a time. Then check the boxes in `regions.json` against the overlay
+images. Commons can re-make a rendition without the original changing; the SHA-256 will then
+differ, and the same steps apply.
 
 `sources.md` and `tables.md` hold the tables in `candidates.md`; paste them in after a change.
 The text around them is written by hand. The decision record keeps its copies of the option
@@ -43,11 +45,11 @@ previews in `decisions/proposals/brand-palette/`.
 
 | File | What it is |
 | --- | --- |
-| `photos.json` | The photos: a short key, the Wikimedia Commons file title, and a pin (the file's SHA-1 on Commons, and the width and height of the rendition sampled). The order gives P1, P2 and so on. |
+| `photos.json` | The photos: a short key, the Wikimedia Commons file title, and a pin (the original file's SHA-1 on Commons, and the width, height and SHA-256 of the rendition sampled). The order gives P1, P2 and so on. |
 | `regions.json` | The sampling boxes, in pixels of the downloaded rendition, with any hue filter. `start` marks the sample a candidate starts from. |
-| `fetch.py` | Checks each photo against its pin, then downloads its 1280 px rendition and its author and licence. |
+| `fetch.py` | Checks each photo against its pin, downloads its 1280 px rendition and its author and licence, then checks the downloaded bytes against the pin. It retries on a rate limit, a server error or a dropped connection. |
 | `sample.py` | Checks each downloaded photo against its pin, then takes the median colour of each box. |
-| `build.py` | Holds the tuning targets (OKLCH), any later tuning step with its reason (`RETUNED`), the neutrals, the tints and the contrast pairs. Change a colour here. |
+| `build.py` | Holds the tuning targets (OKLCH), any later tuning step with its reason (`RETUNED`), the neutrals, the tints and the contrast pairs. Change a colour here. It stops if a colour prints 1 or more (CIEDE2000) from its screen value and is not listed, with the reason, in `PRINT_LIMITS`. |
 | `svg.py` | Draws the SVGs. It stops if any label is under 4.5:1 against the fill behind it. |
 
 ## Built on

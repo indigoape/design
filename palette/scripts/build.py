@@ -11,9 +11,14 @@ Reads <out_dir>/samples.json (from sample.py) for the raw start samples. Writes
 tables in candidates.md).
 
 - Tuning: OKLCH targets (coloraide), brought into sRGB by reducing chroma.
-- CMYK: Pillow ImageCms (LittleCMS), sRGB to Coated FOGRA39L, relative colorimetric intent
-  with black point compensation. Text colours also get a K-only value: the black tint whose
-  OKLCH lightness, read back through the same profile, is nearest the screen colour.
+- CMYK: Pillow ImageCms (LittleCMS), sRGB to Coated FOGRA39L, relative colorimetric intent,
+  no black point compensation: a flat colour should print as near its screen value as the
+  press can get, not be rescaled the way a photo's shadows are. Each CMYK value is read back
+  through the same profile to see what it looks like on paper. The script stops unless every
+  colour either comes back within a CIEDE2000 difference of 1 or is listed, with the reason,
+  in PRINT_LIMITS.
+  Text colours also get a K-only value: the black tint whose OKLCH lightness, read back
+  through the same profile, is nearest the screen colour.
 - Contrast: wcag-contrast-ratio (WCAG 2.x), each ratio cross-checked against coloraide.
 """
 
@@ -21,6 +26,7 @@ from __future__ import annotations
 
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 import wcag_contrast_ratio as wcag
@@ -34,6 +40,16 @@ TOLERANCE = 0.01
 REPLACED = "replaced by Sandstone: the owner, 2026-12-11"
 AA_TEXT = 4.5
 STEP = 0.01
+IN_GAMUT = 1.0
+# Colours and neutrals whose CMYK value, on paper, differs from the screen value by a CIEDE2000
+# difference of 1 or more, and why. The CMYK value given is the nearest the press can print.
+PRINT_LIMITS = {
+    "dock": "Outside the print gamut",
+    "indigo": "Outside the print gamut",
+    "sett": "Inside the gamut: the difference comes from rounding CMYK to whole percentages",
+    "wet": "At the edge of the gamut: close to the darkest the press prints",
+    "pitch": "Darker than the darkest the press prints",
+}
 
 # key, name, where it is from, OKLCH target (lightness, chroma, hue)
 CANDIDATES = [
@@ -168,13 +184,12 @@ class Press:
     """sRGB to and from a CMYK print profile."""
 
     def __init__(self, icc_path: str) -> None:
-        """Build both transforms: relative colorimetric with black point compensation."""
+        """Build both transforms: relative colorimetric, no black point compensation."""
         srgb = ImageCms.createProfile("sRGB")
         cmyk = ImageCms.getOpenProfile(icc_path)
         intent = ImageCms.Intent.RELATIVE_COLORIMETRIC
-        flags = ImageCms.Flags.BLACKPOINTCOMPENSATION
-        self._out = ImageCms.buildTransform(srgb, cmyk, "RGB", "CMYK", intent, flags=flags)
-        self._back = ImageCms.buildTransform(cmyk, srgb, "CMYK", "RGB", intent, flags=flags)
+        self._out = ImageCms.buildTransform(srgb, cmyk, "RGB", "CMYK", intent)
+        self._back = ImageCms.buildTransform(cmyk, srgb, "CMYK", "RGB", intent)
 
     def cmyk(self, hex_value: str) -> tuple[int, int, int, int]:
         """Convert a screen colour to CMYK percentages."""
@@ -183,14 +198,19 @@ class Press:
         return (c, m, y, k)
 
     def screen(self, cmyk: tuple[int, int, int, int]) -> str:
-        """Convert CMYK percentages back to a screen colour."""
+        """Convert CMYK percentages to the screen colour they look like on paper."""
         ink = tuple(round(v / PERCENT * BYTE) for v in cmyk)
         pixel = ImageCms.applyTransform(Image.new("CMYK", (1, 1), ink), self._back)
         return "#{:02X}{:02X}{:02X}".format(*pixel.getpixel((0, 0)))
 
-    def shift(self, hex_value: str) -> float:
-        """CIEDE2000 difference after a trip to CMYK and back."""
-        return Color(hex_value).delta_e(Color(self.screen(self.cmyk(hex_value))), method="2000")
+    def on_paper(self, hex_value: str) -> tuple[str, float]:
+        """Return what a colour's CMYK value looks like on paper, and how far that is from it.
+
+        The distance is the CIEDE2000 difference between the screen colour and the printed
+        one. Under 1 the press matches it; 1 or more means it is outside the print gamut.
+        """
+        printed = self.screen(self.cmyk(hex_value))
+        return printed, Color(hex_value).delta_e(Color(printed), method="2000")
 
     def k_only(self, hex_value: str) -> int:
         """Return the black-only tint nearest in lightness to a screen colour."""
@@ -223,6 +243,7 @@ def build(press: Press, starts: dict[str, str]) -> dict:
     hexes = {key: from_oklch(target) for key, _, _, target in CANDIDATES}
     for key, name, source, target in CANDIDATES:
         hex_value = hexes[key]
+        printed, shift = press.on_paper(hex_value)
         colours[key] = {
             "name": name,
             "from": source,
@@ -230,21 +251,42 @@ def build(press: Press, starts: dict[str, str]) -> dict:
             "oklch": target,
             "hex": hex_value,
             "cmyk": press.cmyk(hex_value),
-            "print_shift": round(press.shift(hex_value), 2),
+            "on_paper": printed,
+            "print_shift": round(shift, 2),
             "tint": from_oklch(TINTS[key]) if key in TINTS else None,
             "status": REPLACED if key == "copper" else None,
         }
     neutrals = {}
     for key, name, target, job, is_text in NEUTRALS:
         hex_value = hexes[key] if target is None else from_oklch(target)
+        printed, shift = press.on_paper(hex_value)
         neutrals[key] = {
             "name": name,
             "hex": hex_value,
             "cmyk": press.cmyk(hex_value),
+            "on_paper": printed,
+            "print_shift": round(shift, 2),
             "k_only": press.k_only(hex_value) if is_text else None,
             "job": job,
         }
-    return {"colours": colours, "neutrals": neutrals}
+    palette = {"colours": colours, "neutrals": neutrals}
+    check_gamut(palette)
+    return palette
+
+
+def check_gamut(palette: dict) -> None:
+    """Stop unless the colours that print 1 or more away are exactly those in PRINT_LIMITS."""
+    for key, value in {**palette["colours"], **palette["neutrals"]}.items():
+        outside, listed = value["print_shift"] >= IN_GAMUT, key in PRINT_LIMITS
+        if outside and not listed:
+            message = (
+                f"{value['name']} prints {value['print_shift']} away from its screen value "
+                f"(CIEDE2000; the limit is {IN_GAMUT}). List it in PRINT_LIMITS or retune it."
+            )
+            raise ValueError(message)
+        if listed and not outside:
+            message = f"{value['name']} is listed in PRINT_LIMITS but prints within {IN_GAMUT}"
+            raise ValueError(message)
 
 
 def lookup(palette: dict, key: str) -> str:
@@ -287,6 +329,19 @@ def value_tables(palette: dict) -> list[str]:
             f"{', '.join(str(v) for v in rgb(neutral['hex']))} | {spaced(neutral['cmyk'])} | "
             f"{text} | {neutral['job']} |"
         )
+    lines += [
+        "",
+        "### Print differences of 1 or more",
+        "",
+        "| Name | Screen | CMYK (C M Y K) | On paper, as a screen colour | CIEDE2000 | Why |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    lines += [
+        f"| {value['name']} | `{value['hex']}` | {spaced(value['cmyk'])} | "
+        f"`{value['on_paper']}` | {value['print_shift']:.2f} | {PRINT_LIMITS[key]} |"
+        for key, value in {**palette["colours"], **palette["neutrals"]}.items()
+        if key in PRINT_LIMITS
+    ]
     return lines
 
 
@@ -357,19 +412,29 @@ def main() -> int:
     press = Press(sys.argv[1])
     out_dir = Path(sys.argv[2])
     samples = json.loads((out_dir / "samples.json").read_text(encoding="utf-8"))
-    starts = {
-        row["candidate"].removesuffix(" (replaced)"): row["hex"]
-        for row in samples
-        if row.get("start")
-    }
+    marked = [row for row in samples if row.get("start")]
+    counts = Counter(row["candidate"].removesuffix(" (replaced)") for row in marked)
+    for key, name, _, _ in CANDIDATES:
+        wanted = 0 if key == "indigo" else 1
+        if counts[name] != wanted:
+            message = f"{name}: {counts[name]} regions are marked as its start; it needs {wanted}"
+            raise ValueError(message)
+    starts = {row["candidate"].removesuffix(" (replaced)"): row["hex"] for row in marked}
     palette = build(press, starts)
     parts = value_tables(palette) + tuning_steps(palette) + contrast_tables(palette)
     tables = "\n".join(parts) + "\n"
     (out_dir / "tables.md").write_text(tables, encoding="utf-8")
     (out_dir / "palette.json").write_text(json.dumps(palette, indent=2), encoding="utf-8")
-    worst = max(colour["print_shift"] for colour in palette["colours"].values())
+    shifts = {
+        value["name"]: value["print_shift"]
+        for key, value in {**palette["colours"], **palette["neutrals"]}.items()
+        if key not in PRINT_LIMITS
+    }
+    worst = max(shifts, key=lambda name: shifts[name])
     sys.stdout.write(tables)
-    sys.stdout.write(f"\nLargest CMYK round-trip difference (CIEDE2000): {worst}\n")
+    sys.stdout.write(
+        f"\nLargest print difference not in PRINT_LIMITS (CIEDE2000): {shifts[worst]} ({worst})\n"
+    )
     return 0
 
 

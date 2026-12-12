@@ -21,8 +21,9 @@ own pull request), which has a larger preview of each option. It comes down to:
 
 1. **Photos.** Openly licensed photos from Wikimedia Commons, listed under
    [Sources](#sources). No photo is in this repo. Each is pinned in
-   [`scripts/photos.json`](scripts/photos.json) by the SHA-1 of the file on Commons and the
-   width and height of the rendition sampled, and the scripts stop if either has changed.
+   [`scripts/photos.json`](scripts/photos.json) by the SHA-1 of the original file on Commons,
+   and by the width, height and SHA-256 of the rendition sampled. The scripts stop if any of
+   these has changed.
 2. **Sampling.** Each photo's 1280 px Commons rendition (the original where it is smaller) was
    converted to sRGB, honouring any embedded colour profile, with Pillow 13.0. A box was picked
    by hand on each surface. The raw value is the median of each channel over the box, rounded
@@ -39,11 +40,16 @@ own pull request), which has a larger preview of each option. It comes down to:
    **Coated FOGRA39L**
    ([`Coated_Fogra39L_VIGC_300.icc`](https://www.color.org/registry/profiles/Coated_Fogra39L_VIGC_300.icc)
    from the ICC profile registry; ISO 12647-2:2004 coated paper, 300% ink limit), relative
-   colorimetric intent with black point compensation. Converting each tuned colour to CMYK and
-   back changes it by a CIEDE2000 difference of less than 1, so all are inside the print gamut.
-   The four-colour values are for solid areas. **Text is set in black ink only** (the "As text in
-   print" column): Pitch is 0 0 0 100, and the two greys used for text are the black tints
-   nearest in lightness. These are starting values: ask the printer for a proof.
+   colorimetric intent, without black point compensation. A flat colour should print as near
+   its screen value as the press can get. Each CMYK value is then read back through the same
+   profile, to see what it looks like on paper. Twelve of the seventeen values come back within
+   a CIEDE2000 difference of 0.56 of the screen colour. Five do not: Dock Red and Indigo are
+   outside the print gamut, and three dark neutrals are listed with them under
+   [Print differences of 1 or more](#print-differences-of-1-or-more). `build.py` stops if any
+   other colour is 1 or more away. The four-colour values are for solid areas. **Text is set in
+   black ink only** (the "As text in print" column): Pitch is 0 0 0 100, and the two greys used
+   for text are the black tints nearest in lightness. These are starting values: ask the
+   printer for a proof.
 5. **Contrast.** WCAG 2.x contrast ratio from the `wcag-contrast-ratio` library (0.9), with
    every ratio cross-checked against coloraide's `wcag21` method. AA needs 4.5:1 for normal text
    and 3:1 for large text (18 pt, or 14 pt bold). The borders of controls, focus marks and
@@ -88,16 +94,16 @@ samples are listed under [Sources](#sources).
 
 | Name | From | Raw sample | Tuned hex | RGB | CMYK (C M Y K) | Dark-mode tint |
 | --- | --- | --- | --- | --- | --- | --- |
-| York Stone | Pavement | `#9D9489` | `#ABA498` | 171, 164, 152 | 28 25 33 17 | n/a |
-| Tarmac | Road | `#5E5C5B` | `#4B4745` | 75, 71, 69 | 40 37 36 69 | n/a |
-| Double Yellow | Road markings | `#D59B45` | `#F8BD2C` | 248, 189, 44 | 1 27 87 2 | same |
-| Sandstone | Anglican Cathedral | `#8A6457` | `#925742` | 146, 87, 66 | 10 58 60 45 | `#D6AA87` |
-| Liver Patina | Liver Birds | `#799391` | `#185B58` | 24, 91, 88 | 75 16 43 57 | `#81C6C1` |
-| Mersey | River, grey-green | `#7A8280` | `#34544E` | 52, 84, 78 | 63 22 44 63 | `#93BBB2` |
-| Mersey Slate | River, slate | `#607180` | `#38526D` | 56, 82, 109 | 70 43 16 50 | `#9AB8D7` |
-| Dock Red | Albert Dock columns | `#B94526` | `#AF2E13` | 175, 46, 19 | 0 87 94 31 | `#F18A74` |
-| Indigo | CSS `indigo` | `#4B0082` | `#3A2786` | 58, 39, 134 | 95 99 0 1 | `#AAA8EE` |
-| Liver Copper (replaced by Sandstone: the owner, 2026-12-11) | Copper metal, not Liverpool | `#9D6F5B` | `#9E552F` | 158, 85, 47 | 4 62 76 42 | `#E29F7A` |
+| York Stone | Pavement | `#9D9489` | `#ABA498` | 171, 164, 152 | 28 25 33 18 | n/a |
+| Tarmac | Road | `#5E5C5B` | `#4B4745` | 75, 71, 69 | 42 39 38 73 | n/a |
+| Double Yellow | Road markings | `#D59B45` | `#F8BD2C` | 248, 189, 44 | 1 28 91 2 | same |
+| Sandstone | Anglican Cathedral | `#8A6457` | `#925742` | 146, 87, 66 | 9 60 65 47 | `#D6AA87` |
+| Liver Patina | Liver Birds | `#799391` | `#185B58` | 24, 91, 88 | 80 14 44 59 | `#81C6C1` |
+| Mersey | River, grey-green | `#7A8280` | `#34544E` | 52, 84, 78 | 67 21 46 65 | `#93BBB2` |
+| Mersey Slate | River, slate | `#607180` | `#38526D` | 56, 82, 109 | 74 45 15 52 | `#9AB8D7` |
+| Dock Red | Albert Dock columns | `#B94526` | `#AF2E13` | 175, 46, 19 | 0 91 100 29 | `#F18A74` |
+| Indigo | CSS `indigo` | `#4B0082` | `#3A2786` | 58, 39, 134 | 98 100 0 5 | `#AAA8EE` |
+| Liver Copper (replaced by Sandstone: the owner, 2026-12-11) | Copper metal, not Liverpool | `#9D6F5B` | `#9E552F` | 158, 85, 47 | 2 65 84 43 | `#E29F7A` |
 
 Near neighbours: Liver Patina and Mersey are the same hue family, and so are Sandstone, Dock Red
 and Liver Copper. Use one of each family as a main colour, not two. Sandstone and Dock Red are
@@ -111,9 +117,10 @@ One colour was tuned again after the first pass. The raw sample is unchanged.
 
 **Liver Patina was darkened on 2026-12-12.** Double Yellow on it was 3.41, large text only. The
 owner asked for that to be fixed before choosing Liver Patina as a primary. Only the OKLCH
-lightness was lowered, in steps of 0.01, to the first step where Double Yellow passes as normal
-text. Chroma (0.065) and hue (190) are unchanged. `build.py` stops if the final value is not the
-smallest step that passes.
+lightness was lowered, in steps of 0.01. On that grid 0.43 is the lightest value where Double
+Yellow passes as normal text, so it is the smallest darkening. (Between steps, 0.435 would pass
+at 4.53; the whole step keeps a little more margin.) Chroma (0.065) and hue (190) are
+unchanged. `build.py` stops if the final value is not the lightest step that passes.
 
 | Step | OKLCH lightness | Hex | Double Yellow on it | On Flag |
 | --- | --- | --- | --- | --- |
@@ -133,7 +140,8 @@ What the step changes:
 - **The tint is unchanged** (`#81C6C1`, 8.67 on Wet Tarmac), so dark mode is as before. Double
   Yellow on the tint is 1.14, as on every primary's tint (1.14 to 1.43): in dark mode a button
   in the tint takes Pitch text.
-- **Print is unaffected.** The new value converts to CMYK 75 16 43 57 and back with no change.
+- **It prints.** The new value is CMYK 80 14 44 59, which reads back within a CIEDE2000
+  difference of 0.36 of the screen colour.
 
 ### Neutral ramp
 
@@ -144,17 +152,44 @@ both modes is Flag, Kerb, Grit, Wet Tarmac and Pitch.
 
 | Name | Hex | RGB | CMYK (C M Y K) | As text in print | Job |
 | --- | --- | --- | --- | --- | --- |
-| Flag | `#F9F6F2` | 249, 246, 242 | 3 3 5 0 | n/a | Light-mode background; text in dark mode |
+| Flag | `#F9F6F2` | 249, 246, 242 | 3 3 6 0 | n/a | Light-mode background; text in dark mode |
 | Chalk | `#F0ECE5` | 240, 236, 229 | 7 7 11 0 | n/a | Near-white text; text on dark colours |
-| Kerb | `#D6D0C7` | 214, 208, 199 | 19 16 22 0 | n/a | Decorative rules in light mode; secondary text in dark mode |
-| York Stone | `#ABA498` | 171, 164, 152 | 28 25 33 17 | n/a | Decoration; secondary text in dark mode |
-| Grit | `#736D69` | 115, 109, 105 | 33 31 33 49 | 0 0 0 71 | Muted text in light mode; borders that carry meaning |
-| Tarmac | `#4B4745` | 75, 71, 69 | 40 37 36 69 | 0 0 0 86 | Secondary text in light mode; dark surfaces |
-| Sett | `#403C3B` | 64, 60, 59 | 42 40 37 75 | n/a | Decorative rules in dark mode only |
-| Wet Tarmac | `#201C1B` | 32, 28, 27 | 54 50 46 90 | n/a | Dark-mode background |
-| Pitch | `#120F0D` | 18, 15, 13 | 62 56 51 95 | 0 0 0 100 | Near-black text |
+| Kerb | `#D6D0C7` | 214, 208, 199 | 19 16 22 1 | n/a | Decorative rules in light mode; secondary text in dark mode |
+| York Stone | `#ABA498` | 171, 164, 152 | 28 25 33 18 | n/a | Decoration; secondary text in dark mode |
+| Grit | `#736D69` | 115, 109, 105 | 34 32 34 51 | 0 0 0 72 | Muted text in light mode; borders that carry meaning |
+| Tarmac | `#4B4745` | 75, 71, 69 | 42 39 38 73 | 0 0 0 88 | Secondary text in light mode; dark surfaces |
+| Sett | `#403C3B` | 64, 60, 59 | 44 42 40 80 | n/a | Decorative rules in dark mode only |
+| Wet Tarmac | `#201C1B` | 32, 28, 27 | 64 66 54 99 | n/a | Dark-mode background |
+| Pitch | `#120F0D` | 18, 15, 13 | 71 68 56 100 | 0 0 0 100 | Near-black text |
 
 "Flag" is a flagstone, as in Exchange Flags. A "sett" is a paving block, as at the Albert Dock.
+
+### Print differences of 1 or more
+
+"On paper" is the CMYK value read back through the print profile: the nearest colour the press
+can print, shown as a screen colour. Every colour and neutral not in this table is within 0.56.
+
+| Name | Screen | CMYK (C M Y K) | On paper, as a screen colour | CIEDE2000 | Why |
+| --- | --- | --- | --- | --- | --- |
+| Dock Red | `#AF2E13` | 0 91 100 29 | `#B33321` | 2.72 | Outside the print gamut |
+| Indigo | `#3A2786` | 98 100 0 5 | `#3C3181` | 3.17 | Outside the print gamut |
+| Sett | `#403C3B` | 44 42 40 80 | `#3F3C3A` | 1.04 | Inside the gamut: the difference comes from rounding CMYK to whole percentages |
+| Wet Tarmac | `#201C1B` | 64 66 54 99 | `#211F1E` | 1.62 | At the edge of the gamut: close to the darkest the press prints |
+| Pitch | `#120F0D` | 71 68 56 100 | `#1F1D1D` | 4.10 | Darker than the darkest the press prints |
+
+What this means:
+
+- **Indigo and Dock Red cannot be printed exactly on coated paper.** Each prints a little
+  lighter and less vivid than on screen. A difference of about 3 is small: it shows when the
+  two are side by side, not on its own. LittleCMS's own gamut check marks the same two colours.
+- **Pitch as a solid area prints as the press's darkest black** (`#1F1D1D`), with 295% ink.
+  Wet Tarmac needs 283%. Both are under the profile's 300% limit, but they are heavy: ask the
+  printer. Text is not affected, because text is black ink only.
+- **This corrects an earlier version of this doc**, which said every colour was inside the
+  print gamut. That check converted with black point compensation in both directions, and the
+  two cancel out, so it could not see a difference. The CMYK values then were also 2 to 3 away
+  from the screen colours on paper, for every dark colour. The values in the tables above are
+  the corrected ones.
 
 ## Contrast
 
@@ -292,7 +327,7 @@ Indigo is a **small accent**: the mark only.
 Why this one first:
 
 - **It reads well.** The first uses are a book cover and a book website. Mersey is the quietest
-  deep colour, so long pages stay calm, and of the colours only Indigo has more contrast
+  deep colour, so long pages stay calm, and of the deep colours only Indigo has more contrast
   (Mersey: 7.72 on Flag, and the same behind Flag text).
 - **One loud colour.** Double Yellow is the only bright colour, so a cover or a button stands
   out. Yellow on Mersey passes AA (4.88).
@@ -317,7 +352,7 @@ Indigo is the **primary**.
 
 For: the name and the colour match; indigo is cool and sandstone is warm, so they set each other
 off; the accent is sampled from the Anglican Cathedral; Indigo has the highest contrast of any
-candidate in light mode. Against: the primary itself is not sampled from Liverpool; Sandstone is
+deep colour in light mode. Against: the primary itself is not sampled from Liverpool; Sandstone is
 close to the error red in hue and lightness; Sandstone on Indigo fails (2.02), and so do their
 tints on each other in dark mode (1.04), so the accent cannot sit on the primary in either
 mode; and Sandstone is a quiet accent, so nothing in this option is loud.
