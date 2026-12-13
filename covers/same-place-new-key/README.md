@@ -42,7 +42,7 @@ The frameless logo ([decision 0003](../../decisions/0003-logo.md)) is in the yel
 `logo/final/masters/frameless/band.svg`, placed by `logo` in cover.json. It sits at the top of
 the band, inset by the INDIGO APE text's side margin (130 px) on the top and both sides, so it is
 80 px wide and centred. `drafts/logo-inset.png` shows it beside the framed mark, inset the same
-way (`logo_inset` in cover.json). The owner has not chosen between the two yet.
+way (`logo_inset` in cover.json). The owner chose the frameless bust (decision 0003).
 
 ## Fonts
 

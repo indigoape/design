@@ -188,7 +188,7 @@
       "logo": {
         "option": "a",
         "src": "logo/final/masters/frameless/band.svg",
-        "why": "Option a of logo_inset, for now (the owner has not chosen between a and b).",
+        "why": "Option a of logo_inset: the frameless bust, inset. Chosen by the owner on PR 6 (decision 0003).",
         "x": 1178.8, "y": 118.8, "scale": 1.6
       },
       "text_pairs": [

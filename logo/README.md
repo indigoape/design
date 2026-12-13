@@ -14,10 +14,10 @@ sheet is `final/views/sheet.png`.
 - **Framed** is the complete mark. The frame keeps the bust whole at small sizes and in a crop to
   a square or a circle.
 - **Frameless** is the bust with no frame, cut straight across the bottom. The straight cut always
-  sits on an edge, such as the bottom edge of a card. Don't float it with its cut in open space.
-  **Open question:** the owner asked for the cover logo to be inset at the top of the band, and
-  not span its width. Inset, the frameless cut floats. `covers/same-place-new-key/drafts/logo-inset.png`
-  compares the inset frameless bust (on the cover for now) with the inset framed mark.
+  sits on an edge, such as the bottom edge of a card, except on covers.
+  **On covers**, the frameless bust is inset at the top of the band, by the owner's choice: 130 px
+  from the top and both sides (the INDIGO APE text's side margin), 80 px wide. The draft
+  comparison with the framed mark is `covers/same-place-new-key/drafts/logo-inset.png`.
 
 ## Clear space and minimum sizes
 
