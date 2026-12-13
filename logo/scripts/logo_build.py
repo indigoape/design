@@ -66,8 +66,8 @@ def shape_svg(s: dict) -> str:
         return f'<rect x="{_num(s["x"])}" y="{_num(s["y"])}" width="{_num(s["w"])}" height="{_num(s["h"])}"{rx}/>'
     if t == "polygon":
         return '<polygon points="' + " ".join(f"{_num(x)},{_num(y)}" for x, y in s["points"]) + '"/>'
-    if t == "capsule":
-        return f'<path d="{capsule_d(s)}"/>'
+    if t in ("capsule", "frame"):
+        return f'<path d="{shape_d(s)}"/>'
     if t == "sector":
         # A pie slice from angle start to end (degrees, clockwise from +x, SVG y down).
         cx, cy, r, a0, a1 = s["cx"], s["cy"], s["r"], math.radians(s["start"]), math.radians(s["end"])
@@ -108,6 +108,17 @@ def shape_d(s: dict) -> str:
     t = s["type"]
     if t == "capsule":
         return capsule_d(s)
+    if t == "frame":
+        # A rounded-square ring of thickness t: the outer edge clockwise, the inner edge drawn the
+        # other way round, so it stays a hole under the non-zero fill rule.
+        outer = {"type": "rect", "x": s["x"], "y": s["y"], "w": s["w"], "h": s["h"], "rx": s["rx"]}
+        k = s["t"]
+        x, y, w, h, r = s["x"] + k, s["y"] + k, s["w"] - 2 * k, s["h"] - 2 * k, max(s["rx"] - k, 0)
+        a = f"A{_num(r)} {_num(r)} 0 0 0"
+        inner = (f"M{_num(x + r)} {_num(y)} {a} {_num(x)} {_num(y + r)} V{_num(y + h - r)} {a} {_num(x + r)} "
+                 f"{_num(y + h)} H{_num(x + w - r)} {a} {_num(x + w)} {_num(y + h - r)} V{_num(y + r)} {a} "
+                 f"{_num(x + w - r)} {_num(y)} Z")
+        return shape_d(outer) + " " + inner
     if t in ("circle", "ellipse"):
         cx, cy = s["cx"], s["cy"]
         rx, ry = (s["r"], s["r"]) if t == "circle" else (s["rx"], s["ry"])
@@ -312,6 +323,43 @@ for (const c of document.querySelectorAll('canvas[data-src]')) {
 </script>"""
 
 
+def options_sheet(chrome: str, options: list[dict], variants: dict, c: dict, band_pngs: dict, png: Path,
+                  tmp: Path) -> None:
+    """Each option in a column: 512, 64, 32, 16 px on light and dark; its hinted 32 and 16 px at 4x;
+    the cover band at 1:1; and the 460 px avatar."""
+    html = [SHEET_CSS, "<div class=row style='align-items:flex-start'>"]
+    for o in options:
+        d = OUT / o["master"]
+        html.append(f"<div style='width:820px'><h2 style='margin:0 0 4px'>{o['name']}</h2>"
+                    f"<p style='margin:0 0 12px;font-size:14px'>{o['why']}</p>")
+        for vid in ("light", "dark"):
+            bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+            src = (d / f"{vid}.svg").as_uri()
+            html.append(f"<div class=panel style='background:{bg};color:{fg};margin-bottom:12px'>")
+            for s in (512, 64, 32, 16):
+                html.append(f"<figure><img src='{src}' width={s} height={s}><figcaption>{s} px</figcaption></figure>")
+            html.append("</div>")
+        html.append("<div style='display:flex;gap:12px;margin-bottom:12px'>")
+        for vid in ("light", "dark"):
+            bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+            html.append(f"<div class=panel style='background:{bg};color:{fg}'>")
+            for s in (32, 16):
+                hint = OUT / o["hinted"][str(s)] / f"{vid}.svg"
+                html.append(zoom16(hint.as_uri(), bg, s, f"{s} px hinted, 4&times;"))
+            html.append("</div>")
+        html.append("</div><div style='display:flex;gap:12px;align-items:flex-start'>")
+        band = band_pngs[o["master"]].as_uri()
+        avatar = (VIEWS / "avatars" / f"{o['master']}.png").as_uri()
+        html.append(f"<figure><div style='width:340px;height:520px;overflow:hidden'><img src='{band}' "
+                    f"style='margin-left:-1060px'></div><figcaption>cover band, 1:1</figcaption></figure>"
+                    f"<figure><img src='{avatar}' width=230 height=230 style='border-radius:20px;box-shadow:0 0 0 1px #ccc'>"
+                    f"<br><img src='{avatar}' width=40 height=40 style='border-radius:6px;box-shadow:0 0 0 1px #ccc'> "
+                    f"<img src='{avatar}' width=20 height=20 style='border-radius:4px;box-shadow:0 0 0 1px #ccc'>"
+                    "<figcaption>460 px avatar at 230, 40, 20</figcaption></figure></div></div>")
+    html.append("</div>" + ZOOM_JS)
+    chrome_shot(chrome, "".join(html), png, 48 + len(options) * 848, 2180, tmp)
+
+
 def before_after_sheet(chrome: str, ba: dict, concepts: dict, variants: dict, c: dict, png: Path, tmp: Path) -> None:
     """Before and after at 512, 64, 32 and 16 px on light and dark; the hinted small sizes beside the
     master at the same size; and the joins enlarged 4 times (a 256 px render shown at 1024)."""
@@ -428,6 +476,7 @@ def main() -> None:
         ls = data["cover"]["logo_space"]
         html = [SHEET_CSS, "<div class=row style='align-items:flex-start'>"]
         full = [k for k in data["concepts"] if not k.get("small_only")]  # hinted marks are for 16 and 32 px only
+        band_pngs: dict[str, Path] = {}
         marks = [(k["id"], mark_svg(k, variants["band"], c, "band"), k.get("box", BOX)) for k in full]
         if "before_after" in data:  # the earlier mark first, as it was committed
             before_svg = (REPO / data["before_after"]["before"] / "band.svg").read_text(encoding="utf-8")
@@ -442,6 +491,7 @@ def main() -> None:
             svg.write_text(placed, encoding="utf-8")
             png = tmp / f"{slug}-cover.png"
             screenshot(chrome, svg, png, 1400, 2100)
+            band_pngs[label] = png
             html.append(f"<figure><div style='display:flex;gap:12px;align-items:flex-start'>"
                         f"<div style='width:340px;height:560px;overflow:hidden'><img src='{png.as_uri()}' "
                         f"style='margin-left:-1060px'></div><img src='{png.as_uri()}' width=187 height=280 "
@@ -467,6 +517,10 @@ def main() -> None:
                         f"box-shadow:0 0 0 1px #ccc'><figcaption>{k['id']}: 460 px avatar shown at 230, 40, 20</figcaption></figure>")
         html.append("</div>")
         chrome_shot(chrome, "".join(html), VIEWS / "avatars.png", 24 + n * (330 + 28), 310, tmp)
+
+        # 5. Options side by side, where the data asks for them.
+        if "options" in data:
+            options_sheet(chrome, data["options"], variants, c, band_pngs, VIEWS / "options.png", tmp)
 
     lines = [
         f"# Logo concepts, round {data.get('round', 1)}: contrast and counts",

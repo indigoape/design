@@ -241,3 +241,33 @@ def test_polish_concepts_meet_the_limits():
         check_concept(k, data["variants"], C, data["limits"])
         for svg in (POLISH.parent / "concepts" / k["id"]).glob("*.svg"):
             assert "<mask" not in svg.read_text(encoding="utf-8"), svg
+
+
+# Legs: two options on the polished A3c, folded legs and a framed bust.
+
+LEGS = CONCEPTS.parent / "legs" / "concepts.json"
+
+
+def test_frame_is_a_rounded_square_ring():
+    c = flat(box=64, shapes=[{"type": "frame", "x": 0, "y": 0, "w": 64, "h": 64, "rx": 12, "t": 4}])
+    assert len(re.findall(r"M", path_d(mark_svg(c, VARIANTS["light"], C)))) == 2  # outer edge and inner edge
+    assert "<path" in mark_svg({**c, "flatten": False}, VARIANTS["light"], C)
+
+
+def test_legs_options_keep_the_polished_grid_and_limbs():
+    data = json.loads(LEGS.read_text(encoding="utf-8"))
+    ids = {k["id"]: k for k in data["concepts"]}
+    assert [o["master"] for o in data["options"]] == ["legs-folded", "bust-framed"]
+    for o in data["options"]:
+        master = ids[o["master"]]
+        assert master["box"] == 64 and master["flatten"] is True and o["why"]
+        for s in master["shapes"]:
+            assert all(float(v).is_integer() for v in _numbers(s)), s
+        widths = {s["limb"]: (s["w"] if s["type"] == "capsule" else min(s["w"], s["h"]))
+                  for s in master["shapes"] if "limb" in s}
+        assert widths["raised arm"] == 8 and widths["thumb"] == 4  # as polished
+        assert sorted(ids[i]["box"] for i in o["hinted"].values()) == [16, 32]
+    for k in data["concepts"]:
+        check_concept(k, data["variants"], C, data["limits"])
+        for svg in (LEGS.parent / "concepts" / k["id"]).glob("*.svg"):
+            assert "<mask" not in svg.read_text(encoding="utf-8"), svg

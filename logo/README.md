@@ -19,6 +19,10 @@ size, favicon or social card until one is chosen.
   sits centred in a square. `a3c-hinted-32` and `a3c-hinted-16` are drawn pixel by pixel for
   favicons and small icons only (thumb merged, ears enlarged, every edge on a pixel).
   `views/before-after.png` compares it with round 3, with the joins enlarged.
+- **Legs** (`legs/`): the owner said the polished A3c looked as if its legs were cut off. Two
+  options on the same grid, limb widths and radii: folded legs (feet forward) and a framed bust
+  (rounded square), each with hinted 32 and 16 px versions, side by side in
+  `legs/views/options.png`. Not final.
 
 The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
 shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
