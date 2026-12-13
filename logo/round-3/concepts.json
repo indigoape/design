@@ -1,0 +1,538 @@
+{
+  "$comment": "Round 3 logo concepts, as data: A2a's body with A2d's raised arm and a mitten hand, in three friendly expressions. logo/scripts/logo_build.py draws every SVG and view from this file and tokens/tokens.json. Shapes are in a 100 by 100 box. role: body (the default) or hole (cut out). flatten: the master is one plain path with the holes subtracted (skia-pathops), no masks. One colour; each mark is checked on its background at 3:1 (WCAG 2.2, 1.4.11).",
+  "round": 3,
+  "brief": "Owner, PR 6: base A2a; add A2d's raised arm; a mitten hand (flat, small thumb notch) so it reads as a wave; no flat brow band (it read as a bowl cut or hood) but a brow sitting lower over the face that arches up, not a frown; a softer, rounder face cut-out, with a gentle smile at the bottom if it adds no regions; keep A2a's ears. Three variants that differ mainly in the expression.",
+  "limits": {
+    "regions": 3,
+    "colours": 1,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark (the owner chose a one-colour concept)."
+  },
+  "variants": {
+    "light": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "flag",
+      "why": "Decision 0001: Indigo is the logo mark only"
+    },
+    "dark": {
+      "mark": "indigo-tint",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass"
+    },
+    "mono-black": {
+      "mark": "pitch",
+      "detail": null,
+      "bg": "flag",
+      "why": "One colour, for print in black ink"
+    },
+    "mono-white": {
+      "mark": "flag",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "One colour, reversed, for a dark t-shirt"
+    },
+    "band": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "double-yellow",
+      "why": "The cover's yellow band (cover 5b)"
+    }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": {
+      "x": 1100,
+      "y": 120,
+      "size": 260,
+      "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg"
+    }
+  },
+  "concepts": [
+    {
+      "id": "a3a-soft",
+      "name": "A3a, soft",
+      "pose": "front-facing, seated, one hand up in a wave, the other knuckles down",
+      "construction": "A2a's body and ears, A2d's raised arm tilted out, a mitten hand with a thumb and notch. Face: two round arches for the brows, set low over the face; a round muzzle. No brow band",
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 26,
+          "r": 15,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 34,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 66,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 65,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 60,
+          "r": 23,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 31,
+          "y": 72,
+          "w": 38,
+          "h": 18,
+          "rx": 9,
+          "part": "seat"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              24,
+              56
+            ],
+            [
+              36,
+              50
+            ],
+            [
+              17,
+              22
+            ],
+            [
+              5,
+              24
+            ]
+          ],
+          "part": "raised arm, tilted out from inside the shoulder, about 13 units wide"
+        },
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 14,
+          "h": 22,
+          "rx": 7,
+          "part": "mitten: flat palm and fingers, round at the top"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              12,
+              24
+            ],
+            [
+              19,
+              13
+            ],
+            [
+              23,
+              15.5
+            ],
+            [
+              17,
+              25
+            ]
+          ],
+          "part": "thumb, angled out towards the head; the V between it and the palm is the notch"
+        },
+        {
+          "type": "circle",
+          "cx": 21,
+          "cy": 14.2,
+          "r": 2.3,
+          "part": "thumb tip"
+        },
+        {
+          "type": "rect",
+          "x": 71,
+          "y": 48,
+          "w": 12,
+          "h": 40,
+          "rx": 6,
+          "part": "arm"
+        },
+        {
+          "type": "rect",
+          "x": 69,
+          "y": 84,
+          "w": 16,
+          "h": 8,
+          "rx": 4,
+          "part": "knuckles"
+        },
+        {
+          "type": "circle",
+          "cx": 45.5,
+          "cy": 28,
+          "r": 6,
+          "part": "face: left brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "circle",
+          "cx": 54.5,
+          "cy": 28,
+          "r": 6,
+          "part": "face: right brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 50,
+          "cy": 34,
+          "rx": 8.5,
+          "ry": 6.5,
+          "part": "face: muzzle",
+          "role": "hole"
+        }
+      ]
+    },
+    {
+      "id": "a3b-raised",
+      "name": "A3b, raised",
+      "pose": "front-facing, seated, one hand up in a wave, the other knuckles down",
+      "construction": "A2a's body and ears, A2d's raised arm tilted out, a mitten hand with a thumb and notch. Face: taller brow arches, lifted and open; a wider muzzle with a smile-shaped lower edge. No brow band",
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 26,
+          "r": 15,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 34,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 66,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 65,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 60,
+          "r": 23,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 31,
+          "y": 72,
+          "w": 38,
+          "h": 18,
+          "rx": 9,
+          "part": "seat"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              24,
+              56
+            ],
+            [
+              36,
+              50
+            ],
+            [
+              17,
+              22
+            ],
+            [
+              5,
+              24
+            ]
+          ],
+          "part": "raised arm, tilted out from inside the shoulder, about 13 units wide"
+        },
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 14,
+          "h": 22,
+          "rx": 7,
+          "part": "mitten: flat palm and fingers, round at the top"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              12,
+              24
+            ],
+            [
+              19,
+              13
+            ],
+            [
+              23,
+              15.5
+            ],
+            [
+              17,
+              25
+            ]
+          ],
+          "part": "thumb, angled out towards the head; the V between it and the palm is the notch"
+        },
+        {
+          "type": "circle",
+          "cx": 21,
+          "cy": 14.2,
+          "r": 2.3,
+          "part": "thumb tip"
+        },
+        {
+          "type": "rect",
+          "x": 71,
+          "y": 48,
+          "w": 12,
+          "h": 40,
+          "rx": 6,
+          "part": "arm"
+        },
+        {
+          "type": "rect",
+          "x": 69,
+          "y": 84,
+          "w": 16,
+          "h": 8,
+          "rx": 4,
+          "part": "knuckles"
+        },
+        {
+          "type": "ellipse",
+          "cx": 45.5,
+          "cy": 27,
+          "rx": 5.5,
+          "ry": 8,
+          "part": "face: left brow arch, raised",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 54.5,
+          "cy": 27,
+          "rx": 5.5,
+          "ry": 8,
+          "part": "face: right brow arch, raised",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 50,
+          "cy": 35.5,
+          "rx": 11,
+          "ry": 5,
+          "part": "face: wide muzzle, smile at the bottom",
+          "role": "hole"
+        }
+      ]
+    },
+    {
+      "id": "a3c-smile",
+      "name": "A3c, smile",
+      "pose": "front-facing, seated, one hand up in a wave, the other knuckles down",
+      "construction": "A2a's body and ears, A2d's raised arm tilted out, a mitten hand with a thumb and notch. Face: one broad brow arch over a wide, rounded face whose lower edge is a smile. No brow band",
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 26,
+          "r": 15,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 34,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 66,
+          "cy": 29,
+          "r": 5.5,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 65,
+          "cy": 50,
+          "r": 14,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 50,
+          "cy": 60,
+          "r": 23,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 31,
+          "y": 72,
+          "w": 38,
+          "h": 18,
+          "rx": 9,
+          "part": "seat"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              24,
+              56
+            ],
+            [
+              36,
+              50
+            ],
+            [
+              17,
+              22
+            ],
+            [
+              5,
+              24
+            ]
+          ],
+          "part": "raised arm, tilted out from inside the shoulder, about 13 units wide"
+        },
+        {
+          "type": "rect",
+          "x": 2,
+          "y": 2,
+          "w": 14,
+          "h": 22,
+          "rx": 7,
+          "part": "mitten: flat palm and fingers, round at the top"
+        },
+        {
+          "type": "polygon",
+          "points": [
+            [
+              12,
+              24
+            ],
+            [
+              19,
+              13
+            ],
+            [
+              23,
+              15.5
+            ],
+            [
+              17,
+              25
+            ]
+          ],
+          "part": "thumb, angled out towards the head; the V between it and the palm is the notch"
+        },
+        {
+          "type": "circle",
+          "cx": 21,
+          "cy": 14.2,
+          "r": 2.3,
+          "part": "thumb tip"
+        },
+        {
+          "type": "rect",
+          "x": 71,
+          "y": 48,
+          "w": 12,
+          "h": 40,
+          "rx": 6,
+          "part": "arm"
+        },
+        {
+          "type": "rect",
+          "x": 69,
+          "y": 84,
+          "w": 16,
+          "h": 8,
+          "rx": 4,
+          "part": "knuckles"
+        },
+        {
+          "type": "ellipse",
+          "cx": 50,
+          "cy": 29,
+          "rx": 10.5,
+          "ry": 7.5,
+          "part": "face: one broad brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 50,
+          "cy": 35,
+          "rx": 10.5,
+          "ry": 5.5,
+          "part": "face: wide smile at the bottom",
+          "role": "hole"
+        }
+      ]
+    }
+  ]
+}

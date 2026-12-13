@@ -1,0 +1,81 @@
+{
+  "$comment": "Round 1 logo concepts, as data. logo/scripts/logo_build.py draws every SVG and view from this file and tokens/tokens.json. Shapes are in a 100 by 100 box. role: body (the mark colour; the default), hole (cut out, shows the background), detail (a second colour where the variant has one, otherwise a hole). Every variant names its colours by token; the build checks each mark on its background at 3:1 (WCAG 2.2, 1.4.11) and each detail on the mark at 3:1, then checks the drawn SVG uses no other colour.",
+  "limits": {
+    "regions": 3,
+    "colours": 2,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark; the second colour is allowed only so one concept can show what it does."
+  },
+  "variants": {
+    "light": { "mark": "indigo", "detail": "double-yellow", "bg": "flag", "why": "Decision 0001: Indigo is the logo mark only" },
+    "dark": { "mark": "indigo-tint", "detail": null, "bg": "wet-tarmac", "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass. Double Yellow on Indigo Tint is 1.3:1, so details become holes" },
+    "mono-black": { "mark": "pitch", "detail": null, "bg": "flag", "why": "One colour, for print in black ink" },
+    "mono-white": { "mark": "flag", "detail": null, "bg": "wet-tarmac", "why": "One colour, reversed, for a dark t-shirt" },
+    "band": { "mark": "indigo", "detail": "double-yellow", "bg": "double-yellow", "why": "The cover's yellow band (cover 5b). A Double Yellow detail on the band shows as the band, like a hole" }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": { "x": 1100, "y": 120, "size": 260, "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg" }
+  },
+  "concepts": [
+    {
+      "id": "a-seated-circles",
+      "name": "Seated, circles only",
+      "pose": "front-facing, seated, hands on the ground",
+      "construction": "8 circles for the body; 3 overlapping circles cut out for the face",
+      "shapes": [
+        { "type": "circle", "cx": 50, "cy": 63, "r": 24, "part": "body" },
+        { "type": "circle", "cx": 50, "cy": 30, "r": 17, "part": "head" },
+        { "type": "circle", "cx": 32, "cy": 29, "r": 7, "part": "ear" },
+        { "type": "circle", "cx": 68, "cy": 29, "r": 7, "part": "ear" },
+        { "type": "circle", "cx": 27, "cy": 80, "r": 10, "part": "hand" },
+        { "type": "circle", "cx": 73, "cy": 80, "r": 10, "part": "hand" },
+        { "type": "circle", "cx": 41, "cy": 87, "r": 8, "part": "foot" },
+        { "type": "circle", "cx": 59, "cy": 87, "r": 8, "part": "foot" },
+        { "type": "circle", "cx": 44, "cy": 28, "r": 6.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 56, "cy": 28, "r": 6.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 50, "cy": 36.5, "r": 7, "role": "hole", "part": "face" }
+      ]
+    },
+    {
+      "id": "b-knuckle-walk-polygons",
+      "name": "Knuckle-walking, polygons",
+      "pose": "side profile, walking on its knuckles, facing right",
+      "construction": "4 polygons (back, head, arm, leg) and a triangle cut out for the eye",
+      "shapes": [
+        { "type": "polygon", "points": [[14, 56], [32, 36], [58, 22], [78, 32], [72, 58], [28, 66]], "part": "torso" },
+        { "type": "polygon", "points": [[68, 34], [77, 23], [91, 25], [95, 36], [92, 49], [76, 50]], "part": "head" },
+        { "type": "polygon", "points": [[60, 38], [80, 40], [83, 86], [69, 86]], "part": "arm" },
+        { "type": "polygon", "points": [[13, 52], [36, 58], [31, 86], [17, 86]], "part": "leg" },
+        { "type": "polygon", "points": [[81, 31], [89, 32], [83, 36]], "role": "hole", "part": "eye" }
+      ]
+    },
+    {
+      "id": "c-profile-arcs",
+      "name": "Side profile, arcs",
+      "pose": "side profile, seated and hunched, long arm to the ground, facing right",
+      "construction": "a quarter circle for the back, circles for head and muzzle, a round-ended bar for the arm standing clear of the back",
+      "shapes": [
+        { "type": "sector", "cx": 52, "cy": 88, "r": 50, "start": 180, "end": 270, "part": "back" },
+        { "type": "circle", "cx": 64, "cy": 31, "r": 15, "part": "head" },
+        { "type": "circle", "cx": 77, "cy": 37, "r": 9, "part": "muzzle" },
+        { "type": "rect", "x": 58, "y": 36, "w": 14, "h": 52, "rx": 7, "part": "arm" },
+        { "type": "circle", "cx": 68, "cy": 27, "r": 3.2, "role": "hole", "part": "eye" }
+      ]
+    },
+    {
+      "id": "d-reaching-two-colour",
+      "name": "Sitting, arm raised, two colours",
+      "pose": "seated, one long arm raised above its head",
+      "construction": "5 rounded rectangles in Indigo and one Double Yellow face",
+      "shapes": [
+        { "type": "rect", "x": 30, "y": 44, "w": 42, "h": 42, "rx": 19, "part": "body" },
+        { "type": "rect", "x": 37, "y": 22, "w": 30, "h": 28, "rx": 13, "part": "head" },
+        { "type": "rect", "x": 19, "y": 6, "w": 14, "h": 60, "rx": 7, "part": "raised arm" },
+        { "type": "rect", "x": 66, "y": 48, "w": 14, "h": 42, "rx": 7, "part": "resting arm" },
+        { "type": "rect", "x": 32, "y": 80, "w": 34, "h": 12, "rx": 6, "part": "feet" },
+        { "type": "rect", "x": 42, "y": 29, "w": 20, "h": 16, "rx": 8, "role": "detail", "part": "face" }
+      ]
+    }
+  ]
+}

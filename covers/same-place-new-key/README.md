@@ -7,8 +7,8 @@ The EPUB and Apple Books cover for *Same place, new key*
 
 | File | What |
 | --- | --- |
-| `cover.svg` | The source: editable text, fonts named, and the logo space as a marked placeholder group (`data-role="logo-space"`) |
-| `cover-outlined.svg` | Export: text turned into outlines, so the EPUB needs no fonts. No placeholder |
+| `cover.svg` | The source: editable text, fonts named, and the logo as one path (`id="logo"`) |
+| `cover-outlined.svg` | Export: text turned into outlines, so the EPUB needs no fonts |
 | `cover.jpg` | Export for the EPUB and Apple Books: 1400 by 2100 px, RGB, sRGB profile, JPEG quality 92. Rendered from `cover-outlined.svg` with no fonts loaded |
 | `cover.json` | The text, the size, the drafts, and which draft was chosen |
 | `drafts/` | Every draft, kept as the record of the choice, with `contrast.md` and a contact sheet |
@@ -38,9 +38,11 @@ Every text pair passes WCAG 2.2 AA at 4.5:1, and every graphic that carries mean
 
 ## The logo
 
-**The exports leave the yellow band clean.** The logo is not drawn yet. Only `cover.svg` keeps
-the dashed "LOGO SPACE" box, in the band at the top right. Once the logo is drawn, it goes in
-that space, and the exports are built again.
+The frameless logo ([decision 0003](../../decisions/0003-logo.md)) is in the yellow band, from
+`logo/final/masters/frameless/band.svg`, placed by `logo` in cover.json. It sits at the top of
+the band, inset by the INDIGO APE text's side margin (130 px) on the top and both sides, so it is
+80 px wide and centred. `drafts/logo-inset.png` shows it beside the framed mark, inset the same
+way (`logo_inset` in cover.json). The owner chose the frameless bust (decision 0003).
 
 ## Fonts
 

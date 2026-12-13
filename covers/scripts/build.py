@@ -29,6 +29,7 @@ import base64
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,17 @@ def check_colours_used(d: dict, svg: str, c: dict[str, str]) -> None:
                 bad.add(f"{attr}={v} ({name or 'not a token'})")
     if bad:
         sys.exit(f"{d['id']}: colours drawn but not declared in cover.json: " + ", ".join(sorted(bad)))
+
+
+def logo_path(d: dict) -> str:
+    """The path data of the logo master a draft names under "logo" (one plain path), or "" if none."""
+    if "logo" not in d:
+        return ""
+    svg = (REPO / d["logo"]["src"]).read_text(encoding="utf-8")
+    paths = re.findall(r'<path[^>]* d="([^"]+)"', svg)
+    if len(paths) != 1:
+        sys.exit(f"{d['id']}: {d['logo']['src']} should hold one path, not {len(paths)}")
+    return paths[0]
 
 
 def font_faces(fontdir: Path) -> str:
@@ -198,7 +210,8 @@ def main() -> None:
             pairs = d["text_pairs"] + d.get("graphic_pairs", [])
             pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in pairs}
             deco = {x["use"]: c[x["colour"]] for x in d.get("decorative", [])}
-            ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h}
+            ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h,
+                   "logo_d": logo_path(d)}
             svg = env.get_template(d["template"]).render(**ctx, font_faces="")
             check_colours_used(d, svg, c)
             (out / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
@@ -206,6 +219,46 @@ def main() -> None:
             render.write_text(env.get_template(d["template"]).render(**ctx, font_faces=faces), encoding="utf-8")
             screenshot(chrome, render, out / f"{d['id']}.png", w, h)
             print(f"drafts/{d['id']}.png")
+
+        # Logo options: the chosen draft with each logo placement in "logo_inset", whole and the band at 1:1.
+        if "logo_inset" in cfg:
+            chosen = next(d for d in cfg["drafts"] if d["id"] == cfg["cover"]["draft"])
+            figs = []
+            for opt in cfg["logo_inset"]["options"]:
+                d = {**chosen, "logo": opt}
+                pairs = d["text_pairs"] + d.get("graphic_pairs", [])
+                pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in pairs}
+                deco = {x["use"]: c[x["colour"]] for x in d.get("decorative", [])}
+                ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h,
+                       "logo_d": logo_path(d)}
+                check_colours_used(d, env.get_template(d["template"]).render(**ctx, font_faces=""), c)
+                render = tmpdir / f"logo-{opt['option']}.svg"
+                render.write_text(env.get_template(d["template"]).render(**ctx, font_faces=faces), encoding="utf-8")
+                png = tmpdir / f"logo-{opt['option']}.png"
+                screenshot(chrome, render, png, w, h)
+                figs.append(
+                    f"<figure><img src='{png.as_uri()}' width=467 height=700><figcaption>{opt['label']}</figcaption></figure>"
+                    f"<figure><div style='width:340px;height:700px;overflow:hidden'><img src='{png.as_uri()}' "
+                    f"style='margin-left:-{w - 340}px'></div><figcaption>{opt['label']}: band at 1:1</figcaption></figure>"
+                )
+            page = tmpdir / "logo-inset.html"
+            page.write_text(
+                "<!doctype html><meta charset=utf-8><style>body{margin:0;padding:24px;background:#fff;display:flex;"
+                "gap:24px;font:14px sans-serif}figure{margin:0}img{display:block}div,img[width]{box-shadow:0 0 0 1px #ccc}"
+                "</style>" + "".join(figs),
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                    "--force-device-scale-factor=1", "--allow-file-access-from-files",
+                    f"--window-size={24 + len(figs) * (467 + 340 + 48)},{24 + 700 + 48}",
+                    f"--screenshot={out / 'logo-inset.png'}", page.as_uri(),
+                ],
+                check=True,
+                capture_output=True,
+            )
+            print("drafts/logo-inset.png")
 
         # Contact sheet: every draft at 200 px wide, about the size of a store thumbnail.
         imgs = "".join(

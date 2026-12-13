@@ -26,8 +26,9 @@ template, filled in by a tool, with text that stays editable in the source.
   fill or stroke not in a pair or the decorative list stops it.
 - **Every text pair passes WCAG 2.2 AA at 4.5:1,** even where 3:1 would do for large text. The
   build stops before rendering if one does not.
-- **The logo space is kept clear.** Until the logo exists, a dashed box marked "LOGO SPACE"
-  holds its place.
+- **The logo sits in the band.** A draft that sets `logo` in cover.json draws the frameless
+  logo master there ([decision 0003](../decisions/0003-logo.md)); otherwise a dashed box marked
+  "LOGO SPACE" holds its place.
 
 ## Build
 

@@ -61,13 +61,13 @@ carry meaning (the dots and lines of the circle) need 3:1 (criterion 1.4.11).
 | 5b-band-tiers-square | title | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | 4.5 | pass |
 | 5b-band-tiers-square | subtitle | pitch `#120f0d` | flag `#f9f6f2` | 17.72 | 4.5 | pass |
 | 5b-band-tiers-square | author | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | 4.5 | pass |
-| 5b-band-tiers-square | logo-space label | pitch `#120f0d` | double-yellow `#f8bd2c` | 11.19 | 4.5 | pass |
 | 5b-band-tiers-square | pentatonic dot outline | pitch `#120f0d` | flag `#f9f6f2` | 17.72 | 3 | pass |
 | 5b-band-tiers-square | major-scale dots | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | 3 | pass |
 | 5b-band-tiers-square | flat-6 dot | dock-red `#af2e13` | flag `#f9f6f2` | 6.05 | 3 | pass |
 | 5b-band-tiers-square | other keys | grit `#736d69` | flag `#f9f6f2` | 4.73 | 3 | pass |
 | 5b-band-tiers-square | diminished square | grit `#736d69` | flag `#f9f6f2` | 4.73 | 3 | pass |
 | 5b-band-tiers-square | rule | liver-patina `#185b58` | flag `#f9f6f2` | 7.28 | 3 | pass |
+| 5b-band-tiers-square | logo | indigo `#3a2786` | double-yellow `#f8bd2c` | 6.78 | 3 | pass |
 
 ## Decorative colours
 

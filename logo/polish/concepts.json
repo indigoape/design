@@ -1,0 +1,284 @@
+{
+  "$comment": "Polish pass on round 3's A3c, chosen by the owner. logo/scripts/logo_build.py draws every SVG and view from this file and tokens/tokens.json. Each concept has its own grid (box). role: body (the default) or hole. capsule: a bar of width w with round ends between two points. pixels: '#' ink, '.' clear, one row per pixel. flatten: one plain path, holes subtracted (skia-pathops), no masks. One colour; each mark is checked on its background at 3:1 (WCAG 2.2, 1.4.11).",
+  "round": "3, polish",
+  "brief": "Owner, PR 6: A3c chosen. Polish without changing the design: whole units on a grid, one family of corner radii, matched limb widths; smooth arm-to-shoulder and thumb-to-hand joins; optical balance in the square, even gaps between ears, head and shoulders, a symmetrical face; a separate hinted version for 16 and 32 px.",
+  "limits": {
+    "regions": 3,
+    "colours": 1,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark (the owner chose a one-colour concept)."
+  },
+  "variants": {
+    "light": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "flag",
+      "why": "Decision 0001: Indigo is the logo mark only"
+    },
+    "dark": {
+      "mark": "indigo-tint",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass"
+    },
+    "mono-black": {
+      "mark": "pitch",
+      "detail": null,
+      "bg": "flag",
+      "why": "One colour, for print in black ink"
+    },
+    "mono-white": {
+      "mark": "flag",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "One colour, reversed, for a dark t-shirt"
+    },
+    "band": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "double-yellow",
+      "why": "The cover's yellow band (cover 5b)"
+    }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": {
+      "x": 1100,
+      "y": 120,
+      "size": 260,
+      "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg"
+    }
+  },
+  "before_after": {
+    "before": "logo/round-3/concepts/a3c-smile",
+    "after": "a3c-polished",
+    "hinted": {
+      "32": "a3c-hinted-32",
+      "16": "a3c-hinted-16"
+    },
+    "crops": [
+      {
+        "name": "raised arm into shoulder",
+        "x": 0.12,
+        "y": 0.42,
+        "w": 0.3,
+        "h": 0.3
+      },
+      {
+        "name": "thumb and hand",
+        "x": 0.0,
+        "y": 0.0,
+        "w": 0.3,
+        "h": 0.3
+      },
+      {
+        "name": "ears, head and shoulders",
+        "x": 0.2,
+        "y": 0.18,
+        "w": 0.6,
+        "h": 0.4
+      }
+    ]
+  },
+  "concepts": [
+    {
+      "id": "a3c-polished",
+      "name": "A3c, polished",
+      "pose": "front-facing, seated, one hand up in a wave, the other knuckles down",
+      "construction": "A3c on a 64-unit grid: whole-unit centres and radii; bars with fully round ends (radius = half the width); arms 8 wide, thumb 4 (1:2)",
+      "box": 64,
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 16,
+          "r": 10,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 24,
+          "cy": 17,
+          "r": 4,
+          "part": "ear: overlaps the head by 3; 2 clear of the shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 46,
+          "cy": 17,
+          "r": 4,
+          "part": "ear: overlaps the head by 3; 2 clear of the shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 25,
+          "cy": 33,
+          "r": 10,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 45,
+          "cy": 33,
+          "r": 10,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 36,
+          "r": 15,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 26,
+          "y": 44,
+          "w": 18,
+          "h": 12,
+          "rx": 6,
+          "part": "seat: 2 clear of the knuckles"
+        },
+        {
+          "type": "rect",
+          "x": 47,
+          "y": 29,
+          "w": 8,
+          "h": 27,
+          "rx": 4,
+          "part": "ground arm: its outer edge is tangent to the shoulder (x 52)",
+          "limb": "ground arm"
+        },
+        {
+          "type": "rect",
+          "x": 46,
+          "y": 52,
+          "w": 10,
+          "h": 6,
+          "rx": 3,
+          "part": "knuckles: centred under the arm, 2 clear of the seat"
+        },
+        {
+          "type": "capsule",
+          "x1": 20,
+          "y1": 36,
+          "x2": 8,
+          "y2": 13,
+          "w": 8,
+          "part": "raised arm: starts inside the shoulder; its outer edge is tangent to it",
+          "limb": "raised arm"
+        },
+        {
+          "type": "rect",
+          "x": 3,
+          "y": 4,
+          "w": 10,
+          "h": 14,
+          "rx": 5,
+          "part": "mitten: its lower end is concentric with the wrist, so the arm runs into it smoothly"
+        },
+        {
+          "type": "capsule",
+          "x1": 10,
+          "y1": 14,
+          "x2": 16,
+          "y2": 8,
+          "w": 4,
+          "part": "thumb: half the arm width, rooted inside the mitten; the V above it is the notch",
+          "limb": "thumb"
+        },
+        {
+          "type": "ellipse",
+          "cx": 35,
+          "cy": 17,
+          "rx": 7,
+          "ry": 5,
+          "part": "face: one broad brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 35,
+          "cy": 21,
+          "rx": 7,
+          "ry": 4,
+          "part": "face: smile, centred on the same axis",
+          "role": "hole"
+        }
+      ]
+    },
+    {
+      "id": "a3c-hinted-32",
+      "name": "A3c, hinted for 32 px",
+      "pose": "as A3c",
+      "construction": "A3c drawn on the 32 px grid, pixel by pixel: thumb merged into the hand, ears enlarged, every edge on a pixel. Only for favicons and small icons",
+      "box": 32,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "................................",
+        "................................",
+        "...###..........................",
+        "..######.......#####............",
+        "..#######.....#######...........",
+        "..#######....#########..........",
+        "..######....###.....###.........",
+        "..#####...####.......####.......",
+        "...####...####.......####.......",
+        "...####...####.......####.......",
+        "...#####..#####.....#####.......",
+        "....####.....###...###..........",
+        ".....####################.......",
+        ".....#####################......",
+        "......#####################.....",
+        "......#####################.....",
+        ".......####################.....",
+        "........###################.....",
+        "........###################.....",
+        ".........##################.....",
+        "..........#################.....",
+        "...........################.....",
+        "............###############.....",
+        "............###########.###.....",
+        ".............#########..###.....",
+        ".............#########..###.....",
+        ".............#########..#####...",
+        "..............#######...#####...",
+        "........................#####...",
+        "................................",
+        "................................",
+        "................................"
+      ],
+      "shapes": []
+    },
+    {
+      "id": "a3c-hinted-16",
+      "name": "A3c, hinted for 16 px",
+      "pose": "as A3c",
+      "construction": "A3c drawn on the 16 px grid, pixel by pixel: thumb merged into the hand, ears enlarged, every edge on a pixel. Only for favicons and small icons",
+      "box": 16,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "................",
+        ".##.............",
+        ".###...####.....",
+        ".###..######....",
+        "..##.##....##...",
+        "..##.###..###...",
+        "..##...####.....",
+        "...###########..",
+        "....##########..",
+        "....##########..",
+        ".....#########..",
+        "......#####.##..",
+        "......#####.##..",
+        "......#####.###.",
+        ".......###..###.",
+        "................"
+      ],
+      "shapes": []
+    }
+  ]
+}

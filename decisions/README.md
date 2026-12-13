@@ -6,6 +6,7 @@ Decision records for Indigo Ape design, in [MADR 4.0.0](https://adr.github.io/ma
 | --- | --- | --- | --- |
 | [0001](0001-brand-palette.md) | Brand palette: which Liverpool colours lead, and where indigo sits | **Accepted** | 2026-12-12 |
 | [0002](0002-typography.md) | Typography: which open-licence faces set headings, text and code | **Accepted** | 2026-12-12 |
+| [0003](0003-logo.md) | Logo: a chimpanzee bust with one hand raised, framed and frameless | **Accepted** | 2026-12-13 |
 
 ## How decisions work
 

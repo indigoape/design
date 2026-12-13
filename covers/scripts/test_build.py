@@ -5,7 +5,7 @@
 
 import pytest
 
-from build import check_colours_used
+from build import check_colours_used, logo_path
 
 C = {"flag": "#f9f6f2", "pitch": "#120f0d", "kerb": "#d6d0c7", "dock-red": "#af2e13"}
 DRAFT = {
@@ -32,6 +32,12 @@ def test_undeclared_token_colour_fails():
 def test_colour_outside_the_tokens_fails():
     with pytest.raises(SystemExit, match="not a token"):
         check_colours_used(DRAFT, svg("#ff00ff"), C)
+
+
+def test_logo_path_reads_the_one_path_of_the_named_master():
+    assert logo_path(DRAFT) == ""
+    d = logo_path({"id": "t", "logo": {"src": "logo/final/masters/frameless/band.svg"}})
+    assert d.startswith("M") and "Z" in d
 
 
 def test_decorative_use_needs_a_reason():

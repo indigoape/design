@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Indigo Ape logo concept: Seated, circles only">
+<title>Indigo Ape: Seated, circles only</title>
+<defs><mask id="m-a-seated-circles-band" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g fill="#000"><circle cx="44" cy="28" r="6.5"/><circle cx="56" cy="28" r="6.5"/><circle cx="50" cy="36.5" r="7"/></g></mask></defs>
+<g fill="#3a2786" mask="url(#m-a-seated-circles-band)"><circle cx="50" cy="63" r="24"/><circle cx="50" cy="30" r="17"/><circle cx="32" cy="29" r="7"/><circle cx="68" cy="29" r="7"/><circle cx="27" cy="80" r="10"/><circle cx="73" cy="80" r="10"/><circle cx="41" cy="87" r="8"/><circle cx="59" cy="87" r="8"/></g>
+</svg>

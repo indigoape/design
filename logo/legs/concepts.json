@@ -1,0 +1,487 @@
+{
+  "$comment": "Two options for the polished A3c's lower body, as data. logo/scripts/logo_build.py draws every SVG and view from this file and tokens/tokens.json. Same grid (64), limb width (8), thumb (4) and radii as logo/polish. frame: a rounded-square ring of thickness t. pixels: '#' ink, '.' clear. flatten: one plain path (skia-pathops), no masks. One colour, checked at 3:1.",
+  "round": "3, legs",
+  "brief": "Owner, PR 6: the polished A3c 'looks like its legs are amputated'. Show two fixes: folded legs (two short feet at the base, the knuckles beside one), and a framed bust (cropped at the chest in a circle or rounded square). Not final.",
+  "limits": {
+    "regions": 3,
+    "colours": 1,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark (the owner chose a one-colour concept)."
+  },
+  "variants": {
+    "light": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "flag",
+      "why": "Decision 0001: Indigo is the logo mark only"
+    },
+    "dark": {
+      "mark": "indigo-tint",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass"
+    },
+    "mono-black": {
+      "mark": "pitch",
+      "detail": null,
+      "bg": "flag",
+      "why": "One colour, for print in black ink"
+    },
+    "mono-white": {
+      "mark": "flag",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "One colour, reversed, for a dark t-shirt"
+    },
+    "band": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "double-yellow",
+      "why": "The cover's yellow band (cover 5b)"
+    }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": {
+      "x": 1100,
+      "y": 120,
+      "size": 260,
+      "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg"
+    }
+  },
+  "options": [
+    {
+      "name": "1. Folded legs, feet forward",
+      "master": "legs-folded",
+      "hinted": {
+        "32": "legs-folded-hinted-32",
+        "16": "legs-folded-hinted-16"
+      },
+      "why": "Feet forward, not tucked: from the front, tucked feet hide behind the seat and the figure still stops in a block. Two round feet below the seat give it a footing and read as sitting, as round 1's A did, and they survive at 16 px as two bumps."
+    },
+    {
+      "name": "2. Framed bust, rounded square",
+      "master": "bust-framed",
+      "hinted": {
+        "32": "bust-framed-hinted-32",
+        "16": "bust-framed-hinted-16"
+      },
+      "why": "Rounded square, not circle: the raised hand needs the corner. In a circle the same figure's hand hits the frame. GitHub shows organisation avatars as rounded squares too. The hand stays inside: breaking the frame would close off a fourth region (limit 3)."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "legs-folded",
+      "name": "Folded legs",
+      "pose": "front-facing, seated, feet forward, one hand up",
+      "construction": "the polished A3c with a shorter seat and two foot circles (the limb width) below it",
+      "box": 64,
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 16,
+          "r": 10,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 24,
+          "cy": 17,
+          "r": 4,
+          "part": "ear: overlaps the head by 3; 2 clear of the shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 46,
+          "cy": 17,
+          "r": 4,
+          "part": "ear: overlaps the head by 3; 2 clear of the shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 25,
+          "cy": 33,
+          "r": 10,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 45,
+          "cy": 33,
+          "r": 10,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 35,
+          "cy": 36,
+          "r": 15,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 47,
+          "y": 29,
+          "w": 8,
+          "h": 27,
+          "rx": 4,
+          "part": "ground arm: its outer edge is tangent to the shoulder (x 52)",
+          "limb": "ground arm"
+        },
+        {
+          "type": "capsule",
+          "x1": 20,
+          "y1": 36,
+          "x2": 8,
+          "y2": 13,
+          "w": 8,
+          "part": "raised arm: starts inside the shoulder; its outer edge is tangent to it",
+          "limb": "raised arm"
+        },
+        {
+          "type": "rect",
+          "x": 3,
+          "y": 4,
+          "w": 10,
+          "h": 14,
+          "rx": 5,
+          "part": "mitten: its lower end is concentric with the wrist, so the arm runs into it smoothly"
+        },
+        {
+          "type": "capsule",
+          "x1": 10,
+          "y1": 14,
+          "x2": 16,
+          "y2": 8,
+          "w": 4,
+          "part": "thumb: half the arm width, rooted inside the mitten; the V above it is the notch",
+          "limb": "thumb"
+        },
+        {
+          "type": "ellipse",
+          "cx": 35,
+          "cy": 17,
+          "rx": 7,
+          "ry": 5,
+          "part": "face: one broad brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 35,
+          "cy": 21,
+          "rx": 7,
+          "ry": 4,
+          "part": "face: smile, centred on the same axis",
+          "role": "hole"
+        },
+        {
+          "type": "rect",
+          "x": 26,
+          "y": 44,
+          "w": 18,
+          "h": 10,
+          "rx": 5,
+          "part": "seat: shorter, so the feet show below it"
+        },
+        {
+          "type": "circle",
+          "cx": 29,
+          "cy": 54,
+          "r": 4,
+          "part": "left foot: forward, sole down; its diameter is the limb width"
+        },
+        {
+          "type": "circle",
+          "cx": 41,
+          "cy": 54,
+          "r": 4,
+          "part": "right foot: forward; 2 clear of the knuckles"
+        },
+        {
+          "type": "rect",
+          "x": 47,
+          "y": 52,
+          "w": 10,
+          "h": 6,
+          "rx": 3,
+          "part": "knuckles: beside the right foot, on the same ground line (y 58)"
+        }
+      ]
+    },
+    {
+      "id": "bust-framed",
+      "name": "Framed bust",
+      "pose": "head and shoulders, one hand up, in a rounded square",
+      "construction": "the polished A3c's upper body, cropped at the chest by a rounded-square frame",
+      "box": 64,
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "frame",
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "rx": 12,
+          "t": 4,
+          "part": "frame: rounded square, 4 thick (the thumb width); inner corner radius 8"
+        },
+        {
+          "type": "circle",
+          "cx": 38,
+          "cy": 19,
+          "r": 10,
+          "part": "head"
+        },
+        {
+          "type": "circle",
+          "cx": 27,
+          "cy": 20,
+          "r": 4,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 49,
+          "cy": 20,
+          "r": 4,
+          "part": "ear"
+        },
+        {
+          "type": "circle",
+          "cx": 28,
+          "cy": 36,
+          "r": 10,
+          "part": "shoulder"
+        },
+        {
+          "type": "circle",
+          "cx": 48,
+          "cy": 36,
+          "r": 10,
+          "part": "shoulder: 2 clear of the frame"
+        },
+        {
+          "type": "circle",
+          "cx": 38,
+          "cy": 39,
+          "r": 15,
+          "part": "chest"
+        },
+        {
+          "type": "rect",
+          "x": 18,
+          "y": 36,
+          "w": 40,
+          "h": 24,
+          "rx": 0,
+          "part": "torso: from the shoulders' outer edges down into the frame, so the crop is the frame"
+        },
+        {
+          "type": "rect",
+          "x": 50,
+          "y": 32,
+          "w": 8,
+          "h": 28,
+          "rx": 4,
+          "part": "ground arm: runs into the frame; outer edge tangent to the shoulder",
+          "limb": "ground arm"
+        },
+        {
+          "type": "capsule",
+          "x1": 23,
+          "y1": 39,
+          "x2": 11,
+          "y2": 16,
+          "w": 8,
+          "part": "raised arm",
+          "limb": "raised arm"
+        },
+        {
+          "type": "rect",
+          "x": 6,
+          "y": 7,
+          "w": 10,
+          "h": 14,
+          "rx": 5,
+          "part": "mitten: 2 clear of the frame's inner corner"
+        },
+        {
+          "type": "capsule",
+          "x1": 13,
+          "y1": 17,
+          "x2": 19,
+          "y2": 11,
+          "w": 4,
+          "part": "thumb",
+          "limb": "thumb"
+        },
+        {
+          "type": "ellipse",
+          "cx": 38,
+          "cy": 20,
+          "rx": 7,
+          "ry": 5,
+          "part": "face: brow arch",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 38,
+          "cy": 24,
+          "rx": 7,
+          "ry": 4,
+          "part": "face: smile",
+          "role": "hole"
+        }
+      ]
+    },
+    {
+      "id": "legs-folded-hinted-32",
+      "name": "legs-folded, hinted for 32 px",
+      "pose": "as the master",
+      "construction": "drawn on the 32 px grid, pixel by pixel, for favicons and small icons only",
+      "box": 32,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "................................",
+        "................................",
+        "...###..........................",
+        "..######.......#####............",
+        "..#######.....#######...........",
+        "..#######....#########..........",
+        "..######....###.....###.........",
+        "..#####...####.......####.......",
+        "...####...####.......####.......",
+        "...####...####.......####.......",
+        "...#####..#####.....#####.......",
+        "....####.....###...###..........",
+        ".....####################.......",
+        ".....#####################......",
+        "......#####################.....",
+        "......#####################.....",
+        ".......####################.....",
+        "........###################.....",
+        "........###################.....",
+        ".........##################.....",
+        "..........#################.....",
+        "...........################.....",
+        "............###############.....",
+        "............###########.###.....",
+        ".............#########..###.....",
+        "............###########.###.....",
+        "............###########.#####...",
+        "............#####.#####.#####...",
+        ".............###...###..#####...",
+        "................................",
+        "................................",
+        "................................"
+      ],
+      "shapes": []
+    },
+    {
+      "id": "legs-folded-hinted-16",
+      "name": "legs-folded, hinted for 16 px",
+      "pose": "as the master",
+      "construction": "drawn on the 16 px grid, pixel by pixel, for favicons and small icons only",
+      "box": 16,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "................",
+        ".##.............",
+        ".###...####.....",
+        ".###..######....",
+        "..##.##....##...",
+        "..##.###..###...",
+        "..##...####.....",
+        "...###########..",
+        "....##########..",
+        "....##########..",
+        ".....#########..",
+        "......#####.##..",
+        "......#####.##..",
+        ".....######.###.",
+        ".....###.##.###.",
+        "................"
+      ],
+      "shapes": []
+    },
+    {
+      "id": "bust-framed-hinted-32",
+      "name": "bust-framed, hinted for 32 px",
+      "pose": "as the master",
+      "construction": "drawn on the 32 px grid, pixel by pixel, for favicons and small icons only",
+      "box": 32,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "....########################....",
+        "..############################..",
+        ".###........................###.",
+        ".##..........................##.",
+        "##..###.......................##",
+        "##.#######......######........##",
+        "##.#######.....########.......##",
+        "##.######.....##########......##",
+        "##.#####....####......####....##",
+        "##..#####...####......####....##",
+        "##...####...####......####....##",
+        "##...#####..####......####....##",
+        "##....####.....##....##.......##",
+        "##....#####.#####....#####....##",
+        "##.....#####################..##",
+        "##.....#####################..##",
+        "##......#####################.##",
+        "##......#####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        "##.......####################.##",
+        ".##......######################.",
+        ".###.....######################.",
+        "..############################..",
+        "....########################...."
+      ],
+      "shapes": []
+    },
+    {
+      "id": "bust-framed-hinted-16",
+      "name": "bust-framed, hinted for 16 px",
+      "pose": "as the master",
+      "construction": "drawn on the 16 px grid, pixel by pixel, for favicons and small icons only",
+      "box": 16,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        ".##############.",
+        "##............##",
+        "#..##....#.....#",
+        "#..##..#####...#",
+        "#.##..##...##..#",
+        "#.###.##...##..#",
+        "#..##..#...#...#",
+        "#..###########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#....#########.#",
+        "#....#########.#",
+        "#....#########.#",
+        "#....###########",
+        "##...###########",
+        ".##############."
+      ],
+      "shapes": []
+    }
+  ]
+}

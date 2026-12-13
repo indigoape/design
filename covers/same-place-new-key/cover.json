@@ -15,6 +15,18 @@
     "draft": "5b-band-tiers-square",
     "chosen": "By the owner on PR 5, 2026-12-12"
   },
+  "logo_inset": {
+    "why": "Owner, PR 6: the logo stays at the top of the band but must not span its width. Inset by the INDIGO APE text's side margin: the text's outline runs from x 1223 to 1270, so it is 130 px from the band's right edge (1400), measured from cover.jpg. The same 130 px at the top and both sides, so the logo is 340 - 2 x 130 = 80 px wide, centred in the band. build.py renders each option into drafts/logo-inset.png.",
+    "margin": 130,
+    "options": [
+      { "option": "a", "label": "(a) frameless bust, inset", "src": "logo/final/masters/frameless/band.svg",
+        "why": "50 units wide (hand to ground arm) from x 7, y 7: scale 80 / 50 = 1.6",
+        "x": 1178.8, "y": 118.8, "scale": 1.6 },
+      { "option": "b", "label": "(b) framed mark, inset", "src": "logo/final/masters/framed/band.svg",
+        "why": "64 units wide from x 0, y 0: scale 80 / 64 = 1.25",
+        "x": 1190, "y": 130, "scale": 1.25 }
+    ]
+  },
   "drafts": [
     {
       "id": "1-double-yellow",
@@ -173,11 +185,16 @@
       "dim_square": true,
       "title_lines": ["Same place,", "new key"],
       "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "logo": {
+        "option": "a",
+        "src": "logo/final/masters/frameless/band.svg",
+        "why": "Option a of logo_inset: the frameless bust, inset. Chosen by the owner on PR 6 (decision 0003).",
+        "x": 1178.8, "y": 118.8, "scale": 1.6
+      },
       "text_pairs": [
         { "text": "title", "fg": "liver-patina", "bg": "flag" },
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
-        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
-        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" }
       ],
       "graphic_pairs": [
         { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
@@ -185,7 +202,8 @@
         { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
         { "text": "other keys", "fg": "grit", "bg": "flag" },
         { "text": "diminished square", "fg": "grit", "bg": "flag" },
-        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" },
+        { "text": "logo", "fg": "indigo", "bg": "double-yellow" }
       ],
       "decorative": [
         { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },

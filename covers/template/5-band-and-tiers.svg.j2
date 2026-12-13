@@ -15,7 +15,9 @@
   If the draft sets "dim_square", a thin Grit square joins B D F Ab (positions 5, 2, 11, 8):
   the diminished seventh that the sixth-diminished scale alternates with C6 (C E G A).
 
-  The logo space stays in the band: the band is the frame that repeats on every book.
+  The logo space stays in the band: the band is the frame that repeats on every book. If the
+  draft sets "logo", the frameless logo (decision 0003) is drawn there instead of the placeholder,
+  as one path read from the logo's master SVG.
 #}
 {% extends "_base.svg.j2" %}
 {% import "_macros.svg.j2" as m with context %}
@@ -27,7 +29,11 @@
   {% set flat6 = [8] %}
   <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
   <rect x="1060" y="0" width="{{ W - 1060 }}" height="{{ H }}" fill="{{ pair.author.bg }}"/>
+  {% if d.get('logo') %}
+  <path id="logo" transform="translate({{ d.logo.x }} {{ d.logo.y }}) scale({{ d.logo.scale }})" fill="{{ pair.logo.fg }}" d="{{ logo_d }}"/>
+  {% else %}
   {{ m.logo_space(1100, 120, 260, pair['logo-space label'].fg) }}
+  {% endif %}
   <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="{{ f.bold }}" font-size="72" letter-spacing="8" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
 
   <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ deco.ring }}" stroke-width="4"/>

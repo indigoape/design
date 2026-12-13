@@ -1,0 +1,430 @@
+{
+  "$comment": "The final Indigo Ape logo: bust-chimp from logo/bust, with the eye area and the 32 px face holes tidied. logo/scripts/logo_build.py draws masters/<id>/<variant>.svg, exports/ and views/sheet.png from this file and tokens/tokens.json. Decision: decisions/0003-logo.md.",
+  "round": "final",
+  "out": "masters",
+  "brief": "Owner, PR 6: bust-chimp is the logo. Frameless for the cover band and large uses (social card); framed for the avatar, favicon and small uses.",
+  "limits": {
+    "regions": 3,
+    "colours": 1,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark (the owner chose a one-colour concept)."
+  },
+  "variants": {
+    "light": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "flag",
+      "why": "Decision 0001: Indigo is the logo mark only"
+    },
+    "dark": {
+      "mark": "indigo-tint",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass"
+    },
+    "mono-black": {
+      "mark": "pitch",
+      "detail": null,
+      "bg": "flag",
+      "why": "One colour, for print in black ink"
+    },
+    "mono-white": {
+      "mark": "flag",
+      "detail": null,
+      "bg": "wet-tarmac",
+      "why": "One colour, reversed, for a dark t-shirt"
+    },
+    "band": {
+      "mark": "indigo",
+      "detail": null,
+      "bg": "double-yellow",
+      "why": "The cover's yellow band (cover 5b)"
+    }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": {
+      "x": 1100,
+      "y": 120,
+      "size": 260,
+      "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg"
+    }
+  },
+  "final": {
+    "framed": "framed",
+    "frameless": "frameless",
+    "hinted": {
+      "32": "framed-32",
+      "16": "framed-16"
+    },
+    "cover": "covers/same-place-new-key/cover.jpg",
+    "social_card": {
+      "size": [
+        1280,
+        640
+      ],
+      "bg": "double-yellow",
+      "mark": "indigo",
+      "text": "pitch",
+      "x": 33,
+      "y": 100,
+      "scale": 9,
+      "wordmark": "INDIGO APE",
+      "text_x": 610,
+      "text_y": 372,
+      "font_size": 96,
+      "letter_spacing": 10,
+      "why": "The cover band's colours and type (the author line: heading face, bold, capitals, Pitch on Double Yellow). The bust stands on the bottom edge, as in the band."
+    }
+  },
+  "concepts": [
+    {
+      "id": "framed",
+      "name": "Framed",
+      "label": "Indigo Ape",
+      "pose": "head and shoulders, one hand up",
+      "construction": "option 2's body; a chimp head: big ears level with the eyes, narrow eye area over a broader muzzle, light brow; eye area tidied (rx 4)",
+      "box": 64,
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "frame",
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "rx": 12,
+          "t": 4,
+          "part": "frame: rounded square, 4 thick; inner corner radius 8"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 64,
+          "rx": 12,
+          "part": "clip: the frame's outer edge; nothing runs past it",
+          "role": "clip"
+        },
+        {
+          "type": "circle",
+          "cx": 27,
+          "cy": 34,
+          "r": 10,
+          "part": "shoulder (as option 2)"
+        },
+        {
+          "type": "circle",
+          "cx": 47,
+          "cy": 34,
+          "r": 10,
+          "part": "shoulder (as option 2): 3 clear of the frame"
+        },
+        {
+          "type": "circle",
+          "cx": 37,
+          "cy": 37,
+          "r": 15,
+          "part": "chest (as option 2)"
+        },
+        {
+          "type": "rect",
+          "x": 17,
+          "y": 34,
+          "w": 40,
+          "h": 26,
+          "rx": 0,
+          "part": "torso (as option 2): runs into the frame's bottom edge"
+        },
+        {
+          "type": "rect",
+          "x": 49,
+          "y": 30,
+          "w": 8,
+          "h": 30,
+          "rx": 4,
+          "part": "ground arm (as option 2): outer edge tangent to the shoulder",
+          "limb": "ground arm"
+        },
+        {
+          "type": "capsule",
+          "x1": 22,
+          "y1": 37,
+          "x2": 12,
+          "y2": 16,
+          "w": 8,
+          "part": "raised arm: from inside the shoulder to the wrist",
+          "limb": "raised arm"
+        },
+        {
+          "type": "rect",
+          "x": 7,
+          "y": 7,
+          "w": 10,
+          "h": 14,
+          "rx": 5,
+          "part": "mitten: its top is concentric with the frame's inner corner, so 3 clear"
+        },
+        {
+          "type": "capsule",
+          "x1": 14,
+          "y1": 17,
+          "x2": 19,
+          "y2": 10,
+          "w": 4,
+          "part": "thumb: steeper, to stay 3 clear of the larger ear",
+          "limb": "thumb"
+        },
+        {
+          "type": "circle",
+          "cx": 37,
+          "cy": 17,
+          "r": 10,
+          "part": "head: top 3 clear of the frame; centred on the shoulders"
+        },
+        {
+          "type": "circle",
+          "cx": 28,
+          "cy": 16,
+          "r": 5,
+          "part": "ear: chimp, prominent, level with the eyes"
+        },
+        {
+          "type": "circle",
+          "cx": 46,
+          "cy": 16,
+          "r": 5,
+          "part": "ear: chimp, prominent, level with the eyes"
+        },
+        {
+          "type": "ellipse",
+          "cx": 37,
+          "cy": 15,
+          "rx": 4,
+          "ry": 3,
+          "part": "face: narrow upper face (the eyes) under a light, arched brow",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 37,
+          "cy": 21,
+          "rx": 7,
+          "ry": 5,
+          "part": "face: wider, rounder muzzle; its lower edge is the smile",
+          "role": "hole"
+        }
+      ]
+    },
+    {
+      "id": "frameless",
+      "name": "Frameless",
+      "label": "Indigo Ape",
+      "pose": "head and shoulders, one hand up",
+      "construction": "the framed mark without its frame, the body cut straight at the frame's inner edge",
+      "box": 64,
+      "viewbox": [
+        7,
+        7,
+        50,
+        53
+      ],
+      "flatten": true,
+      "shapes": [
+        {
+          "type": "circle",
+          "cx": 27,
+          "cy": 34,
+          "r": 10,
+          "part": "shoulder (as option 2)"
+        },
+        {
+          "type": "circle",
+          "cx": 47,
+          "cy": 34,
+          "r": 10,
+          "part": "shoulder (as option 2): 3 clear of the frame"
+        },
+        {
+          "type": "circle",
+          "cx": 37,
+          "cy": 37,
+          "r": 15,
+          "part": "chest (as option 2)"
+        },
+        {
+          "type": "rect",
+          "x": 17,
+          "y": 34,
+          "w": 40,
+          "h": 26,
+          "rx": 0,
+          "part": "torso (as option 2): runs into the frame's bottom edge"
+        },
+        {
+          "type": "rect",
+          "x": 49,
+          "y": 30,
+          "w": 8,
+          "h": 30,
+          "rx": 4,
+          "part": "ground arm (as option 2): outer edge tangent to the shoulder",
+          "limb": "ground arm"
+        },
+        {
+          "type": "capsule",
+          "x1": 22,
+          "y1": 37,
+          "x2": 12,
+          "y2": 16,
+          "w": 8,
+          "part": "raised arm: from inside the shoulder to the wrist",
+          "limb": "raised arm"
+        },
+        {
+          "type": "rect",
+          "x": 7,
+          "y": 7,
+          "w": 10,
+          "h": 14,
+          "rx": 5,
+          "part": "mitten: its top is concentric with the frame's inner corner, so 3 clear"
+        },
+        {
+          "type": "capsule",
+          "x1": 14,
+          "y1": 17,
+          "x2": 19,
+          "y2": 10,
+          "w": 4,
+          "part": "thumb: steeper, to stay 3 clear of the larger ear",
+          "limb": "thumb"
+        },
+        {
+          "type": "circle",
+          "cx": 37,
+          "cy": 17,
+          "r": 10,
+          "part": "head: top 3 clear of the frame; centred on the shoulders"
+        },
+        {
+          "type": "circle",
+          "cx": 28,
+          "cy": 16,
+          "r": 5,
+          "part": "ear: chimp, prominent, level with the eyes"
+        },
+        {
+          "type": "circle",
+          "cx": 46,
+          "cy": 16,
+          "r": 5,
+          "part": "ear: chimp, prominent, level with the eyes"
+        },
+        {
+          "type": "ellipse",
+          "cx": 37,
+          "cy": 15,
+          "rx": 4,
+          "ry": 3,
+          "part": "face: narrow upper face (the eyes) under a light, arched brow",
+          "role": "hole"
+        },
+        {
+          "type": "ellipse",
+          "cx": 37,
+          "cy": 21,
+          "rx": 7,
+          "ry": 5,
+          "part": "face: wider, rounder muzzle; its lower edge is the smile",
+          "role": "hole"
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 64,
+          "h": 60,
+          "rx": 0,
+          "role": "clip",
+          "part": "clip: the body cut straight where the frame's inner edge was"
+        }
+      ]
+    },
+    {
+      "id": "framed-32",
+      "name": "Framed, hinted for 32 px",
+      "label": "Indigo Ape",
+      "pose": "head and shoulders, one hand up",
+      "construction": "the 32 px grid of bust-chimp with smaller face holes",
+      "box": 32,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        "....########################....",
+        "..############################..",
+        ".###........................###.",
+        ".##..........................##.",
+        "##..####.#......######........##",
+        "##..######.....########.......##",
+        "##..######.######....######...##",
+        "##..######.######....######...##",
+        "##..#####..#######..#######...##",
+        "##..######.######....######...##",
+        "##...####.....##......##......##",
+        "##....####....##......##......##",
+        "##....####..#####....#####....##",
+        "##.....####################...##",
+        "##.....#####################..##",
+        "##.....#####################..##",
+        "##......####################..##",
+        "##......####################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        "##.......###################..##",
+        ".##......###################.##.",
+        ".###.....######################.",
+        "..############################..",
+        "....########################...."
+      ],
+      "shapes": []
+    },
+    {
+      "id": "framed-16",
+      "name": "Framed, hinted for 16 px",
+      "label": "Indigo Ape",
+      "pose": "head and shoulders, one hand up",
+      "construction": "the 16 px grid of bust-chimp: 1 px frame, larger figure",
+      "box": 16,
+      "flatten": true,
+      "small_only": true,
+      "pixels": [
+        ".##############.",
+        "#..............#",
+        "#.###...####...#",
+        "#.###..######..#",
+        "#.###.###..###.#",
+        "#..##.##....##.#",
+        "#..##..#....#..#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...##########.#",
+        "#...############",
+        ".##############."
+      ],
+      "shapes": []
+    }
+  ]
+}
