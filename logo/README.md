@@ -23,6 +23,12 @@ size, favicon or social card until one is chosen.
   options on the same grid, limb widths and radii: folded legs (feet forward) and a framed bust
   (rounded square), each with hinted 32 and 16 px versions, side by side in
   `legs/views/options.png`. Not final.
+- **Bust** (`bust/`): the owner chose the framed bust. Its body is unchanged. The figure is moved
+  so it is 3 units clear of the frame all round (head, hand and shoulder), and the head leans
+  chimpanzee: prominent ears level with the eyes, a narrow eye area over a broader muzzle, and a
+  light brow. A bonobo variant adds a centre parting. The 16 px version has a 1 px frame and a
+  larger figure. The cover band is shown framed and frameless, with the band's edges cropping the
+  bust. All of this is compared with option 2 in `bust/views/refine.png`. Not final.
 
 The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
 shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
@@ -57,6 +63,8 @@ uv run logo/scripts/logo_build.py                             # round 1
 uv run logo/scripts/logo_build.py logo/round-2/concepts.json  # round 2
 uv run logo/scripts/logo_build.py logo/round-3/concepts.json  # round 3
 uv run logo/scripts/logo_build.py logo/polish/concepts.json   # polish of A3c
+uv run logo/scripts/logo_build.py logo/legs/concepts.json     # legs options
+uv run logo/scripts/logo_build.py logo/bust/concepts.json     # framed bust, refined
 uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 --with skia-pathops==0.8.0.post2 \
   --with fonttools==4.55.3 pytest logo/scripts/test_logo_build.py
 ```

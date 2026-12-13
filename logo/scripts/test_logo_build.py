@@ -243,6 +243,48 @@ def test_polish_concepts_meet_the_limits():
             assert "<mask" not in svg.read_text(encoding="utf-8"), svg
 
 
+# Bust refinement: shapes may be clipped to the frame's outer edge, so nothing runs past the mark.
+
+BUST = CONCEPTS.parent / "bust" / "concepts.json"
+
+
+def test_clip_cuts_the_mark_to_the_clip_shape():
+    c = flat(box=64, shapes=[{"type": "circle", "cx": 32, "cy": 60, "r": 20},
+                             {"type": "rect", "x": 0, "y": 0, "w": 64, "h": 64, "rx": 0, "role": "clip"}])
+    nums = [float(v) for v in re.findall(r"-?\d+(?:\.\d+)?", path_d(mark_svg(c, VARIANTS["light"], C)))]
+    assert max(nums) <= 64 and min(nums) >= 0
+
+
+def test_refined_bust_keeps_option_2s_body_grid_and_limbs():
+    data = json.loads(BUST.read_text(encoding="utf-8"))
+    ids = {k["id"]: k for k in data["concepts"]}
+    before = json.loads(LEGS.read_text(encoding="utf-8"))
+    option2 = next(k for k in before["concepts"] if k["id"] == "bust-framed")
+    assert data["refine"]["after"] == ["bust-chimp", "bust-bonobo"]
+
+    def body(k):  # the body's shapes and sizes, ignoring where the whole figure sits
+        return sorted((s["type"], s.get("r"), s.get("w"), s.get("h")) for s in k["shapes"]
+                      if s["part"].startswith(("shoulder", "chest", "torso", "ground arm")))
+
+    for cid in data["refine"]["after"]:
+        k = ids[cid]
+        assert k["box"] == 64 and k["flatten"] is True
+        for s in k["shapes"]:
+            assert all(float(v).is_integer() for v in _numbers(s)), s
+        widths = {s["limb"]: (s["w"] if s["type"] == "capsule" else min(s["w"], s["h"]))
+                  for s in k["shapes"] if "limb" in s}
+        assert widths["raised arm"] == 8 and widths["thumb"] == 4
+        # Option 2's shoulders and chest are unchanged; only the torso and arm run 2 further down to meet the frame.
+        assert [b[:2] for b in body(k)] == [b[:2] for b in body(option2)]
+    assert sorted(ids[i]["box"] for i in data["refine"]["hinted"].values()) == [16, 32]
+    hinted16 = ids[data["refine"]["hinted"]["16"]]["pixels"]
+    assert hinted16[0][8] == "#" and hinted16[8][0] == "#"  # the frame is at least 1 px
+    for c in data["concepts"]:
+        check_concept(c, data["variants"], C, data["limits"])
+        for svg in (BUST.parent / "concepts" / c["id"]).glob("*.svg"):
+            assert "<mask" not in svg.read_text(encoding="utf-8"), svg
+
+
 # Legs: two options on the polished A3c, folded legs and a framed bust.
 
 LEGS = CONCEPTS.parent / "legs" / "concepts.json"

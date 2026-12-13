@@ -139,8 +139,9 @@ def shape_d(s: dict) -> str:
     return re.search(r' d="([^"]+)"', shape_svg(s)).group(1)  # sector
 
 
-def flatten(body: list[dict], holes: list[dict], over: list[dict]) -> str:
-    """(union of body) minus (union of holes), plus (union of over), as one path's data.
+def flatten(body: list[dict], holes: list[dict], over: list[dict], clip: list[dict] | None = None) -> str:
+    """(union of body) minus (union of holes), plus (union of over), cut to (union of clip) if any,
+    as one path's data.
 
     Boolean operations by skia-pathops (Skia's PathOps, as fontTools and picosvg use it); SVG path
     parsing and writing by fontTools. Arcs become cubic curves.
@@ -162,6 +163,8 @@ def flatten(body: list[dict], holes: list[dict], over: list[dict]) -> str:
         result = pathops.op(result, union(holes), pathops.PathOp.DIFFERENCE)
     if over:
         result = pathops.op(result, union(over), pathops.PathOp.UNION)
+    if clip:
+        result = pathops.op(result, union(clip), pathops.PathOp.INTERSECTION)
     pen = SVGPathPen(None, ntos=lambda v: f"{round(v, 3):g}")
     result.draw(pen)
     return pen.getCommands()
@@ -177,6 +180,7 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
     box = concept.get("box", BOX)
     body = [s for s in shapes if s.get("role", "body") == "body"]
     over = [s for s in shapes if s.get("role") == "over"]
+    clip = [s for s in shapes if s.get("role") == "clip"]
     detail = [s for s in shapes if s.get("role") == "detail"]
     holes = [s for s in shapes if s.get("role") == "hole"]
     if not variant.get("detail"):
@@ -187,13 +191,13 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
            f'aria-label="Indigo Ape logo concept: {concept["name"]}">',
            f"<title>Indigo Ape: {concept['name']}</title>"]
     if concept.get("flatten"):
-        out.append(f'<path fill="{c[variant["mark"]]}" d="{flatten(body, holes, over)}"/>')
+        out.append(f'<path fill="{c[variant["mark"]]}" d="{flatten(body, holes, over, clip)}"/>')
         if detail:
             out.append(f'<path fill="{c[variant["detail"]]}" d="{flatten(detail, [], [])}"/>')
         out.append("</svg>")
         return "\n".join(out) + "\n"
-    if over:
-        sys.exit(f"{concept['id']}: 'over' shapes need \"flatten\": true")
+    if over or clip:
+        sys.exit(f"{concept['id']}: 'over' and 'clip' shapes need \"flatten\": true")
     mask = ""
     if holes:
         out.append(f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{box}" height="{box}">'
@@ -360,6 +364,53 @@ def options_sheet(chrome: str, options: list[dict], variants: dict, c: dict, ban
     chrome_shot(chrome, "".join(html), png, 48 + len(options) * 848, 2180, tmp)
 
 
+def frameless(concept: dict, crop: list[int]) -> dict:
+    """The framed mark without its frame, cut straight to crop [x, y, w, h], for the band to frame instead."""
+    x, y, w, h = crop
+    shapes = [s for s in concept["shapes"] if s["type"] != "frame" and s.get("role") != "clip"]
+    return {**concept, "id": concept["id"] + "-frameless",
+            "shapes": shapes + [{"type": "rect", "x": x, "y": y, "w": w, "h": h, "rx": 0, "role": "clip"}]}
+
+
+def refine_sheet(chrome: str, ref: dict, before_dir: Path, variants: dict, c: dict, bands: dict, png: Path,
+                 tmp: Path) -> None:
+    """One column each for the mark before and the refined marks: 512, 64, 32 and 16 px on light and
+    dark; the hinted 32 and 16 px at 4x; the 460 px avatar; the cover band framed, and without the frame."""
+    cols = [("before", "Before: option 2 as chosen", before_dir / ref["before"]["id"],
+             {s: before_dir / i for s, i in ref["before"]["hinted"].items()},
+             REPO / "logo/legs/views/avatars" / f"{ref['before']['id']}.png")]
+    for cid in ref["after"]:
+        cols.append((cid, f"After: {cid}", OUT / cid, {s: OUT / i for s, i in ref["hinted"].items()},
+                     VIEWS / "avatars" / f"{cid}.png"))
+    html = [SHEET_CSS, "<div class=row style='align-items:flex-start'>"]
+    for key, title, d, hinted, avatar in cols:
+        html.append(f"<div style='width:960px'><h2 style='margin:0 0 12px'>{title}</h2>")
+        for vid in ("light", "dark"):
+            bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+            src = (d / f"{vid}.svg").as_uri()
+            html.append(f"<div class=panel style='background:{bg};color:{fg};margin-bottom:12px'>")
+            for s in (512, 64, 32, 16):
+                html.append(f"<figure><img src='{src}' width={s} height={s}><figcaption>{s} px</figcaption></figure>")
+            html.append("</div>")
+        html.append("<div style='display:flex;gap:12px;margin-bottom:12px'>")
+        for vid in ("light", "dark"):
+            bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+            html.append(f"<div class=panel style='background:{bg};color:{fg}'>")
+            html.append(zoom16((d / f"{vid}.svg").as_uri(), bg, 32, "32 px master, 4&times;"))
+            for s in ("32", "16"):
+                html.append(zoom16((hinted[s] / f"{vid}.svg").as_uri(), bg, int(s), f"{s} px hinted, 4&times;"))
+            html.append("</div>")
+        html.append("</div><div style='display:flex;gap:12px;align-items:flex-start'>")
+        html.append(f"<figure><img src='{avatar.as_uri()}' width=230 height=230 style='border-radius:20px;"
+                    "box-shadow:0 0 0 1px #ccc'><figcaption>460 px avatar at 230</figcaption></figure>")
+        for label, band in bands[key]:
+            html.append(f"<figure><div style='width:340px;height:540px;overflow:hidden'><img src='{band.as_uri()}' "
+                        f"style='margin-left:-1060px'></div><figcaption>band, {label}</figcaption></figure>")
+        html.append("</div></div>")
+    html.append("</div>" + ZOOM_JS)
+    chrome_shot(chrome, "".join(html), png, 48 + len(cols) * 988, 1980, tmp)
+
+
 def before_after_sheet(chrome: str, ba: dict, concepts: dict, variants: dict, c: dict, png: Path, tmp: Path) -> None:
     """Before and after at 512, 64, 32 and 16 px on light and dark; the hinted small sizes beside the
     master at the same size; and the joins enlarged 4 times (a 256 px render shown at 1024)."""
@@ -482,16 +533,20 @@ def main() -> None:
             before_svg = (REPO / data["before_after"]["before"] / "band.svg").read_text(encoding="utf-8")
             box = float(re.search(r'viewBox="0 0 ([\d.]+)', before_svg).group(1))
             marks.insert(0, ("before: " + data["before_after"]["before"].split("/")[-1], before_svg, box))
-        for label, svg_text, box in marks:
+
+        def place(label: str, svg_text: str, x: float, y: float, scale: float) -> Path:
             inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", svg_text.strip()).replace("<title>", "<desc>").replace("</title>", "</desc>")
-            placed = cover.replace("</svg>", f'<g id="logo" transform="translate({ls["x"]} {ls["y"]}) '
-                                   f'scale({ls["size"] / box:g})">{inner}</g></svg>')
+            placed = cover.replace("</svg>", f'<g id="logo" transform="translate({x:g} {y:g}) '
+                                   f'scale({scale:g})">{inner}</g></svg>')
             slug = re.sub(r"[^a-z0-9-]", "", label.replace(" ", "-"))
             svg = tmp / f"{slug}-cover.svg"
             svg.write_text(placed, encoding="utf-8")
             png = tmp / f"{slug}-cover.png"
             screenshot(chrome, svg, png, 1400, 2100)
-            band_pngs[label] = png
+            return png
+
+        for label, svg_text, box in marks:
+            png = band_pngs[label] = place(label, svg_text, ls["x"], ls["y"], ls["size"] / box)
             html.append(f"<figure><div style='display:flex;gap:12px;align-items:flex-start'>"
                         f"<div style='width:340px;height:560px;overflow:hidden'><img src='{png.as_uri()}' "
                         f"style='margin-left:-1060px'></div><img src='{png.as_uri()}' width=187 height=280 "
@@ -518,7 +573,21 @@ def main() -> None:
         html.append("</div>")
         chrome_shot(chrome, "".join(html), VIEWS / "avatars.png", 24 + n * (330 + 28), 310, tmp)
 
-        # 5. Options side by side, where the data asks for them.
+        # 5. Refinement: option 2 before, then each refined mark, in the band framed and without its frame.
+        if "refine" in data:
+            ref = data["refine"]
+            before_dir = REPO / Path(ref["before"]["json"]).parent / "concepts"
+            before_svg = (before_dir / ref["before"]["id"] / "band.svg").read_text(encoding="utf-8")
+            bands = {"before": [("framed", place("before", before_svg, ls["x"], ls["y"], ls["size"] / 64))]}
+            fl = ref["frameless"]
+            for cid in ref["after"]:
+                k = next(k for k in full if k["id"] == cid)
+                bare = mark_svg(frameless(k, fl["crop"]), variants["band"], c, "band")
+                bands[cid] = [("framed", band_pngs[cid]),
+                              ("frameless", place(cid + "-frameless", bare, fl["x"], fl["y"], fl["scale"]))]
+            refine_sheet(chrome, ref, before_dir, variants, c, bands, VIEWS / "refine.png", tmp)
+
+        # 6. Options side by side, where the data asks for them.
         if "options" in data:
             options_sheet(chrome, data["options"], variants, c, band_pngs, VIEWS / "options.png", tmp)
 
