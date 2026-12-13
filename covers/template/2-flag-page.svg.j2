@@ -1,0 +1,24 @@
+{#
+  Draft 2, "Flag page with a yellow column". A light Flag ground like a printed title page,
+  the title in Liver Patina, and a Double Yellow column on the right that holds the logo space
+  and the author, set upwards.
+#}
+{% extends "_base.svg.j2" %}
+{% import "_macros.svg.j2" as m with context %}
+{% block art %}
+  <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
+  <rect x="1060" y="0" width="{{ W - 1060 }}" height="{{ H }}" fill="{{ pair.author.bg }}"/>
+  {{ m.logo_space(1100, 120, 260, pair['logo-space label'].fg) }}
+  <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="{{ f.bold }}" font-size="72" letter-spacing="8" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
+  <g class="heading" font-weight="{{ f.heavy }}" font-size="210" fill="{{ pair.title.fg }}" letter-spacing="-3">
+  {% for line in d.title_lines %}
+    <text x="110" y="{{ 560 + loop.index0 * 210 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <rect x="120" y="1100" width="240" height="12" fill="{{ pair.rule.fg }}"/>
+  <g class="text" font-size="54" fill="{{ pair.subtitle.fg }}">
+  {% for line in d.subtitle_lines %}
+    <text x="120" y="{{ 1220 + loop.index0 * 74 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+{% endblock %}

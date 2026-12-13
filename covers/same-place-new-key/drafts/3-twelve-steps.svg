@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2100" viewBox="0 0 1400 2100" role="img" aria-label="Same place, new key: Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂. Indigo Ape.">
+  <title>Same place, new key</title>
+  <style>
+
+    .heading { font-family: 'Source Sans 3', 'Noto Sans Math', system-ui, sans-serif; }
+    .text { font-family: 'Source Serif 4', 'Noto Sans Math', 'Georgia', serif; }
+    .mono { font-family: 'Source Code Pro', 'Noto Sans Math', ui-monospace, monospace; }
+  </style>
+  <rect width="1400" height="2100" fill="#201c1b"/>
+  <circle cx="700" cy="720" r="420" fill="none" stroke="#736d69" stroke-width="4"/>
+    <circle cx="700.0" cy="300.0" r="46" fill="#f8bd2c"/>
+    <circle cx="910.0" cy="356.3" r="46" fill="#f8bd2c"/>
+    <circle cx="1063.7" cy="510.0" r="46" fill="#f8bd2c"/>
+    <circle cx="1120.0" cy="720.0" r="46" fill="#f8bd2c"/>
+    <circle cx="1063.7" cy="930.0" r="46" fill="#f8bd2c"/>
+    <circle cx="910.0" cy="1083.7" r="30" fill="#81c6c1"/>
+    <circle cx="700.0" cy="1140.0" r="30" fill="#81c6c1"/>
+    <circle cx="490.0" cy="1083.7" r="30" fill="#81c6c1"/>
+    <circle cx="336.3" cy="930.0" r="30" fill="#81c6c1"/>
+    <circle cx="280.0" cy="720.0" r="30" fill="#81c6c1"/>
+    <circle cx="336.3" cy="510.0" r="30" fill="#81c6c1"/>
+    <circle cx="490.0" cy="356.3" r="30" fill="#81c6c1"/>
+  <g id="logo-space" data-role="logo-space">
+    <rect x="530" y="550" width="340" height="340" fill="none" stroke="#d6d0c7" stroke-width="4" stroke-dasharray="18 12"/>
+    <line x1="530" y1="550" x2="870" y2="890" stroke="#d6d0c7" stroke-width="2" stroke-dasharray="6 10"/>
+    <line x1="870" y1="550" x2="530" y2="890" stroke="#d6d0c7" stroke-width="2" stroke-dasharray="6 10"/>
+    <rect x="590.0" y="694.0" width="220" height="52" fill="#201c1b"/>
+    <text x="700.0" y="730.0" text-anchor="middle" class="mono" font-size="28" letter-spacing="3" fill="#d6d0c7">LOGO SPACE</text>
+  </g>
+  <g class="heading" font-weight="900" font-size="172" fill="#f9f6f2" text-anchor="middle" letter-spacing="-2">
+    <text x="700.0" y="1420">Same place,</text>
+    <text x="700.0" y="1600">new key</text>
+  </g>
+  <g class="text" font-size="48" fill="#d6d0c7" text-anchor="middle">
+    <text x="700.0" y="1720">Pentatonic shapes, the circle of fifths,</text>
+    <text x="700.0" y="1786">and the arithmetic of ℤ₁₂</text>
+  </g>
+  <text x="700.0" y="1960" class="heading" font-weight="700" font-size="60" letter-spacing="8" text-anchor="middle" fill="#f8bd2c">INDIGO APE</text>
+</svg>

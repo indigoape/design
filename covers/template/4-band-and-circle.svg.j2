@@ -1,0 +1,51 @@
+{#
+  Draft 4, "Band and circle" (owner feedback on PR 5): draft 2's pale Flag page and Double
+  Yellow band with the author, and draft 3's twelve keys in circle-of-fifths order.
+
+  The five Double Yellow dots are the pentatonic notes (five neighbours on the circle), the hook.
+  Double Yellow is 1.58:1 on Flag, under the 3:1 that graphics need, so each yellow dot has a
+  Pitch outline (decision 0001). The other seven dots are Liver Patina (7.28:1), the ring Grit
+  (4.73:1). If the draft sets "seven_outline", a Liver Patina arc runs under the seven
+  neighbours that make a major scale (the pentatonic five plus two), to show where the book goes.
+
+  The logo space sits in the band, not the circle: the band is the brand frame and stays the
+  same on every book, while the circle is this book's art and is better left whole.
+#}
+{% extends "_base.svg.j2" %}
+{% import "_macros.svg.j2" as m with context %}
+{% block art %}
+  {% set cx, cy, r = 530, 600, 330 %}
+  {% set pi = 3.141592653589793 %}
+  <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
+  <rect x="1060" y="0" width="{{ W - 1060 }}" height="{{ H }}" fill="{{ pair.author.bg }}"/>
+  {{ m.logo_space(1100, 120, 260, pair['logo-space label'].fg) }}
+  <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="{{ f.bold }}" font-size="72" letter-spacing="8" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
+
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ pair.ring.fg }}" stroke-width="4"/>
+  {% if d.get('seven_outline') %}
+    {% set a0 = (-1 * 30 - 90) * pi / 180 %}
+    {% set a1 = (5 * 30 - 90) * pi / 180 %}
+    <path d="M {{ '%.1f' % (cx + r * cos(a0)) }} {{ '%.1f' % (cy + r * sin(a0)) }} A {{ r }} {{ r }} 0 0 1 {{ '%.1f' % (cx + r * cos(a1)) }} {{ '%.1f' % (cy + r * sin(a1)) }}" fill="none" stroke="{{ pair['seven-note outline'].fg }}" stroke-width="84" stroke-linecap="round"/>
+    <path d="M {{ '%.1f' % (cx + r * cos(a0)) }} {{ '%.1f' % (cy + r * sin(a0)) }} A {{ r }} {{ r }} 0 0 1 {{ '%.1f' % (cx + r * cos(a1)) }} {{ '%.1f' % (cy + r * sin(a1)) }}" fill="none" stroke="{{ pair['seven-note outline'].bg }}" stroke-width="68" stroke-linecap="round"/>
+  {% endif %}
+  {% for i in range(12) %}
+    {% set a = (i * 30 - 90) * pi / 180 %}
+    {% if i < 5 %}
+    <circle cx="{{ '%.1f' % (cx + r * cos(a)) }}" cy="{{ '%.1f' % (cy + r * sin(a)) }}" r="40" fill="{{ deco['pentatonic dot fill'] }}" stroke="{{ pair['pentatonic dot outline'].fg }}" stroke-width="5"/>
+    {% else %}
+    <circle cx="{{ '%.1f' % (cx + r * cos(a)) }}" cy="{{ '%.1f' % (cy + r * sin(a)) }}" r="24" fill="{{ pair.rule.fg }}"/>
+    {% endif %}
+  {% endfor %}
+
+  <g class="heading" font-weight="{{ f.heavy }}" font-size="158" fill="{{ pair.title.fg }}" letter-spacing="-2">
+  {% for line in d.title_lines %}
+    <text x="110" y="{{ 1210 + loop.index0 * 165 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <rect x="120" y="1460" width="240" height="12" fill="{{ pair.rule.fg }}"/>
+  <g class="text" font-size="50" fill="{{ pair.subtitle.fg }}">
+  {% for line in d.subtitle_lines %}
+    <text x="120" y="{{ 1570 + loop.index0 * 70 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+{% endblock %}

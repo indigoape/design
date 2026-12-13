@@ -1,0 +1,67 @@
+{#
+  Draft 5, "Band and tiers" (owner's pick of 4a, with the circle redrawn). The pale Flag page
+  and Double Yellow band of draft 4; the twelve keys in circle-of-fifths order, from the top
+  clockwise (in C: C G D A E B F# C# Ab Eb Bb F).
+
+  The book in one picture, in three tiers of fill, with no loop and no labels:
+    5 notes, the pentatonic hook (C G D A E): Double Yellow, with a Pitch outline, because
+      Double Yellow is 1.58:1 on Flag and graphics need 3:1;
+    + 2 for the major scale (F and B): Liver Patina (7.28:1);
+    + 1 for the sixth-diminished scale (the flat 6, Ab): Dock Red (6.05:1). Sandstone is not
+      in the accepted tokens, so Dock Red is used; on a cover it carries no error meaning.
+  The other four keys are small Grit dots (4.73:1) on a Kerb ring (decoration only).
+  Minor is the relative minor of the same notes, so it needs no mark.
+
+  If the draft sets "dim_square", a thin Grit square joins B D F Ab (positions 5, 2, 11, 8):
+  the diminished seventh that the sixth-diminished scale alternates with C6 (C E G A).
+
+  The logo space stays in the band: the band is the frame that repeats on every book.
+#}
+{% extends "_base.svg.j2" %}
+{% import "_macros.svg.j2" as m with context %}
+{% block art %}
+  {% set cx, cy, r = 530, 600, 330 %}
+  {% set pi = 3.141592653589793 %}
+  {% set penta = [0, 1, 2, 3, 4] %}
+  {% set major = [5, 11] %}
+  {% set flat6 = [8] %}
+  <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
+  <rect x="1060" y="0" width="{{ W - 1060 }}" height="{{ H }}" fill="{{ pair.author.bg }}"/>
+  {{ m.logo_space(1100, 120, 260, pair['logo-space label'].fg) }}
+  <text transform="translate(1270 1980) rotate(-90)" class="heading" font-weight="{{ f.bold }}" font-size="72" letter-spacing="8" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
+
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ deco.ring }}" stroke-width="4"/>
+  {% if d.get('dim_square') %}
+    {% set pts = [] %}
+    {% for i in [5, 2, 11, 8] %}
+      {% set a = (i * 30 - 90) * pi / 180 %}
+      {% set _ = pts.append('%.1f,%.1f' % (cx + r * cos(a), cy + r * sin(a))) %}
+    {% endfor %}
+    <polygon points="{{ pts | join(' ') }}" fill="none" stroke="{{ pair['diminished square'].fg }}" stroke-width="5" stroke-linejoin="round"/>
+  {% endif %}
+  {% for i in range(12) %}
+    {% set a = (i * 30 - 90) * pi / 180 %}
+    {% set x, y = '%.1f' % (cx + r * cos(a)), '%.1f' % (cy + r * sin(a)) %}
+    {% if i in penta %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="42" fill="{{ deco['pentatonic dot fill'] }}" stroke="{{ pair['pentatonic dot outline'].fg }}" stroke-width="5"/>
+    {% elif i in major %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ pair.rule.fg }}"/>
+    {% elif i in flat6 %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="34" fill="{{ pair['flat-6 dot'].fg }}"/>
+    {% else %}
+    <circle cx="{{ x }}" cy="{{ y }}" r="14" fill="{{ pair['other keys'].fg }}"/>
+    {% endif %}
+  {% endfor %}
+
+  <g class="heading" font-weight="{{ f.heavy }}" font-size="158" fill="{{ pair.title.fg }}" letter-spacing="-2">
+  {% for line in d.title_lines %}
+    <text x="110" y="{{ 1210 + loop.index0 * 165 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <rect x="120" y="1460" width="240" height="12" fill="{{ pair.rule.fg }}"/>
+  <g class="text" font-size="50" fill="{{ pair.subtitle.fg }}">
+  {% for line in d.subtitle_lines %}
+    <text x="120" y="{{ 1570 + loop.index0 * 70 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+{% endblock %}

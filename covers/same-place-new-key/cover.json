@@ -1,0 +1,196 @@
+{
+  "$comment": "The arrangement for the cover drafts, as data. build.py reads it and fills each layout template with this text. Templates take every colour from the pairs here: text_pairs (4.5:1), graphic_pairs (3:1, graphics that carry meaning) and decorative (no contrast needed, with the reason). The build checks every pair, then checks that the drawn SVG uses no other colour.",
+  "book": {
+    "source": "indigoape/music-handbook, _quarto.yml on main at 07929ff (book.title, book.subtitle, book.author); the subtitle is in its CHANGELOG under 1.1.1. Read 2026-12-12",
+    "title": "Same place, new key",
+    "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+    "author": "Indigo Ape"
+  },
+  "size": {
+    "width": 1400,
+    "height": 2100,
+    "source": "Apple Books asset guide: cover art at least 1400 px on the shorter axis, RGB, JPEG or PNG (no ratio given). 2:3 follows Standard Ebooks (exactly 1400 by 2100)."
+  },
+  "cover": {
+    "draft": "5b-band-tiers-square",
+    "chosen": "By the owner on PR 5, 2026-12-12"
+  },
+  "drafts": [
+    {
+      "id": "1-double-yellow",
+      "name": "Double yellow lines",
+      "template": "1-double-yellow.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "flag", "bg": "liver-patina" },
+        { "text": "subtitle", "fg": "flag", "bg": "liver-patina" },
+        { "text": "author", "fg": "double-yellow", "bg": "liver-patina" },
+        { "text": "logo-space label", "fg": "flag", "bg": "liver-patina" }
+      ],
+      "graphic_pairs": [
+        { "text": "double yellow lines", "fg": "double-yellow", "bg": "liver-patina" }
+      ]
+    },
+    {
+      "id": "2-flag-page",
+      "name": "Flag page with a yellow column",
+      "template": "2-flag-page.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
+      "title_lines": ["Same", "place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes,", "the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ]
+    },
+    {
+      "id": "3-twelve-steps",
+      "name": "Twelve steps on dark",
+      "template": "3-twelve-steps.svg.j2",
+      "subtitle": "Pentatonic shapes, the circle of fifths, and the arithmetic of ℤ₁₂",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes, the circle of fifths,", "and the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "flag", "bg": "wet-tarmac" },
+        { "text": "subtitle", "fg": "kerb", "bg": "wet-tarmac" },
+        { "text": "author", "fg": "double-yellow", "bg": "wet-tarmac" },
+        { "text": "logo-space label", "fg": "kerb", "bg": "wet-tarmac" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dots", "fg": "double-yellow", "bg": "wet-tarmac" },
+        { "text": "other dots", "fg": "liver-patina-tint", "bg": "wet-tarmac" },
+        { "text": "ring", "fg": "grit", "bg": "wet-tarmac" }
+      ]
+    },
+    {
+      "id": "4a-band-and-circle",
+      "name": "Band and circle, subtitle option a, with the seven-note outline",
+      "template": "4-band-and-circle.svg.j2",
+      "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+      "seven_outline": true,
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" },
+        { "text": "seven-note outline", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
+      ]
+    },
+    {
+      "id": "4b-band-and-circle",
+      "name": "Band and circle, subtitle option b",
+      "template": "4-band-and-circle.svg.j2",
+      "subtitle": "Pentatonic shapes and the circle of fifths, on to Barry Harris’s sixth-diminished scales",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes and the circle of fifths,", "on to Barry Harris’s", "sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
+      ]
+    },
+    {
+      "id": "4c-band-and-circle",
+      "name": "Band and circle, subtitle option c",
+      "template": "4-band-and-circle.svg.j2",
+      "subtitle": "Pentatonic shapes, then major, minor and diminished, in the arithmetic of ℤ₁₂",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["Pentatonic shapes, then major,", "minor and diminished,", "in the arithmetic of ℤ₁₂"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "other dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "ring", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" }
+      ]
+    },
+    {
+      "id": "5a-band-and-tiers",
+      "name": "Band and tiers: pentatonic, major, flat 6",
+      "template": "5-band-and-tiers.svg.j2",
+      "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
+        { "text": "other keys", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },
+        { "use": "ring", "colour": "kerb", "why": "a guide only; the dots carry the meaning" }
+      ]
+    },
+    {
+      "id": "5b-band-tiers-square",
+      "name": "Band and tiers, with the diminished square",
+      "template": "5-band-and-tiers.svg.j2",
+      "subtitle": "From pentatonic shapes to major, minor and sixth-diminished scales",
+      "dim_square": true,
+      "title_lines": ["Same place,", "new key"],
+      "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "text_pairs": [
+        { "text": "title", "fg": "liver-patina", "bg": "flag" },
+        { "text": "subtitle", "fg": "pitch", "bg": "flag" },
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
+        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+      ],
+      "graphic_pairs": [
+        { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
+        { "text": "major-scale dots", "fg": "liver-patina", "bg": "flag" },
+        { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
+        { "text": "other keys", "fg": "grit", "bg": "flag" },
+        { "text": "diminished square", "fg": "grit", "bg": "flag" },
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+      ],
+      "decorative": [
+        { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },
+        { "use": "ring", "colour": "kerb", "why": "a guide only; the dots carry the meaning" }
+      ]
+    }
+  ]
+}

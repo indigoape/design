@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{#
+  Indigo Ape cover template: the shared frame.
+  Fixed size from cover.json (1400 x 2100). Colours come only from tokens/tokens.json (c),
+  fonts only from the font tokens (f). A layout extends this and fills the "art" block.
+  Text stays as text here; the EPUB build turns it into paths (as Standard Ebooks does).
+#}
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ W }}" height="{{ H }}" viewBox="0 0 {{ W }} {{ H }}" role="img" aria-label="{{ book.title }}: {{ d.get('subtitle', book.subtitle) }}. {{ book.author }}.">
+  <title>{{ book.title }}</title>
+  <style>
+{{ font_faces | safe }}
+    .heading { font-family: {{ f.heading | safe }}; }
+    .text { font-family: {{ f.text | safe }}; }
+    .mono { font-family: {{ f.mono | safe }}; }
+  </style>
+{% block art %}{% endblock %}
+</svg>

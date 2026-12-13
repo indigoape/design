@@ -1,0 +1,28 @@
+{#
+  Draft 3, "Twelve steps on dark". Wet Tarmac ground. Twelve dots on a circle stand for the
+  twelve keys (Z12) in circle-of-fifths order; five neighbours are Double Yellow, a pentatonic
+  set. The logo space sits in the middle of the ring. Title centred below.
+#}
+{% extends "_base.svg.j2" %}
+{% import "_macros.svg.j2" as m with context %}
+{% block art %}
+  {% set cx, cy, r = 700, 720, 420 %}
+  <rect width="{{ W }}" height="{{ H }}" fill="{{ pair.title.bg }}"/>
+  <circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="none" stroke="{{ pair.ring.fg }}" stroke-width="4"/>
+  {% for i in range(12) %}
+    {% set a = (i * 30 - 90) * 3.141592653589793 / 180 %}
+    <circle cx="{{ '%.1f' % (cx + r * cos(a)) }}" cy="{{ '%.1f' % (cy + r * sin(a)) }}" r="{{ 46 if i < 5 else 30 }}" fill="{{ pair['pentatonic dots'].fg if i < 5 else pair['other dots'].fg }}"/>
+  {% endfor %}
+  {{ m.logo_space(cx - 170, cy - 170, 340, pair['logo-space label'].fg) }}
+  <g class="heading" font-weight="{{ f.heavy }}" font-size="172" fill="{{ pair.title.fg }}" text-anchor="middle" letter-spacing="-2">
+  {% for line in d.title_lines %}
+    <text x="{{ W / 2 }}" y="{{ 1420 + loop.index0 * 180 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <g class="text" font-size="48" fill="{{ pair.subtitle.fg }}" text-anchor="middle">
+  {% for line in d.subtitle_lines %}
+    <text x="{{ W / 2 }}" y="{{ 1720 + loop.index0 * 66 }}">{{ line }}</text>
+  {% endfor %}
+  </g>
+  <text x="{{ W / 2 }}" y="1960" class="heading" font-weight="{{ f.bold }}" font-size="60" letter-spacing="8" text-anchor="middle" fill="{{ pair.author.fg }}">{{ book.author | upper }}</text>
+{% endblock %}
