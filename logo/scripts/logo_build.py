@@ -1,22 +1,25 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["jinja2==3.1.5", "pillow==13.0.0"]
+# dependencies = ["jinja2==3.1.5", "pillow==13.0.0", "skia-pathops==0.8.0.post2", "fonttools==4.55.3"]
 # ///
-"""Build the round-1 logo concepts from logo/concepts.json and tokens/tokens.json.
+"""Build logo concepts from a round's concepts.json and tokens/tokens.json.
 
-    uv run logo/scripts/logo_build.py
+    uv run logo/scripts/logo_build.py                            # round 1: logo/concepts.json
+    uv run logo/scripts/logo_build.py logo/round-2/concepts.json # round 2
+
+Each round writes beside its own concepts.json: concepts/, views/ and contrast.md.
 
 Reuses the cover build (covers/scripts/build.py): the same token reader, WCAG contrast sum,
 drawn-colour check, headless Chrome and screenshot. For each concept and variant this:
 
 1. checks every declared pair (mark on background, detail on mark) at 3:1, that every colour is
    a token, and that the concept keeps to the teardown's colour limit; nothing is drawn if not;
-2. writes logo/concepts/<id>/<variant>.svg (transparent background) and checks the drawn SVG
+2. writes concepts/<id>/<variant>.svg (transparent background) and checks the drawn SVG
    uses no colour outside its pairs;
 3. renders the one-colour mark at 512 px and counts its regions (shapes plus holes, as the
    teardown counts Simple Icons subpaths); stops above the limit.
 
-Then it renders the review views into logo/views/ and writes logo/contrast.md.
+Then it renders the review views into views/ and writes contrast.md.
 """
 
 import json
@@ -56,6 +59,8 @@ def shape_svg(s: dict) -> str:
     t = s["type"]
     if t == "circle":
         return f'<circle cx="{_num(s["cx"])}" cy="{_num(s["cy"])}" r="{_num(s["r"])}"/>'
+    if t == "ellipse":
+        return f'<ellipse cx="{_num(s["cx"])}" cy="{_num(s["cy"])}" rx="{_num(s["rx"])}" ry="{_num(s["ry"])}"/>'
     if t == "rect":
         rx = f' rx="{_num(s["rx"])}"' if s.get("rx") else ""
         return f'<rect x="{_num(s["x"])}" y="{_num(s["y"])}" width="{_num(s["w"])}" height="{_num(s["h"])}"{rx}/>'
@@ -72,10 +77,66 @@ def shape_svg(s: dict) -> str:
     sys.exit(f"unknown shape type {t!r}")
 
 
+def shape_d(s: dict) -> str:
+    """The shape as SVG path data, for the boolean operations."""
+    t = s["type"]
+    if t in ("circle", "ellipse"):
+        cx, cy = s["cx"], s["cy"]
+        rx, ry = (s["r"], s["r"]) if t == "circle" else (s["rx"], s["ry"])
+        return (f"M{_num(cx - rx)} {_num(cy)} A{_num(rx)} {_num(ry)} 0 1 0 {_num(cx + rx)} {_num(cy)} "
+                f"A{_num(rx)} {_num(ry)} 0 1 0 {_num(cx - rx)} {_num(cy)} Z")
+    if t == "rect":
+        x, y, w, h = s["x"], s["y"], s["w"], s["h"]
+        r = min(s.get("rx", 0), w / 2, h / 2)
+        if not r:
+            return f"M{_num(x)} {_num(y)} H{_num(x + w)} V{_num(y + h)} H{_num(x)} Z"
+        a = f"A{_num(r)} {_num(r)} 0 0 1"
+        return (f"M{_num(x + r)} {_num(y)} H{_num(x + w - r)} {a} {_num(x + w)} {_num(y + r)} "
+                f"V{_num(y + h - r)} {a} {_num(x + w - r)} {_num(y + h)} H{_num(x + r)} "
+                f"{a} {_num(x)} {_num(y + h - r)} V{_num(y + r)} {a} {_num(x + r)} {_num(y)} Z")
+    if t == "polygon":
+        (x0, y0), *rest = s["points"]
+        return f"M{_num(x0)} {_num(y0)} " + " ".join(f"L{_num(x)} {_num(y)}" for x, y in rest) + " Z"
+    return re.search(r' d="([^"]+)"', shape_svg(s)).group(1)  # sector
+
+
+def flatten(body: list[dict], holes: list[dict], over: list[dict]) -> str:
+    """(union of body) minus (union of holes), plus (union of over), as one path's data.
+
+    Boolean operations by skia-pathops (Skia's PathOps, as fontTools and picosvg use it); SVG path
+    parsing and writing by fontTools. Arcs become cubic curves.
+    """
+    import pathops
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.svgLib.path import parse_path
+
+    def union(shapes: list[dict]) -> "pathops.Path":
+        out = pathops.Path()
+        for s in shapes:
+            p = pathops.Path()
+            parse_path(shape_d(s), p.getPen())
+            out = pathops.op(out, p, pathops.PathOp.UNION)
+        return out
+
+    result = union(body)
+    if holes:
+        result = pathops.op(result, union(holes), pathops.PathOp.DIFFERENCE)
+    if over:
+        result = pathops.op(result, union(over), pathops.PathOp.UNION)
+    pen = SVGPathPen(None, ntos=lambda v: f"{round(v, 3):g}")
+    result.draw(pen)
+    return pen.getCommands()
+
+
 def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", size: int | None = None) -> str:
-    """The mark as a standalone SVG, transparent background. Holes are cut with a mask."""
+    """The mark as a standalone SVG, transparent background.
+
+    With "flatten" in the concept, the mark is one plain path with its holes cut out (no masks), so
+    it prints cleanly. Otherwise (round 1) holes are cut with a mask.
+    """
     shapes = concept["shapes"]
     body = [s for s in shapes if s.get("role", "body") == "body"]
+    over = [s for s in shapes if s.get("role") == "over"]
     detail = [s for s in shapes if s.get("role") == "detail"]
     holes = [s for s in shapes if s.get("role") == "hole"]
     if not variant.get("detail"):
@@ -85,6 +146,14 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOX} {BOX}"{wh} role="img" '
            f'aria-label="Indigo Ape logo concept: {concept["name"]}">',
            f"<title>Indigo Ape: {concept['name']}</title>"]
+    if concept.get("flatten"):
+        out.append(f'<path fill="{c[variant["mark"]]}" d="{flatten(body, holes, over)}"/>')
+        if detail:
+            out.append(f'<path fill="{c[variant["detail"]]}" d="{flatten(detail, [], [])}"/>')
+        out.append("</svg>")
+        return "\n".join(out) + "\n"
+    if over:
+        sys.exit(f"{concept['id']}: 'over' shapes need \"flatten\": true")
     mask = ""
     if holes:
         out.append(f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX}" height="{BOX}">'
@@ -216,7 +285,11 @@ for (const c of document.querySelectorAll('canvas[data-src]')) {
 def main() -> None:
     from PIL import Image
 
-    data = json.loads(CONCEPTS.read_text(encoding="utf-8"))
+    global OUT, VIEWS
+    src_json = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else CONCEPTS
+    here = src_json.parent  # each round writes beside its own concepts.json
+    OUT, VIEWS = here / "concepts", here / "views"
+    data = json.loads(src_json.read_text(encoding="utf-8"))
     tokens = load_tokens()
     c = colours(tokens)
     variants, limits = data["variants"], data["limits"]
@@ -229,7 +302,7 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
         for vid, v in variants.items():
             (d / f"{vid}.svg").write_text(mark_svg(k, v, c, vid), encoding="utf-8")
-    print(f"logo/concepts/: {len(data['concepts'])} concepts x {len(variants)} variants")
+    print(f"{here.relative_to(REPO)}/concepts/: {len(data['concepts'])} concepts x {len(variants)} variants")
 
     chrome = find_chrome()
     VIEWS.mkdir(exist_ok=True)
@@ -331,8 +404,9 @@ def main() -> None:
         for vid, el, fg, bg, r in rows[k["id"]]:
             lines.append(f"| {k['id']} | {regions[k['id']]} | {ncol} | {vid} | {el} | {fg} `{c[fg]}` | {bg} `{c[bg]}` "
                          f"| {r:.2f} | {AA_GRAPHIC:g} |")
-    (REPO / "logo" / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print("logo/views/: contact-sheet.png, monochrome.png, cover-band.png, avatars.png, avatars/*.png; logo/contrast.md")
+    (here / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    rel = here.relative_to(REPO)
+    print(f"{rel}/views/: contact-sheet.png, monochrome.png, cover-band.png, avatars.png, avatars/*.png; {rel}/contrast.md")
     for k in data["concepts"]:
         print(f"  {k['id']}: {regions[k['id']]} regions")
 

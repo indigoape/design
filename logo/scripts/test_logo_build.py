@@ -1,9 +1,11 @@
 """Tests for the rules in logo/scripts/logo_build.py. No Chrome or fonts needed.
 
-    uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 pytest logo/scripts/test_logo_build.py
+    uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 --with skia-pathops==0.8.0.post2 \
+        --with fonttools==4.55.3 pytest logo/scripts/test_logo_build.py
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -112,3 +114,50 @@ def test_committed_concepts_meet_the_limits():
         check_concept(c, data["variants"], C, data["limits"])
     assert data["limits"]["regions"] == 3  # research/logo-teardown.md, rule 1
     assert Path(data["limits"]["source"]).name == "logo-teardown.md"
+
+
+# Round 2: flattened masters (no masks), an ellipse type, and shapes drawn over the holes.
+
+ROUND2 = CONCEPTS.parent / "round-2" / "concepts.json"
+
+
+def flat(**kw):
+    return concept(flatten=True, **kw)
+
+
+def path_d(svg: str) -> str:
+    return re.search(r' d="([^"]+)"', svg).group(1)
+
+
+def test_flattened_mark_has_no_mask_and_one_path():
+    svg = mark_svg(flat(), VARIANTS["light"], C)
+    assert "<mask" not in svg
+    assert svg.count("<path") == 1 and 'fill="#3a2786"' in svg
+
+
+def test_flattened_hole_is_cut_into_the_path():
+    assert len(re.findall(r"M", path_d(mark_svg(flat(), VARIANTS["light"], C)))) == 2  # disc and hole
+
+
+def test_over_shapes_are_added_after_the_holes():
+    # A bar drawn over the middle of the hole splits it in two: 3 contours.
+    c = flat(shapes=[*concept()["shapes"], {"type": "rect", "x": 20, "y": 48, "w": 60, "h": 4, "role": "over"}])
+    assert len(re.findall(r"M", path_d(mark_svg(c, VARIANTS["light"], C)))) == 3
+
+
+def test_ellipse_shape():
+    c = concept(shapes=[{"type": "ellipse", "cx": 50, "cy": 50, "rx": 30, "ry": 10}])
+    assert "<ellipse" in mark_svg(c, VARIANTS["light"], C)
+    assert "<path" in mark_svg({**c, "flatten": True}, VARIANTS["light"], C)
+
+
+def test_round_2_concepts_are_flat_one_colour_and_meet_the_limits():
+    data = json.loads(ROUND2.read_text(encoding="utf-8"))
+    assert [k["id"] for k in data["concepts"]] == ["a2a-subtle", "a2b-medium", "a2c-strong", "a2d-hand-up"]
+    for k in data["concepts"]:
+        assert k["flatten"] is True
+        assert all(s["type"] in {"circle", "ellipse", "rect", "polygon"} for s in k["shapes"])
+        assert not any(s.get("role") == "detail" for s in k["shapes"])  # one colour
+        check_concept(k, data["variants"], C, data["limits"])
+        for svg in (ROUND2.parent / "concepts" / k["id"]).glob("*.svg"):
+            assert "<mask" not in svg.read_text(encoding="utf-8"), svg

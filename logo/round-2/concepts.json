@@ -1,0 +1,120 @@
+{
+  "$comment": "Round 2 logo concepts, as data: concept A, chosen by the owner on PR 6, pushed towards an ape in three steps (subtle, medium, strong), plus the medium ape with a hand up. logo/scripts/logo_build.py draws every SVG and view from this file and tokens/tokens.json. Shapes are in a 100 by 100 box. role: body (the default), hole (cut out), over (added back after the holes are cut: the brow). flatten: the master is one plain path with the holes subtracted (skia-pathops), no masks. One colour; each mark is checked on its background at 3:1 (WCAG 2.2, 1.4.11).",
+  "round": 2,
+  "brief": "Owner, PR 6: keep A's construction, one colour, solid, 1 to 3 regions, but make it read as an ape: a heavier brow, broad shoulders and a chest bigger than the head, long arms to the ground with knuckles down instead of round feet, smaller ears set lower, no tail. Then: add the medium ape with one hand raised ('I'm here to help'), the other arm knuckles down.",
+  "limits": {
+    "regions": 3,
+    "colours": 1,
+    "source": "research/logo-teardown.md",
+    "why": "Rule 1: every reference with 1 to 3 regions reads at 16 px. Rule 2: one colour carries the mark (the owner chose a one-colour concept)."
+  },
+  "variants": {
+    "light": { "mark": "indigo", "detail": null, "bg": "flag", "why": "Decision 0001: Indigo is the logo mark only" },
+    "dark": { "mark": "indigo-tint", "detail": null, "bg": "wet-tarmac", "why": "role.dark.mark in the tokens. Indigo on Wet Tarmac is too dark to pass" },
+    "mono-black": { "mark": "pitch", "detail": null, "bg": "flag", "why": "One colour, for print in black ink" },
+    "mono-white": { "mark": "flag", "detail": null, "bg": "wet-tarmac", "why": "One colour, reversed, for a dark t-shirt" },
+    "band": { "mark": "indigo", "detail": null, "bg": "double-yellow", "why": "The cover's yellow band (cover 5b)" }
+  },
+  "cover": {
+    "source": "covers/same-place-new-key/cover-outlined.svg",
+    "logo_space": { "x": 1100, "y": 120, "size": 260, "from": "the logo-space placeholder in covers/same-place-new-key/cover.svg" }
+  },
+  "concepts": [
+    {
+      "id": "a2a-subtle",
+      "name": "A2a, subtle",
+      "pose": "front-facing, seated, knuckles on the ground",
+      "construction": "circles for head, ears, shoulders and chest; round-ended bars for arms, knuckles and seat; a thin flattened-circle brow",
+      "flatten": true,
+      "shapes": [
+        { "type": "circle", "cx": 50, "cy": 26, "r": 15, "part": "head" },
+        { "type": "circle", "cx": 34, "cy": 29, "r": 5.5, "part": "ear" },
+        { "type": "circle", "cx": 66, "cy": 29, "r": 5.5, "part": "ear" },
+        { "type": "circle", "cx": 35, "cy": 50, "r": 14, "part": "shoulder" },
+        { "type": "circle", "cx": 65, "cy": 50, "r": 14, "part": "shoulder" },
+        { "type": "circle", "cx": 50, "cy": 60, "r": 23, "part": "chest" },
+        { "type": "rect", "x": 31, "y": 72, "w": 38, "h": 18, "rx": 9, "part": "seat" },
+        { "type": "rect", "x": 17, "y": 48, "w": 12, "h": 40, "rx": 6, "part": "arm" },
+        { "type": "rect", "x": 71, "y": 48, "w": 12, "h": 40, "rx": 6, "part": "arm" },
+        { "type": "rect", "x": 15, "y": 84, "w": 16, "h": 8, "rx": 4, "part": "knuckles" },
+        { "type": "rect", "x": 69, "y": 84, "w": 16, "h": 8, "rx": 4, "part": "knuckles" },
+        { "type": "circle", "cx": 44.5, "cy": 25, "r": 6, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 55.5, "cy": 25, "r": 6, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 50, "cy": 32, "r": 7, "role": "hole", "part": "face" },
+        { "type": "ellipse", "cx": 50, "cy": 21, "rx": 12, "ry": 3, "role": "over", "part": "brow" }
+      ]
+    },
+    {
+      "id": "a2b-medium",
+      "name": "A2b, medium",
+      "pose": "front-facing, seated, knuckles on the ground",
+      "construction": "as A2a, with a smaller head set into broader shoulders, longer arms and a heavier brow",
+      "flatten": true,
+      "shapes": [
+        { "type": "circle", "cx": 50, "cy": 27, "r": 13, "part": "head" },
+        { "type": "circle", "cx": 37, "cy": 31, "r": 4.5, "part": "ear" },
+        { "type": "circle", "cx": 63, "cy": 31, "r": 4.5, "part": "ear" },
+        { "type": "circle", "cx": 33, "cy": 48, "r": 15, "part": "shoulder" },
+        { "type": "circle", "cx": 67, "cy": 48, "r": 15, "part": "shoulder" },
+        { "type": "circle", "cx": 50, "cy": 60, "r": 24, "part": "chest" },
+        { "type": "rect", "x": 30, "y": 70, "w": 40, "h": 20, "rx": 10, "part": "seat" },
+        { "type": "rect", "x": 13, "y": 46, "w": 13, "h": 44, "rx": 6.5, "part": "arm" },
+        { "type": "rect", "x": 74, "y": 46, "w": 13, "h": 44, "rx": 6.5, "part": "arm" },
+        { "type": "rect", "x": 10, "y": 86, "w": 18, "h": 8, "rx": 4, "part": "knuckles" },
+        { "type": "rect", "x": 72, "y": 86, "w": 18, "h": 8, "rx": 4, "part": "knuckles" },
+        { "type": "circle", "cx": 45, "cy": 27, "r": 5.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 55, "cy": 27, "r": 5.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 50, "cy": 33, "r": 6.5, "role": "hole", "part": "face" },
+        { "type": "ellipse", "cx": 50, "cy": 23.5, "rx": 12, "ry": 4, "role": "over", "part": "brow" }
+      ]
+    },
+    {
+      "id": "a2c-strong",
+      "name": "A2c, strong",
+      "pose": "front-facing, seated, hunched, knuckles wide on the ground",
+      "construction": "as A2b, with a small head sunk between massive shoulders, a heavy brow and the longest arms",
+      "flatten": true,
+      "shapes": [
+        { "type": "circle", "cx": 50, "cy": 25, "r": 11, "part": "head" },
+        { "type": "rect", "x": 39, "y": 26, "w": 22, "h": 10, "part": "neck, fills the gaps between head, ears and shoulders" },
+        { "type": "circle", "cx": 39, "cy": 29, "r": 3.5, "part": "ear" },
+        { "type": "circle", "cx": 61, "cy": 29, "r": 3.5, "part": "ear" },
+        { "type": "circle", "cx": 29, "cy": 44, "r": 17, "part": "shoulder" },
+        { "type": "circle", "cx": 71, "cy": 44, "r": 17, "part": "shoulder" },
+        { "type": "circle", "cx": 50, "cy": 56, "r": 25, "part": "chest" },
+        { "type": "rect", "x": 30, "y": 68, "w": 40, "h": 22, "rx": 11, "part": "seat" },
+        { "type": "rect", "x": 6, "y": 40, "w": 14, "h": 50, "rx": 7, "part": "arm" },
+        { "type": "rect", "x": 80, "y": 40, "w": 14, "h": 50, "rx": 7, "part": "arm" },
+        { "type": "rect", "x": 3, "y": 86, "w": 20, "h": 9, "rx": 4.5, "part": "knuckles" },
+        { "type": "rect", "x": 77, "y": 86, "w": 20, "h": 9, "rx": 4.5, "part": "knuckles" },
+        { "type": "circle", "cx": 46, "cy": 27, "r": 4, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 54, "cy": 27, "r": 4, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 50, "cy": 32, "r": 5, "role": "hole", "part": "face" },
+        { "type": "ellipse", "cx": 50, "cy": 22.5, "rx": 10.5, "ry": 4, "role": "over", "part": "brow" }
+      ]
+    },
+    {
+      "id": "a2d-hand-up",
+      "name": "A2d, hand up",
+      "pose": "front-facing, seated, one hand raised ('I'm here to help'), the other knuckles down",
+      "construction": "A2b with its left arm raised: a 14-unit round-ended bar, as in concept D (just over 2 px at 16 px); the figure stays inside the box, so it fits the square avatar and logo space",
+      "flatten": true,
+      "shapes": [
+        { "type": "circle", "cx": 50, "cy": 27, "r": 13, "part": "head" },
+        { "type": "circle", "cx": 37, "cy": 31, "r": 4.5, "part": "ear" },
+        { "type": "circle", "cx": 63, "cy": 31, "r": 4.5, "part": "ear" },
+        { "type": "circle", "cx": 33, "cy": 48, "r": 15, "part": "shoulder" },
+        { "type": "circle", "cx": 67, "cy": 48, "r": 15, "part": "shoulder" },
+        { "type": "circle", "cx": 50, "cy": 60, "r": 24, "part": "chest" },
+        { "type": "rect", "x": 30, "y": 70, "w": 40, "h": 20, "rx": 10, "part": "seat" },
+        { "type": "rect", "x": 11, "y": 6, "w": 14, "h": 48, "rx": 7, "part": "raised arm, round-ended like concept D's (a ball hand read as a fist)" },
+        { "type": "rect", "x": 74, "y": 46, "w": 13, "h": 44, "rx": 6.5, "part": "arm" },
+        { "type": "rect", "x": 72, "y": 86, "w": 18, "h": 8, "rx": 4, "part": "knuckles" },
+        { "type": "circle", "cx": 45, "cy": 27, "r": 5.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 55, "cy": 27, "r": 5.5, "role": "hole", "part": "face" },
+        { "type": "circle", "cx": 50, "cy": 33, "r": 6.5, "role": "hole", "part": "face" },
+        { "type": "ellipse", "cx": 50, "cy": 23.5, "rx": 12, "ry": 4, "role": "over", "part": "brow" }
+      ]
+    }
+  ]
+}

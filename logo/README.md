@@ -1,7 +1,13 @@
 # Logo
 
-Round 1: four concepts for the owner to choose from (issue #1). Not a final logo yet: no clear
-space, minimum size, favicon or social card until one is chosen.
+Concepts for the owner to choose from (issue #1). Not a final logo yet: no clear space, minimum
+size, favicon or social card until one is chosen.
+
+- **Round 1** (`concepts.json`, `concepts/`, `views/`, `contrast.md`): four concepts, A to D.
+  The owner chose A, which read as a monkey or teddy bear.
+- **Round 2** (`round-2/`): A pushed towards an ape (heavier brow, small head, broad shoulders,
+  long arms with knuckles down, small low ears) in three steps, A2a to A2c, plus A2d, the medium
+  ape with one hand up. Masters are flattened: one plain path each, no masks.
 
 The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
 shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
@@ -9,7 +15,7 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
 | Path | What |
 | --- | --- |
 | `concepts.json` | The concepts as data: shapes in a 100 by 100 box, the variants and their token colours, and the limits from the [teardown](../research/logo-teardown.md) |
-| `scripts/logo_build.py` | Draws every SVG and view from `concepts.json` and `tokens/tokens.json` |
+| `scripts/logo_build.py` | Draws every SVG and view from a round's `concepts.json` and `tokens/tokens.json`, into that round's folder |
 | `concepts/<id>/<variant>.svg` | Each concept in five variants: `light` (Indigo), `dark` (Indigo Tint), `mono-black`, `mono-white`, `band` (for the cover's yellow band) |
 | `views/` | `contact-sheet.png` (512, 64, 32, 16 px, light and dark), `monochrome.png`, `cover-band.png`, `avatars.png` and `avatars/<id>.png` (460 by 460) |
 | `contrast.md` | Every colour pair and its ratio, and each concept's region and colour count |
@@ -23,14 +29,18 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
   one-colour mark rendered at 512 px, so the count is of what is drawn, not of what is declared.
 - **Hand-built from primitives:** circles, rectangles, polygons and pie slices. No traced or
   generated art, and nothing from the reference marks.
-- Holes are cut with an SVG mask. For print or a cutting plotter, the chosen mark will be
-  flattened to plain paths.
+- **Round 2 masters have no masks.** With `"flatten": true` the build unites the body shapes,
+  subtracts the holes and adds back `over` shapes (the brow), using skia-pathops (Skia's PathOps,
+  as fontTools and picosvg use it), and writes one plain path. Round 1 keeps its masks, as
+  recorded.
 
 ## Build
 
 ```sh
-uv run logo/scripts/logo_build.py
-uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 pytest logo/scripts/test_logo_build.py
+uv run logo/scripts/logo_build.py                             # round 1
+uv run logo/scripts/logo_build.py logo/round-2/concepts.json  # round 2
+uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 --with skia-pathops==0.8.0.post2 \
+  --with fonttools==4.55.3 pytest logo/scripts/test_logo_build.py
 ```
 
 Rendering uses headless Google Chrome, as the cover build does (set `CHROME` for another
