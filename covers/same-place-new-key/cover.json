@@ -15,6 +15,18 @@
     "draft": "5b-band-tiers-square",
     "chosen": "By the owner on PR 5, 2026-12-12"
   },
+  "logo_inset": {
+    "why": "Owner, PR 6: the logo stays at the top of the band but must not span its width. Inset by the INDIGO APE text's side margin: the text's outline runs from x 1223 to 1270, so it is 130 px from the band's right edge (1400), measured from cover.jpg. The same 130 px at the top and both sides, so the logo is 340 - 2 x 130 = 80 px wide, centred in the band. build.py renders each option into drafts/logo-inset.png.",
+    "margin": 130,
+    "options": [
+      { "option": "a", "label": "(a) frameless bust, inset", "src": "logo/final/masters/frameless/band.svg",
+        "why": "50 units wide (hand to ground arm) from x 7, y 7: scale 80 / 50 = 1.6",
+        "x": 1178.8, "y": 118.8, "scale": 1.6 },
+      { "option": "b", "label": "(b) framed mark, inset", "src": "logo/final/masters/framed/band.svg",
+        "why": "64 units wide from x 0, y 0: scale 80 / 64 = 1.25",
+        "x": 1190, "y": 130, "scale": 1.25 }
+    ]
+  },
   "drafts": [
     {
       "id": "1-double-yellow",
@@ -174,9 +186,10 @@
       "title_lines": ["Same place,", "new key"],
       "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
       "logo": {
+        "option": "a",
         "src": "logo/final/masters/frameless/band.svg",
-        "why": "The frameless logo (decision 0003). Scale 6.8 fits its 50 units (hand to ground arm) to the band's 340 px, so the band's edges crop it; the head's top sits on the old logo space's top (y 120).",
-        "x": 1012.4, "y": 72.4, "scale": 6.8
+        "why": "Option a of logo_inset, for now (the owner has not chosen between a and b).",
+        "x": 1178.8, "y": 118.8, "scale": 1.6
       },
       "text_pairs": [
         { "text": "title", "fg": "liver-patina", "bg": "flag" },

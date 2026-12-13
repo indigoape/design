@@ -14,8 +14,10 @@ sheet is `final/views/sheet.png`.
 - **Framed** is the complete mark. The frame keeps the bust whole at small sizes and in a crop to
   a square or a circle.
 - **Frameless** is the bust with no frame, cut straight across the bottom. The straight cut always
-  sits on an edge: the bottom of the cover band's logo space or the bottom edge of a card. Never
-  float it with its cut in open space. The side edges of the band may crop it, as on the cover.
+  sits on an edge, such as the bottom edge of a card. Don't float it with its cut in open space.
+  **Open question:** the owner asked for the cover logo to be inset at the top of the band, and
+  not span its width. Inset, the frameless cut floats. `covers/same-place-new-key/drafts/logo-inset.png`
+  compares the inset frameless bust (on the cover for now) with the inset framed mark.
 
 ## Clear space and minimum sizes
 

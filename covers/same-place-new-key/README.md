@@ -39,9 +39,10 @@ Every text pair passes WCAG 2.2 AA at 4.5:1, and every graphic that carries mean
 ## The logo
 
 The frameless logo ([decision 0003](../../decisions/0003-logo.md)) is in the yellow band, from
-`logo/final/masters/frameless/band.svg`, placed by `logo` in cover.json. It is scaled so its
-hand and ground arm meet the band's edges, with the head's top on the old logo space's top
-(y 120) and the straight cut across the band.
+`logo/final/masters/frameless/band.svg`, placed by `logo` in cover.json. It sits at the top of
+the band, inset by the INDIGO APE text's side margin (130 px) on the top and both sides, so it is
+80 px wide and centred. `drafts/logo-inset.png` shows it beside the framed mark, inset the same
+way (`logo_inset` in cover.json). The owner has not chosen between the two yet.
 
 ## Fonts
 
