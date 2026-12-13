@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageDraw
 
-from logo_build import CONCEPTS, check_concept, count_regions, mark_svg
+from logo_build import CONCEPTS, check_concept, count_regions, expand_pixels, mark_svg
 
 C = {
     "flag": "#f9f6f2",
@@ -171,4 +171,73 @@ def test_later_rounds_are_flat_one_colour_and_meet_the_limits(round_dir, ids):
         svgs = sorted((path.parent / "concepts" / k["id"]).glob("*.svg"))
         assert len(svgs) == len(data["variants"])
         for svg in svgs:
+            assert "<mask" not in svg.read_text(encoding="utf-8"), svg
+
+
+# Polish: a grid per concept, capsules, and hinted pixel versions for 16 and 32 px.
+
+POLISH = CONCEPTS.parent / "polish" / "concepts.json"
+
+
+def test_capsule_is_a_round_ended_bar_between_two_points():
+    c = flat(shapes=[{"type": "capsule", "x1": 20, "y1": 20, "x2": 80, "y2": 80, "w": 10}])
+    svg = mark_svg(c, VARIANTS["light"], C)
+    assert svg.count("<path") == 1
+    assert "<path" in mark_svg({**c, "flatten": False}, VARIANTS["light"], C)
+
+
+def test_box_sets_the_grid():
+    c = flat(box=64, shapes=[{"type": "circle", "cx": 32, "cy": 32, "r": 20}])
+    assert 'viewBox="0 0 64 64"' in mark_svg(c, VARIANTS["light"], C)
+
+
+def test_expand_pixels_makes_one_rect_per_run():
+    shapes = expand_pixels(["##..", "#..#", "####", "...."])
+    assert sorted((s["x"], s["y"], s["w"], s["h"]) for s in shapes) == [
+        (0, 0, 2, 1), (0, 1, 1, 1), (0, 2, 4, 1), (3, 1, 1, 1)]
+    with pytest.raises(SystemExit, match="square"):
+        expand_pixels(["##", "#"])
+
+
+def test_pixel_concept_flattens_to_one_path_with_its_hole():
+    c = flat(box=4, pixels=["####", "#..#", "####", "...."], shapes=[])
+    d = path_d(mark_svg(c, VARIANTS["light"], C))
+    assert len(re.findall(r"M", d)) == 2
+
+
+def _numbers(s: dict) -> list[float]:
+    out = []
+    for k, v in s.items():
+        if k in ("type", "part", "role", "limb"):
+            continue
+        out += [x for p in v for x in p] if k == "points" else [v]
+    return out
+
+
+def test_polished_master_is_on_its_grid_with_one_radius_family_and_matched_limbs():
+    data = json.loads(POLISH.read_text(encoding="utf-8"))
+    master = next(k for k in data["concepts"] if k["id"] == "a3c-polished")
+    assert master["box"] in (48, 64, 512) and master["flatten"] is True
+    for s in master["shapes"]:
+        assert all(float(v).is_integer() for v in _numbers(s)), s  # whole units
+        if s["type"] == "rect":
+            assert s["rx"] * 2 == min(s["w"], s["h"]), s  # every bar has fully round ends
+    widths = {s["limb"]: (s["w"] if s["type"] == "capsule" else min(s["w"], s["h"]))
+              for s in master["shapes"] if "limb" in s}
+    assert widths["raised arm"] == widths["ground arm"] == 2 * widths["thumb"]
+
+
+def test_hinted_versions_are_pixel_grids_at_16_and_32():
+    data = json.loads(POLISH.read_text(encoding="utf-8"))
+    hinted = {k["box"]: k for k in data["concepts"] if "pixels" in k}
+    assert sorted(hinted) == [16, 32]
+    for box, k in hinted.items():
+        assert len(k["pixels"]) == box and all(len(r) == box and set(r) <= {"#", "."} for r in k["pixels"])
+
+
+def test_polish_concepts_meet_the_limits():
+    data = json.loads(POLISH.read_text(encoding="utf-8"))
+    for k in data["concepts"]:
+        check_concept(k, data["variants"], C, data["limits"])
+        for svg in (POLISH.parent / "concepts" / k["id"]).glob("*.svg"):
             assert "<mask" not in svg.read_text(encoding="utf-8"), svg

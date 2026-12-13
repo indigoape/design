@@ -11,6 +11,14 @@ size, favicon or social card until one is chosen.
 - **Round 3** (`round-3/`): the owner chose A2a's body with A2d's raised arm, a mitten hand that
   waves, and a friendlier face: no brow band, brows that arch up, a rounder face with a smile at
   the bottom. A3a to A3c differ in the expression.
+- **Polish** (`polish/`): the owner chose A3c. `a3c-polished` is the same design on a 64-unit
+  grid: whole-unit centres and radii, bars with fully round ends (radius half the width), arms
+  8 wide and the thumb 4, the arms' outer edges tangent to the shoulders, the mitten's lower end
+  concentric with the wrist, 2 units clear between ears and shoulders and between seat and
+  knuckles, and the figure placed halfway between its box centre and its ink centroid so it
+  sits centred in a square. `a3c-hinted-32` and `a3c-hinted-16` are drawn pixel by pixel for
+  favicons and small icons only (thumb merged, ears enlarged, every edge on a pixel).
+  `views/before-after.png` compares it with round 3, with the joins enlarged.
 
 The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
 shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
@@ -30,8 +38,9 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
   contrast sum and drawn-colour check, and stops if either fails.
 - **At most 3 regions and 2 colours** (teardown rules 1 and 2). Regions are measured from the
   one-colour mark rendered at 512 px, so the count is of what is drawn, not of what is declared.
-- **Hand-built from primitives:** circles, rectangles, polygons and pie slices. No traced or
-  generated art, and nothing from the reference marks.
+- **Hand-built from primitives:** circles, ellipses, rectangles, polygons, pie slices and
+  capsules (a bar of a given width with round ends between two points); the hinted versions
+  from pixel rows. No traced or generated art, and nothing from the reference marks.
 - **Masters from round 2 on have no masks.** With `"flatten": true` the build unites the body shapes,
   subtracts the holes and adds back `over` shapes (round 2's brow), using skia-pathops (Skia's PathOps,
   as fontTools and picosvg use it), and writes one plain path. Round 1 keeps its masks, as
@@ -43,6 +52,7 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
 uv run logo/scripts/logo_build.py                             # round 1
 uv run logo/scripts/logo_build.py logo/round-2/concepts.json  # round 2
 uv run logo/scripts/logo_build.py logo/round-3/concepts.json  # round 3
+uv run logo/scripts/logo_build.py logo/polish/concepts.json   # polish of A3c
 uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 --with skia-pathops==0.8.0.post2 \
   --with fonttools==4.55.3 pytest logo/scripts/test_logo_build.py
 ```

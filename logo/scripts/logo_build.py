@@ -66,6 +66,8 @@ def shape_svg(s: dict) -> str:
         return f'<rect x="{_num(s["x"])}" y="{_num(s["y"])}" width="{_num(s["w"])}" height="{_num(s["h"])}"{rx}/>'
     if t == "polygon":
         return '<polygon points="' + " ".join(f"{_num(x)},{_num(y)}" for x, y in s["points"]) + '"/>'
+    if t == "capsule":
+        return f'<path d="{capsule_d(s)}"/>'
     if t == "sector":
         # A pie slice from angle start to end (degrees, clockwise from +x, SVG y down).
         cx, cy, r, a0, a1 = s["cx"], s["cy"], s["r"], math.radians(s["start"]), math.radians(s["end"])
@@ -77,9 +79,35 @@ def shape_svg(s: dict) -> str:
     sys.exit(f"unknown shape type {t!r}")
 
 
+def capsule_d(s: dict) -> str:
+    """A bar of width w with fully round ends, from (x1, y1) to (x2, y2): a stroked line, as a shape."""
+    x1, y1, x2, y2, r = s["x1"], s["y1"], s["x2"], s["y2"], s["w"] / 2
+    length = math.hypot(x2 - x1, y2 - y1)
+    nx, ny = -(y2 - y1) / length * r, (x2 - x1) / length * r
+
+    def f(v: float) -> str:
+        return f"{round(v, 3):g}"
+
+    return (f"M{f(x1 + nx)} {f(y1 + ny)} L{f(x2 + nx)} {f(y2 + ny)} A{f(r)} {f(r)} 0 0 0 {f(x2 - nx)} {f(y2 - ny)} "
+            f"L{f(x1 - nx)} {f(y1 - ny)} A{f(r)} {f(r)} 0 0 0 {f(x1 + nx)} {f(y1 + ny)} Z")
+
+
+def expand_pixels(rows: list[str]) -> list[dict]:
+    """Pixel rows ('#' ink, '.' clear) as one rect per horizontal run, for the hinted small sizes."""
+    if any(len(r) != len(rows) for r in rows):
+        sys.exit("pixels must be square: as many rows as columns")
+    out = []
+    for y, row in enumerate(rows):
+        for m in re.finditer(r"#+", row):
+            out.append({"type": "rect", "x": m.start(), "y": y, "w": m.end() - m.start(), "h": 1, "part": "pixels"})
+    return out
+
+
 def shape_d(s: dict) -> str:
     """The shape as SVG path data, for the boolean operations."""
     t = s["type"]
+    if t == "capsule":
+        return capsule_d(s)
     if t in ("circle", "ellipse"):
         cx, cy = s["cx"], s["cy"]
         rx, ry = (s["r"], s["r"]) if t == "circle" else (s["rx"], s["ry"])
@@ -134,7 +162,8 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
     With "flatten" in the concept, the mark is one plain path with its holes cut out (no masks), so
     it prints cleanly. Otherwise (round 1) holes are cut with a mask.
     """
-    shapes = concept["shapes"]
+    shapes = expand_pixels(concept["pixels"]) + concept["shapes"] if "pixels" in concept else concept["shapes"]
+    box = concept.get("box", BOX)
     body = [s for s in shapes if s.get("role", "body") == "body"]
     over = [s for s in shapes if s.get("role") == "over"]
     detail = [s for s in shapes if s.get("role") == "detail"]
@@ -143,7 +172,7 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
         holes, detail = holes + detail, []
     mid = f"m-{concept['id']}-{vid}"
     wh = f' width="{size}" height="{size}"' if size else ""
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOX} {BOX}"{wh} role="img" '
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}"{wh} role="img" '
            f'aria-label="Indigo Ape logo concept: {concept["name"]}">',
            f"<title>Indigo Ape: {concept['name']}</title>"]
     if concept.get("flatten"):
@@ -156,8 +185,8 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
         sys.exit(f"{concept['id']}: 'over' shapes need \"flatten\": true")
     mask = ""
     if holes:
-        out.append(f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX}" height="{BOX}">'
-                   f'<rect width="{BOX}" height="{BOX}" fill="#fff"/><g fill="#000">'
+        out.append(f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{box}" height="{box}">'
+                   f'<rect width="{box}" height="{box}" fill="#fff"/><g fill="#000">'
                    + "".join(shape_svg(s) for s in holes) + "</g></mask></defs>")
         mask = f' mask="url(#{mid})"'
     out.append(f'<g fill="{c[variant["mark"]]}"{mask}>' + "".join(shape_svg(s) for s in body) + "</g>")
@@ -268,18 +297,59 @@ SHEET_CSS = (
 )
 
 
-def zoom16(src: str, bg: str) -> str:
-    """The 16 px raster, enlarged 4 times with no smoothing, so the sheet shows what 16 px loses."""
-    return (f"<figure><canvas width=16 height=16 style='width:64px;height:64px' data-src='{src}' data-bg='{bg}'>"
-            "</canvas><figcaption>16 px, 4&times;</figcaption></figure>")
+def zoom16(src: str, bg: str, size: int = 16, caption: str | None = None) -> str:
+    """The raster at a small size, enlarged 4 times with no smoothing, so the sheet shows what it loses."""
+    cap = caption if caption is not None else f"{size} px, 4&times;"
+    return (f"<figure><canvas width={size} height={size} style='width:{4 * size}px;height:{4 * size}px' "
+            f"data-src='{src}' data-bg='{bg}'></canvas><figcaption>{cap}</figcaption></figure>")
 
 
 ZOOM_JS = """<script>
 for (const c of document.querySelectorAll('canvas[data-src]')) {
-  const i = new Image(); i.onload = () => { const x = c.getContext('2d');
-    x.fillStyle = c.dataset.bg; x.fillRect(0, 0, 16, 16); x.drawImage(i, 0, 0, 16, 16); };
+  const i = new Image(); i.onload = () => { const x = c.getContext('2d'); const n = c.width;
+    x.fillStyle = c.dataset.bg; x.fillRect(0, 0, n, n); x.drawImage(i, 0, 0, n, n); };
   i.src = c.dataset.src; }
 </script>"""
+
+
+def before_after_sheet(chrome: str, ba: dict, concepts: dict, variants: dict, c: dict, png: Path, tmp: Path) -> None:
+    """Before and after at 512, 64, 32 and 16 px on light and dark; the hinted small sizes beside the
+    master at the same size; and the joins enlarged 4 times (a 256 px render shown at 1024)."""
+    before = REPO / ba["before"]
+    after = OUT / ba["after"]
+    html = [SHEET_CSS]
+    for label, d in (("Before: round 3, A3c", before), ("After: polished", after)):
+        html.append(f"<h2>{label}</h2><div class=row>")
+        for vid in ("light", "dark"):
+            bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+            src = (d / f"{vid}.svg").as_uri()
+            html.append(f"<div class=panel style='background:{bg};color:{fg}'>")
+            for s in (512, 64, 32, 16):
+                html.append(f"<figure><img src='{src}' width={s} height={s}><figcaption>{s} px</figcaption></figure>")
+            html.append(zoom16(src, bg) + "</div>")
+        html.append("</div>")
+    html.append("<h2>Small sizes: before, polished master, and the hinted versions, each 4&times;</h2><div class=row>")
+    for vid in ("light", "dark"):
+        bg, fg = c[variants[vid]["bg"]], c["pitch"] if vid == "light" else c["flag"]
+        html.append(f"<div class=panel style='background:{bg};color:{fg}'>")
+        for s in (32, 16):
+            hint = OUT / ba["hinted"][str(s)] / f"{vid}.svg"
+            for name, src in (("before", before / f"{vid}.svg"), ("polished", after / f"{vid}.svg"), ("hinted", hint)):
+                html.append(zoom16(src.as_uri(), bg, s, f"{s} px {name}"))
+        html.append("</div>")
+    html.append("</div><h2>Joins, 4&times; (before above, after below)</h2>")
+    for label, d in (("before", before), ("after", after)):
+        html.append("<div class=row>")
+        for crop in ba["crops"]:
+            w, h, x, y = (round(crop[k] * 1024) for k in ("w", "h", "x", "y"))
+            html.append(f"<figure><div style='width:{w}px;height:{h}px;overflow:hidden;background:{c['flag']};"
+                        f"box-shadow:0 0 0 1px #ccc'><img src='{(d / 'light.svg').as_uri()}' width=1024 height=1024 "
+                        f"style='margin:-{y}px 0 0 -{x}px'></div><figcaption>{label}: {crop['name']}</figcaption></figure>")
+        html.append("</div>")
+    html.append(ZOOM_JS)
+    width = max(2 * (512 + 64 + 32 + 16 + 64 + 4 * 18 + 36) + 76, 48 + sum(round(k["w"] * 1024) + 28 for k in ba["crops"]))
+    height = 2 * 640 + 260 + 2 * (max(round(k["h"] * 1024) for k in ba["crops"]) + 60) + 80
+    chrome_shot(chrome, "".join(html), png, width, height, tmp)
 
 
 def main() -> None:
@@ -357,26 +427,36 @@ def main() -> None:
         cover = (REPO / data["cover"]["source"]).read_text(encoding="utf-8")
         ls = data["cover"]["logo_space"]
         html = [SHEET_CSS, "<div class=row style='align-items:flex-start'>"]
-        for k in data["concepts"]:
-            inner = mark_svg(k, variants["band"], c, "band")
-            inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", inner.strip()).replace("<title>", "<desc>").replace("</title>", "</desc>")
+        full = [k for k in data["concepts"] if not k.get("small_only")]  # hinted marks are for 16 and 32 px only
+        marks = [(k["id"], mark_svg(k, variants["band"], c, "band"), k.get("box", BOX)) for k in full]
+        if "before_after" in data:  # the earlier mark first, as it was committed
+            before_svg = (REPO / data["before_after"]["before"] / "band.svg").read_text(encoding="utf-8")
+            box = float(re.search(r'viewBox="0 0 ([\d.]+)', before_svg).group(1))
+            marks.insert(0, ("before: " + data["before_after"]["before"].split("/")[-1], before_svg, box))
+        for label, svg_text, box in marks:
+            inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", svg_text.strip()).replace("<title>", "<desc>").replace("</title>", "</desc>")
             placed = cover.replace("</svg>", f'<g id="logo" transform="translate({ls["x"]} {ls["y"]}) '
-                                   f'scale({ls["size"] / BOX})">{inner}</g></svg>')
-            svg = tmp / f"{k['id']}-cover.svg"
+                                   f'scale({ls["size"] / box:g})">{inner}</g></svg>')
+            slug = re.sub(r"[^a-z0-9-]", "", label.replace(" ", "-"))
+            svg = tmp / f"{slug}-cover.svg"
             svg.write_text(placed, encoding="utf-8")
-            png = tmp / f"{k['id']}-cover.png"
+            png = tmp / f"{slug}-cover.png"
             screenshot(chrome, svg, png, 1400, 2100)
             html.append(f"<figure><div style='display:flex;gap:12px;align-items:flex-start'>"
                         f"<div style='width:340px;height:560px;overflow:hidden'><img src='{png.as_uri()}' "
                         f"style='margin-left:-1060px'></div><img src='{png.as_uri()}' width=187 height=280 "
-                        f"style='box-shadow:0 0 0 1px #ccc'></div><figcaption>{k['id']}: band at 1:1, and the "
+                        f"style='box-shadow:0 0 0 1px #ccc'></div><figcaption>{label}: band at 1:1, and the "
                         "whole cover at thumbnail size</figcaption></figure>")
         html.append("</div>")
-        chrome_shot(chrome, "".join(html), VIEWS / "cover-band.png", 24 + n * (540 + 28), 640, tmp)
+        chrome_shot(chrome, "".join(html), VIEWS / "cover-band.png", 24 + len(marks) * (540 + 28), 640, tmp)
+
+        if "before_after" in data:
+            before_after_sheet(chrome, data["before_after"], {k["id"]: k for k in data["concepts"]}, variants, c,
+                               VIEWS / "before-after.png", tmp)
 
         # 4. GitHub avatar crops, 460 by 460: the mark on Flag with clear space.
         html = [SHEET_CSS, "<div class=row>"]
-        for k in data["concepts"]:
+        for k in full:
             src = (OUT / k["id"] / "light.svg").as_uri()
             png = VIEWS / "avatars" / f"{k['id']}.png"
             chrome_shot(chrome, f"<body style='margin:0;background:{c['flag']}'><img src='{src}' width=380 height=380 "
@@ -389,7 +469,7 @@ def main() -> None:
         chrome_shot(chrome, "".join(html), VIEWS / "avatars.png", 24 + n * (330 + 28), 310, tmp)
 
     lines = [
-        "# Logo concepts, round 1: contrast and counts",
+        f"# Logo concepts, round {data.get('round', 1)}: contrast and counts",
         "",
         "Written by `logo/scripts/logo_build.py`. The mark is a graphic that carries meaning, so each mark",
         "on its background, and each detail on the mark, needs 3:1 (WCAG 2.2, criterion 1.4.11).",

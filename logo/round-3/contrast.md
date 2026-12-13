@@ -1,4 +1,4 @@
-# Logo concepts, round 1: contrast and counts
+# Logo concepts, round 3: contrast and counts
 
 Written by `logo/scripts/logo_build.py`. The mark is a graphic that carries meaning, so each mark
 on its background, and each detail on the mark, needs 3:1 (WCAG 2.2, criterion 1.4.11).
