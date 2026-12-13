@@ -1,11 +1,16 @@
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["jinja2==3.1.5", "pillow==13.0.0", "skia-pathops==0.8.0.post2", "fonttools==4.55.3"]
+# dependencies = ["jinja2==3.1.5", "pillow==13.0.0", "skia-pathops==0.8.0.post2", "fonttools==4.55.3",
+#                 "uharfbuzz==0.57.0"]
 # ///
 """Build logo concepts from a round's concepts.json and tokens/tokens.json.
 
     uv run logo/scripts/logo_build.py                            # round 1: logo/concepts.json
     uv run logo/scripts/logo_build.py logo/round-2/concepts.json # round 2
+    uv run logo/scripts/logo_build.py logo/final/concepts.json FONTDIR  # the final logo and exports
+
+With "final" in the data, it also writes the exports (exports/) and the final sheet
+(views/sheet.png); the social card's wordmark needs the fonts from covers/scripts/fetch_fonts.py.
 
 Each round writes beside its own concepts.json: concepts/, views/ and contrast.md.
 
@@ -187,9 +192,10 @@ def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", si
         holes, detail = holes + detail, []
     mid = f"m-{concept['id']}-{vid}"
     wh = f' width="{size}" height="{size}"' if size else ""
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}"{wh} role="img" '
-           f'aria-label="Indigo Ape logo concept: {concept["name"]}">',
-           f"<title>Indigo Ape: {concept['name']}</title>"]
+    view = " ".join(_num(v) for v in concept.get("viewbox", [0, 0, box, box]))
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}"{wh} role="img" '
+           f'aria-label="{concept.get("label", "Indigo Ape logo concept: " + concept["name"])}">',
+           f"<title>{concept.get('label', 'Indigo Ape: ' + concept['name'])}</title>"]
     if concept.get("flatten"):
         out.append(f'<path fill="{c[variant["mark"]]}" d="{flatten(body, holes, over, clip)}"/>')
         if detail:
@@ -451,14 +457,158 @@ def before_after_sheet(chrome: str, ba: dict, concepts: dict, variants: dict, c:
     chrome_shot(chrome, "".join(html), png, width, height, tmp)
 
 
+def pixels_png(rows: list[str], colour: str):
+    """A hinted grid as an RGBA image, one pixel per cell: the colour where '#', clear elsewhere."""
+    from PIL import Image
+
+    n = len(rows)
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    rgb = tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                img.putpixel((x, y), (*rgb, 255))
+    return img
+
+
+def shot(chrome: str, html: str, png: Path, w: int, h: int, tmp: Path) -> None:
+    """chrome_shot with a clear page, so a page with no background keeps its transparency."""
+    import subprocess
+
+    page = tmp / f"{png.stem}.html"
+    page.write_text(html, encoding="utf-8")
+    subprocess.run(
+        [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+         "--allow-file-access-from-files", "--default-background-color=00000000", "--virtual-time-budget=5000",
+         f"--window-size={max(w, 500)},{max(h, 500)}", f"--screenshot={png}", page.as_uri()],
+        check=True, capture_output=True,
+    )
+    from PIL import Image
+
+    Image.open(png).crop((0, 0, w, h)).save(png)
+
+
+def path_of(svg: str) -> str:
+    return re.search(r' d="([^"]+)"', svg).group(1)
+
+
+def final_build(chrome: str, data: dict, c: dict, here: Path, fontdir: Path | None, tmp: Path) -> None:
+    """The exports in exports/ and the final sheet in views/sheet.png, from the masters just written."""
+    from PIL import Image
+
+    ex = here / "exports"
+    ex.mkdir(exist_ok=True)
+    fin = data["final"]
+    ids = {k["id"]: k for k in data["concepts"]}
+    light = c[data["variants"]["light"]["mark"]]
+    flag = c[data["variants"]["light"]["bg"]]
+    framed = (OUT / fin["framed"] / "light.svg").as_uri()
+
+    # favicon.ico: 16 and 32 from the hinted grids, cell for cell; 48 from the master.
+    p48 = tmp / "favicon-48.png"
+    shot(chrome, f"<body style='margin:0'><img src='{framed}' width=48 height=48 style='display:block'>",
+         p48, 48, 48, tmp)
+    small = [pixels_png(ids[fin["hinted"][str(n)]]["pixels"], light) for n in (16, 32)]
+    Image.open(p48).convert("RGBA").save(ex / "favicon.ico", format="ICO", sizes=[(16, 16), (32, 32), (48, 48)],
+                                         append_images=small)
+
+    # favicon.svg: the master, Indigo, switching to Indigo Tint when the browser is dark.
+    dark = c[data["variants"]["dark"]["mark"]]
+    d = path_of((OUT / fin["framed"] / "light.svg").read_text(encoding="utf-8"))
+    (ex / "favicon.svg").write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Indigo Ape</title>'
+        f"<style>path{{fill:{light}}}@media (prefers-color-scheme: dark){{path{{fill:{dark}}}}}</style>"
+        f'<path d="{d}"/></svg>\n', encoding="utf-8")
+
+    # Square PNGs: the framed mark on Flag, with the clear space the README sets.
+    for name, size, mark in (("apple-touch-icon.png", 180, 156), ("github-avatar.png", 500, 420)):
+        png = ex / name
+        m = (size - mark) // 2
+        shot(chrome, f"<body style='margin:0;background:{flag}'><img src='{framed}' width={mark} height={mark} "
+             f"style='display:block;margin:{m}px'>", png, size, size, tmp)
+        Image.open(png).convert("RGB").save(png)
+
+    # Social card: the frameless bust and the wordmark in the cover type, outlined.
+    card = fin["social_card"]
+    for fg, need in ((card["mark"], AA_GRAPHIC), (card["text"], 4.5)):  # the wordmark is text: 4.5:1
+        if contrast(c[fg], c[card["bg"]]) < need:
+            sys.exit(f"social card: {fg} on {card['bg']} is below {need}:1")
+    if fontdir is None:
+        sys.exit("The final build needs FONTDIR (from covers/scripts/fetch_fonts.py) for the wordmark")
+    sys.path.insert(0, str(REPO / "covers" / "scripts"))
+    from outline import load_manifest, outline
+
+    tokens = load_tokens()
+    bold = tokens["font"]["weight"]["bold"]["$value"]
+    bare = path_of((OUT / fin["frameless"] / "light.svg").read_text(encoding="utf-8"))
+    w, h = card["size"]
+    src = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" '
+           f'aria-label="Indigo Ape"><title>Indigo Ape</title><rect width="{w}" height="{h}" fill="{c[card["bg"]]}"/>'
+           f'<path transform="translate({card["x"]:g} {card["y"]:g}) scale({card["scale"]:g})" fill="{c[card["mark"]]}" '
+           f'd="{bare}"/><text x="{card["text_x"]}" y="{card["text_y"]}" class="heading" font-weight="{bold}" '
+           f'font-size="{card["font_size"]}" letter-spacing="{card["letter_spacing"]}" fill="{c[card["text"]]}">'
+           f'{card["wordmark"]}</text></svg>')
+    fam = tokens["font"]["family"]
+    families = {r: fam[r]["$value"][0] for r in ("heading", "text", "mono", "math-fallback")}
+    outlined = outline(src, fontdir, families, load_manifest(REPO))
+    (ex / "social-card.svg").write_text(outlined, encoding="utf-8")
+    png = ex / "social-card.png"
+    screenshot(chrome, ex / "social-card.svg", png, w, h)
+    Image.open(png).convert("RGB").save(png)
+    print(f"{ex.relative_to(REPO)}/: favicon.ico, favicon.svg, apple-touch-icon.png, github-avatar.png, social-card.*")
+
+    # The final sheet: masters on light and dark, every export, and the cover.
+    def panel(vid: str) -> str:
+        bg = c[data["variants"][vid]["bg"]]
+        fg = c["pitch"] if vid == "light" else c["flag"]
+        out = [f"<div class=panel style='background:{bg};color:{fg}'>"]
+        for key, sizes in ((fin["framed"], (256, 64, 32, 16)), (fin["frameless"], (256, 64))):
+            src = (OUT / key / f"{vid}.svg").as_uri()
+            out += [f"<figure><img src='{src}' width={s} height={s}><figcaption>{key}, {s}</figcaption></figure>"
+                    for s in sizes]
+        for n in ("32", "16"):
+            out.append(zoom16((OUT / fin["hinted"][n] / f"{vid}.svg").as_uri(), bg, int(n), f"{n} px hinted, 4&times;"))
+        return "".join(out) + "</div>"
+
+    tones = "".join(f"<figure><img src='{(OUT / fin[k] / f'{t}.svg').as_uri()}' width=96 height=96 "
+                    f"style='background:{c[data['variants'][t]['bg']]};padding:12px'><figcaption>{k}, {t}</figcaption></figure>"
+                    for k in ("framed", "frameless") for t in ("mono-black", "mono-white"))
+    ico = Image.open(ex / "favicon.ico")
+    icons = []
+    for n in (16, 32, 48):
+        ico.size = (n, n)
+        p = tmp / f"ico-{n}.png"
+        ico.convert("RGBA").save(p)
+        icons.append(f"<figure><img src='{p.as_uri()}' width={n * 4} height={n * 4} style='image-rendering:pixelated;"
+                     f"background:{flag}'><figcaption>favicon.ico {n}, 4&times;</figcaption></figure>")
+    cover = REPO / data["final"]["cover"]
+    html = [SHEET_CSS, "<h2>Indigo Ape: the final logo. Framed for the avatar, favicon and small uses; frameless "
+            "for the cover band and large uses</h2>", "<div class=row>", panel("light"), "</div><div class=row>",
+            panel("dark"), "</div><h2>One colour</h2><div class=row>", tones, "</div><h2>Exports</h2><div class=row>",
+            *icons,
+            f"<figure><img src='{(ex / 'favicon.svg').as_uri()}' width=32 height=32><figcaption>favicon.svg (follows the<br>browser's light or dark theme)</figcaption></figure>",
+            f"<figure><img src='{(ex / 'apple-touch-icon.png').as_uri()}'><figcaption>apple-touch-icon 180</figcaption></figure>",
+            f"<figure><img src='{(ex / 'github-avatar.png').as_uri()}' width=250><figcaption>github-avatar 500, at half</figcaption></figure>",
+            "</div><div class=row style='align-items:flex-start'>"
+            f"<figure><img src='{(ex / 'social-card.png').as_uri()}' width=640><figcaption>social-card 1280 by 640, at half"
+            "</figcaption></figure>",
+            f"<figure><img src='{cover.as_uri()}' width=467 height=700 "
+            f"style='box-shadow:0 0 0 1px #ccc'><figcaption>the cover, rebuilt: {data['final']['cover']}</figcaption></figure>"
+            f"<figure><div style='width:340px;height:700px;overflow:hidden'><img src='{cover.as_uri()}' "
+            "style='margin-left:-1060px'></div><figcaption>the band at 1:1</figcaption></figure></div>", ZOOM_JS]
+    VIEWS.mkdir(exist_ok=True)
+    chrome_shot(chrome, "".join(html), VIEWS / "sheet.png", 1560, 2130, tmp)
+    print(f"{VIEWS.relative_to(REPO)}/sheet.png")
+
+
 def main() -> None:
     from PIL import Image
 
     global OUT, VIEWS
     src_json = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else CONCEPTS
     here = src_json.parent  # each round writes beside its own concepts.json
-    OUT, VIEWS = here / "concepts", here / "views"
     data = json.loads(src_json.read_text(encoding="utf-8"))
+    OUT, VIEWS = here / data.get("out", "concepts"), here / "views"
     tokens = load_tokens()
     c = colours(tokens)
     variants, limits = data["variants"], data["limits"]
@@ -471,7 +621,7 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
         for vid, v in variants.items():
             (d / f"{vid}.svg").write_text(mark_svg(k, v, c, vid), encoding="utf-8")
-    print(f"{here.relative_to(REPO)}/concepts/: {len(data['concepts'])} concepts x {len(variants)} variants")
+    print(f"{OUT.relative_to(REPO)}/: {len(data['concepts'])} marks x {len(variants)} variants")
 
     chrome = find_chrome()
     VIEWS.mkdir(exist_ok=True)
@@ -489,6 +639,10 @@ def main() -> None:
             regions[k["id"]] = count_regions(Image.open(png))
             if regions[k["id"]] > limits["regions"]:
                 sys.exit(f"{k['id']}: {regions[k['id']]} regions, the limit is {limits['regions']}")
+
+        if "final" in data:
+            fontdir = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+            final_build(chrome, data, c, here, fontdir, tmp)
 
         # 1. Contact sheet: 512, 64, 32 and 16 px, on light and on dark.
         html = [SHEET_CSS]

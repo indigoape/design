@@ -173,11 +173,15 @@
       "dim_square": true,
       "title_lines": ["Same place,", "new key"],
       "subtitle_lines": ["From pentatonic shapes to major,", "minor and sixth-diminished scales"],
+      "logo": {
+        "src": "logo/final/masters/frameless/band.svg",
+        "why": "The frameless logo (decision 0003). Scale 6.8 fits its 50 units (hand to ground arm) to the band's 340 px, so the band's edges crop it; the head's top sits on the old logo space's top (y 120).",
+        "x": 1012.4, "y": 72.4, "scale": 6.8
+      },
       "text_pairs": [
         { "text": "title", "fg": "liver-patina", "bg": "flag" },
         { "text": "subtitle", "fg": "pitch", "bg": "flag" },
-        { "text": "author", "fg": "pitch", "bg": "double-yellow" },
-        { "text": "logo-space label", "fg": "pitch", "bg": "double-yellow" }
+        { "text": "author", "fg": "pitch", "bg": "double-yellow" }
       ],
       "graphic_pairs": [
         { "text": "pentatonic dot outline", "fg": "pitch", "bg": "flag" },
@@ -185,7 +189,8 @@
         { "text": "flat-6 dot", "fg": "dock-red", "bg": "flag" },
         { "text": "other keys", "fg": "grit", "bg": "flag" },
         { "text": "diminished square", "fg": "grit", "bg": "flag" },
-        { "text": "rule", "fg": "liver-patina", "bg": "flag" }
+        { "text": "rule", "fg": "liver-patina", "bg": "flag" },
+        { "text": "logo", "fg": "indigo", "bg": "double-yellow" }
       ],
       "decorative": [
         { "use": "pentatonic dot fill", "colour": "double-yellow", "why": "1.58:1 on Flag; the Pitch outline carries the shape" },

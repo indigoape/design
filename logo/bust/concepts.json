@@ -216,7 +216,8 @@
           "part": "face: wider, rounder muzzle; its lower edge is the smile",
           "role": "hole"
         }
-      ]
+      ],
+      "final": true
     },
     {
       "id": "bust-bonobo",
@@ -447,5 +448,10 @@
       ],
       "shapes": []
     }
-  ]
+  ],
+  "final": {
+    "id": "bust-chimp",
+    "chosen": "By the owner on PR 6, 2026-12-13",
+    "tidied": "logo/final/concepts.json: eye area rx 4, smaller 32 px face holes"
+  }
 }

@@ -313,3 +313,97 @@ def test_legs_options_keep_the_polished_grid_and_limbs():
         check_concept(k, data["variants"], C, data["limits"])
         for svg in (LEGS.parent / "concepts" / k["id"]).glob("*.svg"):
             assert "<mask" not in svg.read_text(encoding="utf-8"), svg
+
+
+# Final: bust-chimp, tidied, with framed and frameless masters and the exports.
+
+FINAL = CONCEPTS.parent / "final"
+MASTERS = ["framed", "frameless", "framed-32", "framed-16"]
+TONES = ["light", "dark", "mono-black", "mono-white"]
+
+
+def test_viewbox_sets_a_non_square_view():
+    c = flat(box=64, viewbox=[7, 7, 50, 53], shapes=[{"type": "circle", "cx": 32, "cy": 32, "r": 20}])
+    assert 'viewBox="7 7 50 53"' in mark_svg(c, VARIANTS["light"], C)
+
+
+def test_bust_chimp_is_marked_final():
+    data = json.loads(BUST.read_text(encoding="utf-8"))
+    assert data["final"]["id"] == "bust-chimp"
+    assert next(k for k in data["concepts"] if k["id"] == "bust-chimp").get("final") is True
+
+
+def _eye(k):
+    return next(s for s in k["shapes"] if s["part"].startswith("face: narrow upper"))
+
+
+def test_final_tidy_only_shrinks_the_eye_area_and_the_32_px_holes():
+    bust = {k["id"]: k for k in json.loads(BUST.read_text(encoding="utf-8"))["concepts"]}
+    final = {k["id"]: k for k in json.loads((FINAL / "concepts.json").read_text(encoding="utf-8"))["concepts"]}
+    old, new = _eye(bust["bust-chimp"]), _eye(final["framed"])
+    assert new["rx"] * new["ry"] < old["rx"] * old["ry"]
+    assert [s for s in final["framed"]["shapes"] if s != new] == [s for s in bust["bust-chimp"]["shapes"] if s != old]
+
+    def holes(rows):  # background cells inside the head (rows 4 to 13, columns 14 to 23)
+        return sum(r[14:24].count(".") for r in rows[4:14])
+
+    assert holes(final["framed-32"]["pixels"]) < holes(bust["bust-chimp-hinted-32"]["pixels"])
+    assert final["framed-16"]["pixels"] == bust["bust-chimp-hinted-16"]["pixels"]
+
+
+@pytest.mark.parametrize("master", MASTERS)
+@pytest.mark.parametrize("tone", TONES)
+def test_final_masters_are_one_plain_path_with_a_viewbox_and_title(master, tone):
+    svg = (FINAL / "masters" / master / f"{tone}.svg").read_text(encoding="utf-8")
+    assert "viewBox=" in svg and "<title>" in svg
+    assert "<mask" not in svg and svg.count("<path") == 1
+
+
+def test_final_concepts_meet_the_limits():
+    data = json.loads((FINAL / "concepts.json").read_text(encoding="utf-8"))
+    assert [k["id"] for k in data["concepts"]] == MASTERS
+    for k in data["concepts"]:
+        check_concept(k, data["variants"], C, data["limits"])
+
+
+def test_favicon_ico_holds_16_32_48_and_the_small_ones_are_the_hinted_pixels():
+    ico = Image.open(FINAL / "exports" / "favicon.ico")
+    assert sorted(ico.info["sizes"]) == [(16, 16), (32, 32), (48, 48)]
+    concepts = json.loads((FINAL / "concepts.json").read_text(encoding="utf-8"))["concepts"]
+    for n in (16, 32):
+        ico.size = (n, n)
+        img = ico.convert("RGBA")
+        assert img.size == (n, n)
+        opaque = {"#%02x%02x%02x" % p[:3] for p in img.get_flattened_data() if p[3] == 255}
+        assert opaque == {C["indigo"]}  # crisp: every opaque pixel is Indigo
+        pixels = next(k for k in concepts if k["id"] == f"framed-{n}")["pixels"]
+        alpha = img.getchannel("A")
+        assert all((alpha.getpixel((x, y)) == 255) == (pixels[y][x] == "#") for y in range(n) for x in range(n))
+
+
+def test_favicon_svg_switches_to_indigo_tint_in_dark_mode():
+    svg = (FINAL / "exports" / "favicon.svg").read_text(encoding="utf-8")
+    assert C["indigo"] in svg and C["indigo-tint"] in svg and "prefers-color-scheme: dark" in svg
+    assert "<mask" not in svg
+
+
+@pytest.mark.parametrize("name, size, colours", [
+    ("apple-touch-icon.png", (180, 180), ("flag", "indigo")),
+    ("github-avatar.png", (500, 500), ("flag", "indigo")),
+    ("social-card.png", (1280, 640), ("double-yellow", "indigo", "pitch")),
+])
+def test_png_exports_have_their_size_and_only_their_colours(name, size, colours):
+    img = Image.open(FINAL / "exports" / name)
+    assert img.size == size and img.mode == "RGB"
+    counts = sorted(img.getcolors(1 << 21), reverse=True)
+    assert {"#%02x%02x%02x" % rgb for _, rgb in counts[:len(colours)]} == {C[k] for k in colours}
+    # Everything else is anti-aliasing at the edges: under 5% of the pixels (the 180 px icon has 3.7%).
+    assert sum(n for n, _ in counts[len(colours):]) < 0.05 * size[0] * size[1]
+
+
+def test_cover_has_the_frameless_bust_in_place_of_the_logo_space():
+    book = CONCEPTS.parents[1] / "covers" / "same-place-new-key"
+    svg = (book / "cover.svg").read_text(encoding="utf-8")
+    assert 'id="logo"' in svg and "logo-space" not in svg
+    frameless = (FINAL / "masters" / "frameless" / "band.svg").read_text(encoding="utf-8")
+    assert re.search(r' d="([^"]+)"', frameless).group(1) in svg

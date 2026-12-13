@@ -29,6 +29,7 @@ import base64
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,17 @@ def check_colours_used(d: dict, svg: str, c: dict[str, str]) -> None:
                 bad.add(f"{attr}={v} ({name or 'not a token'})")
     if bad:
         sys.exit(f"{d['id']}: colours drawn but not declared in cover.json: " + ", ".join(sorted(bad)))
+
+
+def logo_path(d: dict) -> str:
+    """The path data of the logo master a draft names under "logo" (one plain path), or "" if none."""
+    if "logo" not in d:
+        return ""
+    svg = (REPO / d["logo"]["src"]).read_text(encoding="utf-8")
+    paths = re.findall(r'<path[^>]* d="([^"]+)"', svg)
+    if len(paths) != 1:
+        sys.exit(f"{d['id']}: {d['logo']['src']} should hold one path, not {len(paths)}")
+    return paths[0]
 
 
 def font_faces(fontdir: Path) -> str:
@@ -198,7 +210,8 @@ def main() -> None:
             pairs = d["text_pairs"] + d.get("graphic_pairs", [])
             pair = {p["text"]: {"fg": c[p["fg"]], "bg": c[p["bg"]]} for p in pairs}
             deco = {x["use"]: c[x["colour"]] for x in d.get("decorative", [])}
-            ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h}
+            ctx = {"f": f, "book": cfg["book"], "d": d, "pair": pair, "deco": deco, "W": w, "H": h,
+                   "logo_d": logo_path(d)}
             svg = env.get_template(d["template"]).render(**ctx, font_faces="")
             check_colours_used(d, svg, c)
             (out / f"{d['id']}.svg").write_text(svg, encoding="utf-8")
