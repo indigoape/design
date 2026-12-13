@@ -1,0 +1,341 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["jinja2==3.1.5", "pillow==13.0.0"]
+# ///
+"""Build the round-1 logo concepts from logo/concepts.json and tokens/tokens.json.
+
+    uv run logo/scripts/logo_build.py
+
+Reuses the cover build (covers/scripts/build.py): the same token reader, WCAG contrast sum,
+drawn-colour check, headless Chrome and screenshot. For each concept and variant this:
+
+1. checks every declared pair (mark on background, detail on mark) at 3:1, that every colour is
+   a token, and that the concept keeps to the teardown's colour limit; nothing is drawn if not;
+2. writes logo/concepts/<id>/<variant>.svg (transparent background) and checks the drawn SVG
+   uses no colour outside its pairs;
+3. renders the one-colour mark at 512 px and counts its regions (shapes plus holes, as the
+   teardown counts Simple Icons subpaths); stops above the limit.
+
+Then it renders the review views into logo/views/ and writes logo/contrast.md.
+"""
+
+import json
+import math
+import re
+import sys
+import tempfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+
+def _cover_build():
+    """covers/scripts/build.py, loaded under its own name so it never clashes with this file."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("cover_build", REPO / "covers" / "scripts" / "build.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_cb = _cover_build()
+AA_GRAPHIC, check_colours_used, colours, contrast = _cb.AA_GRAPHIC, _cb.check_colours_used, _cb.colours, _cb.contrast
+find_chrome, load_tokens, screenshot = _cb.find_chrome, _cb.load_tokens, _cb.screenshot
+
+CONCEPTS = REPO / "logo" / "concepts.json"
+OUT = REPO / "logo" / "concepts"
+VIEWS = REPO / "logo" / "views"
+BOX = 100  # every concept is drawn in a 100 by 100 box
+
+
+def _num(v: float) -> str:
+    return f"{v:g}"
+
+
+def shape_svg(s: dict) -> str:
+    t = s["type"]
+    if t == "circle":
+        return f'<circle cx="{_num(s["cx"])}" cy="{_num(s["cy"])}" r="{_num(s["r"])}"/>'
+    if t == "rect":
+        rx = f' rx="{_num(s["rx"])}"' if s.get("rx") else ""
+        return f'<rect x="{_num(s["x"])}" y="{_num(s["y"])}" width="{_num(s["w"])}" height="{_num(s["h"])}"{rx}/>'
+    if t == "polygon":
+        return '<polygon points="' + " ".join(f"{_num(x)},{_num(y)}" for x, y in s["points"]) + '"/>'
+    if t == "sector":
+        # A pie slice from angle start to end (degrees, clockwise from +x, SVG y down).
+        cx, cy, r, a0, a1 = s["cx"], s["cy"], s["r"], math.radians(s["start"]), math.radians(s["end"])
+        x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
+        x1, y1 = cx + r * math.cos(a1), cy + r * math.sin(a1)
+        large = 1 if (s["end"] - s["start"]) % 360 > 180 else 0
+        return (f'<path d="M{_num(cx)} {_num(cy)} L{x0:.3f} {y0:.3f} '
+                f'A{_num(r)} {_num(r)} 0 {large} 1 {x1:.3f} {y1:.3f} Z"/>')
+    sys.exit(f"unknown shape type {t!r}")
+
+
+def mark_svg(concept: dict, variant: dict, c: dict[str, str], vid: str = "v", size: int | None = None) -> str:
+    """The mark as a standalone SVG, transparent background. Holes are cut with a mask."""
+    shapes = concept["shapes"]
+    body = [s for s in shapes if s.get("role", "body") == "body"]
+    detail = [s for s in shapes if s.get("role") == "detail"]
+    holes = [s for s in shapes if s.get("role") == "hole"]
+    if not variant.get("detail"):
+        holes, detail = holes + detail, []
+    mid = f"m-{concept['id']}-{vid}"
+    wh = f' width="{size}" height="{size}"' if size else ""
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOX} {BOX}"{wh} role="img" '
+           f'aria-label="Indigo Ape logo concept: {concept["name"]}">',
+           f"<title>Indigo Ape: {concept['name']}</title>"]
+    mask = ""
+    if holes:
+        out.append(f'<defs><mask id="{mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="{BOX}" height="{BOX}">'
+                   f'<rect width="{BOX}" height="{BOX}" fill="#fff"/><g fill="#000">'
+                   + "".join(shape_svg(s) for s in holes) + "</g></mask></defs>")
+        mask = f' mask="url(#{mid})"'
+    out.append(f'<g fill="{c[variant["mark"]]}"{mask}>' + "".join(shape_svg(s) for s in body) + "</g>")
+    if detail:
+        out.append(f'<g fill="{c[variant["detail"]]}">' + "".join(shape_svg(s) for s in detail) + "</g>")
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def pairs(concept: dict, variant: dict) -> list[dict]:
+    """The declared pairs for one variant, in the cover build's graphic_pairs form."""
+    ps = [{"text": "mark", "fg": variant["mark"], "bg": variant["bg"]}]
+    if variant.get("detail") and any(s.get("role") == "detail" for s in concept["shapes"]):
+        ps.append({"text": "detail", "fg": variant["detail"], "bg": variant["mark"]})
+    return ps
+
+
+def strip_masks(svg: str) -> str:
+    """Mask contents are not drawn colours; take them out before the drawn-colour check."""
+    masks = re.findall(r"<mask\b.*?</mask>", svg, flags=re.S)
+    for m in masks:
+        if set(re.findall(r'fill="([^"]+)"', m)) - {"#fff", "#000"}:
+            sys.exit("a mask uses a colour other than #fff and #000")
+    return re.sub(r"<mask\b.*?</mask>", "", svg, flags=re.S)
+
+
+def check_concept(concept: dict, variants: dict, c: dict[str, str], limits: dict) -> list[tuple]:
+    """Check one concept in every variant. Returns (variant, element, fg, bg, ratio) rows."""
+    rows, failures = [], []
+    most = 0
+    for vid, v in variants.items():
+        for key in ("mark", "detail", "bg"):
+            if v.get(key) and v[key] not in c:
+                sys.exit(f"{concept['id']}/{vid}: {key} {v[key]!r} is not a token")
+        ps = pairs(concept, v)
+        most = max(most, len({p["fg"] for p in ps}))
+        for p in ps:
+            r = contrast(c[p["fg"]], c[p["bg"]])
+            rows.append((vid, p["text"], p["fg"], p["bg"], r))
+            if r < AA_GRAPHIC:
+                failures.append(f"{concept['id']}/{vid}: {p['text']} {p['fg']} on {p['bg']} is {r:.2f}, needs {AA_GRAPHIC}")
+        svg = mark_svg(concept, v, c, vid)
+        check_colours_used({"id": f"{concept['id']}/{vid}", "text_pairs": [], "graphic_pairs": ps}, strip_masks(svg), c)
+    if failures:
+        sys.exit("Contrast too low:\n" + "\n".join(failures))
+    if most > limits["colours"]:
+        sys.exit(f"{concept['id']}: {most} colours in the mark, the limit is {limits['colours']}")
+    return rows
+
+
+def count_regions(img) -> int:
+    """Shapes plus enclosed holes in a one-colour image (dark ink on light).
+
+    Ink is joined 8-way and background 4-way, the usual pairing so a hole and its rim agree.
+    A ring is 2, as Simple Icons would draw it with 2 subpaths.
+    """
+    g = img.convert("L")
+    w, h = g.size
+    px = g.load()
+    ink = [[px[x, y] < 128 for x in range(w)] for y in range(h)]
+    seen = [[False] * w for _ in range(h)]
+    shapes = holes = 0
+    for y0 in range(h):
+        for x0 in range(w):
+            if seen[y0][x0]:
+                continue
+            kind = ink[y0][x0]
+            steps = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            if kind:
+                steps += [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+            stack, border = [(x0, y0)], False
+            seen[y0][x0] = True
+            while stack:
+                x, y = stack.pop()
+                if x in (0, w - 1) or y in (0, h - 1):
+                    border = True
+                for dx, dy in steps:
+                    nx, ny = x + dx, y + dy
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and ink[ny][nx] == kind:
+                        seen[ny][nx] = True
+                        stack.append((nx, ny))
+            if kind:
+                shapes += 1
+            elif not border:
+                holes += 1
+    return shapes + holes
+
+
+def chrome_shot(chrome: str, html: str, png: Path, w: int, h: int, tmp: Path) -> None:
+    import subprocess
+
+    page = tmp / f"{png.stem}.html"
+    page.write_text(html, encoding="utf-8")
+    subprocess.run(
+        [chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
+         "--allow-file-access-from-files", "--virtual-time-budget=5000", f"--window-size={w},{h}",
+         f"--screenshot={png}", page.as_uri()],
+        check=True, capture_output=True,
+    )
+
+
+SHEET_CSS = (
+    "<!doctype html><meta charset=utf-8><style>body{margin:0;background:#fff;font:15px 'Source Sans 3',"
+    "system-ui,sans-serif;color:#120f0d}.row{display:flex;gap:28px;align-items:flex-end;padding:20px 24px}"
+    ".panel{display:flex;gap:18px;align-items:flex-end;padding:18px;border-radius:6px}"
+    "figure{margin:0;text-align:center}figcaption{font-size:12px;margin-top:6px;opacity:.75}"
+    "h2{font-size:18px;margin:18px 24px 0}canvas{image-rendering:pixelated}</style>"
+)
+
+
+def zoom16(src: str, bg: str) -> str:
+    """The 16 px raster, enlarged 4 times with no smoothing, so the sheet shows what 16 px loses."""
+    return (f"<figure><canvas width=16 height=16 style='width:64px;height:64px' data-src='{src}' data-bg='{bg}'>"
+            "</canvas><figcaption>16 px, 4&times;</figcaption></figure>")
+
+
+ZOOM_JS = """<script>
+for (const c of document.querySelectorAll('canvas[data-src]')) {
+  const i = new Image(); i.onload = () => { const x = c.getContext('2d');
+    x.fillStyle = c.dataset.bg; x.fillRect(0, 0, 16, 16); x.drawImage(i, 0, 0, 16, 16); };
+  i.src = c.dataset.src; }
+</script>"""
+
+
+def main() -> None:
+    from PIL import Image
+
+    data = json.loads(CONCEPTS.read_text(encoding="utf-8"))
+    tokens = load_tokens()
+    c = colours(tokens)
+    variants, limits = data["variants"], data["limits"]
+
+    # Checks first: nothing is written if a pair or a colour fails.
+    rows = {k["id"]: check_concept(k, variants, c, limits) for k in data["concepts"]}
+
+    for k in data["concepts"]:
+        d = OUT / k["id"]
+        d.mkdir(parents=True, exist_ok=True)
+        for vid, v in variants.items():
+            (d / f"{vid}.svg").write_text(mark_svg(k, v, c, vid), encoding="utf-8")
+    print(f"logo/concepts/: {len(data['concepts'])} concepts x {len(variants)} variants")
+
+    chrome = find_chrome()
+    VIEWS.mkdir(exist_ok=True)
+    (VIEWS / "avatars").mkdir(exist_ok=True)
+    regions: dict[str, int] = {}
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+
+        # Regions, measured from the one-colour mark at 512 px on white.
+        for k in data["concepts"]:
+            src = (OUT / k["id"] / "mono-black.svg").as_uri()
+            png = tmp / f"{k['id']}-regions.png"
+            chrome_shot(chrome, f"<body style='margin:0;background:#fff'><img src='{src}' width=512 height=512 "
+                        "style='display:block'>", png, 512, 512, tmp)
+            regions[k["id"]] = count_regions(Image.open(png))
+            if regions[k["id"]] > limits["regions"]:
+                sys.exit(f"{k['id']}: {regions[k['id']]} regions, the limit is {limits['regions']}")
+
+        # 1. Contact sheet: 512, 64, 32 and 16 px, on light and on dark.
+        html = [SHEET_CSS]
+        for k in data["concepts"]:
+            html.append(f"<h2>{k['id']}: {k['name']} &middot; {regions[k['id']]} regions</h2><div class=row>")
+            for vid in ("light", "dark"):
+                bg = c[variants[vid]["bg"]]
+                src = (OUT / k["id"] / f"{vid}.svg").as_uri()
+                cap = "on Flag" if vid == "light" else "on Wet Tarmac"
+                fg = c["pitch"] if vid == "light" else c["flag"]
+                html.append(f"<div class=panel style='background:{bg};color:{fg}'>")
+                for s in (512, 64, 32, 16):
+                    html.append(f"<figure><img src='{src}' width={s} height={s}><figcaption>{s} px {cap if s == 512 else ''}"
+                                "</figcaption></figure>")
+                html.append(zoom16(src, bg) + "</div>")
+            html.append("</div>")
+        html.append(ZOOM_JS)
+        n = len(data["concepts"])
+        chrome_shot(chrome, "".join(html), VIEWS / "contact-sheet.png", 2*(512+64+32+16+64+4*18+36)+28+48, n*660+40, tmp)
+
+        # 2. Monochrome: black on Flag and Flag on Wet Tarmac.
+        html = [SHEET_CSS, "<div class=row>"]
+        for k in data["concepts"]:
+            for vid in ("mono-black", "mono-white"):
+                bg = c[variants[vid]["bg"]]
+                fg = c["pitch"] if vid == "mono-black" else c["flag"]
+                src = (OUT / k["id"] / f"{vid}.svg").as_uri()
+                html.append(f"<div class=panel style='background:{bg};color:{fg};flex-direction:column;align-items:center'>"
+                            f"<img src='{src}' width=200 height=200><img src='{src}' width=32 height=32>"
+                            f"<figcaption>{k['id']}<br>{vid}</figcaption></div>")
+        html.append("</div>")
+        chrome_shot(chrome, "".join(html), VIEWS / "monochrome.png", 24 + n * 2 * (236 + 28), 380, tmp)
+
+        # 3. In the cover's yellow band, at the logo-space size.
+        cover = (REPO / data["cover"]["source"]).read_text(encoding="utf-8")
+        ls = data["cover"]["logo_space"]
+        html = [SHEET_CSS, "<div class=row style='align-items:flex-start'>"]
+        for k in data["concepts"]:
+            inner = mark_svg(k, variants["band"], c, "band")
+            inner = re.sub(r"^<svg[^>]*>|</svg>\s*$", "", inner.strip()).replace("<title>", "<desc>").replace("</title>", "</desc>")
+            placed = cover.replace("</svg>", f'<g id="logo" transform="translate({ls["x"]} {ls["y"]}) '
+                                   f'scale({ls["size"] / BOX})">{inner}</g></svg>')
+            svg = tmp / f"{k['id']}-cover.svg"
+            svg.write_text(placed, encoding="utf-8")
+            png = tmp / f"{k['id']}-cover.png"
+            screenshot(chrome, svg, png, 1400, 2100)
+            html.append(f"<figure><div style='display:flex;gap:12px;align-items:flex-start'>"
+                        f"<div style='width:340px;height:560px;overflow:hidden'><img src='{png.as_uri()}' "
+                        f"style='margin-left:-1060px'></div><img src='{png.as_uri()}' width=187 height=280 "
+                        f"style='box-shadow:0 0 0 1px #ccc'></div><figcaption>{k['id']}: band at 1:1, and the "
+                        "whole cover at thumbnail size</figcaption></figure>")
+        html.append("</div>")
+        chrome_shot(chrome, "".join(html), VIEWS / "cover-band.png", 24 + n * (540 + 28), 640, tmp)
+
+        # 4. GitHub avatar crops, 460 by 460: the mark on Flag with clear space.
+        html = [SHEET_CSS, "<div class=row>"]
+        for k in data["concepts"]:
+            src = (OUT / k["id"] / "light.svg").as_uri()
+            png = VIEWS / "avatars" / f"{k['id']}.png"
+            chrome_shot(chrome, f"<body style='margin:0;background:{c['flag']}'><img src='{src}' width=380 height=380 "
+                        "style='display:block;margin:40px'>", png, 460, 460, tmp)
+            html.append(f"<figure><img src='{png.as_uri()}' width=230 height=230 style='border-radius:20px;"
+                        f"box-shadow:0 0 0 1px #ccc'> <img src='{png.as_uri()}' width=40 height=40 style='border-radius:6px;"
+                        f"box-shadow:0 0 0 1px #ccc'> <img src='{png.as_uri()}' width=20 height=20 style='border-radius:4px;"
+                        f"box-shadow:0 0 0 1px #ccc'><figcaption>{k['id']}: 460 px avatar shown at 230, 40, 20</figcaption></figure>")
+        html.append("</div>")
+        chrome_shot(chrome, "".join(html), VIEWS / "avatars.png", 24 + n * (330 + 28), 310, tmp)
+
+    lines = [
+        "# Logo concepts, round 1: contrast and counts",
+        "",
+        "Written by `logo/scripts/logo_build.py`. The mark is a graphic that carries meaning, so each mark",
+        "on its background, and each detail on the mark, needs 3:1 (WCAG 2.2, criterion 1.4.11).",
+        "Regions are measured from the one-colour mark rendered at 512 px (shapes plus holes); the",
+        f"limit is {limits['regions']} and the colour limit {limits['colours']}, from `{limits['source']}`.",
+        "",
+        "| Concept | Regions | Colours | Variant | Element | Colour | On | Ratio | Needs |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for k in data["concepts"]:
+        ncol = len({p["fg"] for p in pairs(k, variants["light"])})
+        for vid, el, fg, bg, r in rows[k["id"]]:
+            lines.append(f"| {k['id']} | {regions[k['id']]} | {ncol} | {vid} | {el} | {fg} `{c[fg]}` | {bg} `{c[bg]}` "
+                         f"| {r:.2f} | {AA_GRAPHIC:g} |")
+    (REPO / "logo" / "contrast.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("logo/views/: contact-sheet.png, monochrome.png, cover-band.png, avatars.png, avatars/*.png; logo/contrast.md")
+    for k in data["concepts"]:
+        print(f"  {k['id']}: {regions[k['id']]} regions")
+
+
+if __name__ == "__main__":
+    main()

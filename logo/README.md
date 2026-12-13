@@ -1,0 +1,37 @@
+# Logo
+
+Round 1: four concepts for the owner to choose from (issue #1). Not a final logo yet: no clear
+space, minimum size, favicon or social card until one is chosen.
+
+The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
+shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
+
+| Path | What |
+| --- | --- |
+| `concepts.json` | The concepts as data: shapes in a 100 by 100 box, the variants and their token colours, and the limits from the [teardown](../research/logo-teardown.md) |
+| `scripts/logo_build.py` | Draws every SVG and view from `concepts.json` and `tokens/tokens.json` |
+| `concepts/<id>/<variant>.svg` | Each concept in five variants: `light` (Indigo), `dark` (Indigo Tint), `mono-black`, `mono-white`, `band` (for the cover's yellow band) |
+| `views/` | `contact-sheet.png` (512, 64, 32, 16 px, light and dark), `monochrome.png`, `cover-band.png`, `avatars.png` and `avatars/<id>.png` (460 by 460) |
+| `contrast.md` | Every colour pair and its ratio, and each concept's region and colour count |
+
+## Rules
+
+- **Colours only from the tokens, in declared pairs.** The mark on its background, and a detail
+  on the mark, need 3:1 (WCAG 2.2, criterion 1.4.11). The build reuses the cover build's
+  contrast sum and drawn-colour check, and stops if either fails.
+- **At most 3 regions and 2 colours** (teardown rules 1 and 2). Regions are measured from the
+  one-colour mark rendered at 512 px, so the count is of what is drawn, not of what is declared.
+- **Hand-built from primitives:** circles, rectangles, polygons and pie slices. No traced or
+  generated art, and nothing from the reference marks.
+- Holes are cut with an SVG mask. For print or a cutting plotter, the chosen mark will be
+  flattened to plain paths.
+
+## Build
+
+```sh
+uv run logo/scripts/logo_build.py
+uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 pytest logo/scripts/test_logo_build.py
+```
+
+Rendering uses headless Google Chrome, as the cover build does (set `CHROME` for another
+binary). No fonts are needed for the marks.
