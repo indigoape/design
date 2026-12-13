@@ -151,13 +151,24 @@ def test_ellipse_shape():
     assert "<path" in mark_svg({**c, "flatten": True}, VARIANTS["light"], C)
 
 
-def test_round_2_concepts_are_flat_one_colour_and_meet_the_limits():
-    data = json.loads(ROUND2.read_text(encoding="utf-8"))
-    assert [k["id"] for k in data["concepts"]] == ["a2a-subtle", "a2b-medium", "a2c-strong", "a2d-hand-up"]
+@pytest.mark.parametrize(
+    "round_dir, ids",
+    [
+        ("round-2", ["a2a-subtle", "a2b-medium", "a2c-strong", "a2d-hand-up"]),
+        ("round-3", ["a3a-soft", "a3b-raised", "a3c-smile"]),
+    ],
+)
+def test_later_rounds_are_flat_one_colour_and_meet_the_limits(round_dir, ids):
+    path = CONCEPTS.parent / round_dir / "concepts.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert [k["id"] for k in data["concepts"]] == ids
+    assert data["limits"]["regions"] == 3 and data["limits"]["colours"] == 1
     for k in data["concepts"]:
         assert k["flatten"] is True
         assert all(s["type"] in {"circle", "ellipse", "rect", "polygon"} for s in k["shapes"])
         assert not any(s.get("role") == "detail" for s in k["shapes"])  # one colour
         check_concept(k, data["variants"], C, data["limits"])
-        for svg in (ROUND2.parent / "concepts" / k["id"]).glob("*.svg"):
+        svgs = sorted((path.parent / "concepts" / k["id"]).glob("*.svg"))
+        assert len(svgs) == len(data["variants"])
+        for svg in svgs:
             assert "<mask" not in svg.read_text(encoding="utf-8"), svg

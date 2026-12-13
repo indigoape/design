@@ -8,6 +8,9 @@ size, favicon or social card until one is chosen.
 - **Round 2** (`round-2/`): A pushed towards an ape (heavier brow, small head, broad shoulders,
   long arms with knuckles down, small low ears) in three steps, A2a to A2c, plus A2d, the medium
   ape with one hand up. Masters are flattened: one plain path each, no masks.
+- **Round 3** (`round-3/`): the owner chose A2a's body with A2d's raised arm, a mitten hand that
+  waves, and a friendlier face: no brow band, brows that arch up, a rounder face with a smile at
+  the bottom. A3a to A3c differ in the expression.
 
 The owner's direction: a simple geometric ape, the whole ape in form, built from a few bold
 shapes, in palette colours, simple enough to print on a t-shirt or sticker, mastered as SVG.
@@ -29,8 +32,8 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
   one-colour mark rendered at 512 px, so the count is of what is drawn, not of what is declared.
 - **Hand-built from primitives:** circles, rectangles, polygons and pie slices. No traced or
   generated art, and nothing from the reference marks.
-- **Round 2 masters have no masks.** With `"flatten": true` the build unites the body shapes,
-  subtracts the holes and adds back `over` shapes (the brow), using skia-pathops (Skia's PathOps,
+- **Masters from round 2 on have no masks.** With `"flatten": true` the build unites the body shapes,
+  subtracts the holes and adds back `over` shapes (round 2's brow), using skia-pathops (Skia's PathOps,
   as fontTools and picosvg use it), and writes one plain path. Round 1 keeps its masks, as
   recorded.
 
@@ -39,6 +42,7 @@ shapes, in palette colours, simple enough to print on a t-shirt or sticker, mast
 ```sh
 uv run logo/scripts/logo_build.py                             # round 1
 uv run logo/scripts/logo_build.py logo/round-2/concepts.json  # round 2
+uv run logo/scripts/logo_build.py logo/round-3/concepts.json  # round 3
 uv run --with pytest --with jinja2==3.1.5 --with pillow==13.0.0 --with skia-pathops==0.8.0.post2 \
   --with fonttools==4.55.3 pytest logo/scripts/test_logo_build.py
 ```
